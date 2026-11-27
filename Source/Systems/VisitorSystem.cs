@@ -188,6 +188,7 @@ namespace Nikke
                     // Each one is spawned separately, so no stack-size surprises:
                     // "count 3" places 3 items, whatever the item's stack limit is.
                     int count = Math.Max(1, stack.Count);
+                    int placedHere = 0;
                     for (int i = 0; i < count; i++)
                     {
                         GameItem item = ModHelper.SpawnItem(stack.Item);
@@ -207,8 +208,22 @@ namespace Nikke
 
                         ModHelper.SetItemOwnerShip(item, false);
                         ModHelper.MoveItemToFrontCounter(item);
+
+                        // If the counter grid is full the item never gets a parent;
+                        // drop it instead of leaving an orphan in memory.
+                        if (item.parentInventory == null)
+                        {
+                            Log.Warn("visitor stock " + def.Id + ": counter full at '" + stack.Item + "'");
+                            item.Destroy();
+                            rejected++;
+                            break;
+                        }
+
                         placed++;
+                        placedHere++;
                     }
+
+                    Log.Info("visitor stock " + def.Id + ": " + stack.Item + " x" + placedHere);
                 }
 
                 Log.Info("visitor stock " + def.Id + ": placed " + placed

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -149,6 +149,14 @@ namespace Nikke
             int min = Math.Max(0, def.BudgetMin);
             int max = Math.Max(min, def.BudgetMax);
             client.SetClientBudget(min, max - min);
+
+            // Native wholesale: the negotiation panel shows the discount and offers
+            // to buy the whole counter in one go. 90 = pay 10% (一折).
+            if (def.WholesaleDiscount > 0)
+            {
+                client.isOfferWholesale = true;
+                client.wholesaleDiscount = Mathf.Clamp(def.WholesaleDiscount, 1, 99);
+            }
 
             // A visitor with an explicit filter buys only what the chapter says.
             if (def.BuyTags.Count > 0)

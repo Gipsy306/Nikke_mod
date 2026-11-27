@@ -1,4 +1,4 @@
-﻿[
+[
   {
     "id": "nk_idoll_ocean",
     "name": "iDoll海",
@@ -6,6 +6,8 @@
     "intent": "sellNoBuy",
     "kind": "regular",
     "sprite": "nk_idoll_ocean_portrait",
+    "pivot": "bottom",
+    "wholesaleDiscount": 90,
     "startNight": 1,
     "everyNights": 2,
     "if": "always",
@@ -18,8 +20,8 @@
       "visitor.nk_idoll_ocean.speech.2"
     ],
     "stock": [
-      { "item": "nk_core_dust", "count": 3, "priceFactor": 0.1 },
-      { "item": "bandage_small", "count": 4, "priceFactor": 0.1 }
+      { "item": "nk_core_dust", "count": 3 },
+      { "item": "bandage_small", "count": 4 }
     ]
   }
 ]

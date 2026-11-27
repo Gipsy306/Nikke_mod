@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 
 namespace Nikke
 {
@@ -92,9 +92,6 @@ namespace Nikke
             // detection has to run again here (it may have been a no-op during Init).
             Log.Guard("language", () => Loc.ApplyLanguage(ModSettings.Language));
 
-            // Custom item categories need the vanilla Mechanic table, which is also
-            // only available after localization is up.
-            Log.Guard("type registry", TypeRegistry.Register);
 
             Log.Guard("upgrades (assets loaded)", UpgradeSystem.RegisterOnce);
         }

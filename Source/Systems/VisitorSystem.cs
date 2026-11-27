@@ -184,27 +184,31 @@ namespace Nikke
                 {
                     if (stack == null || string.IsNullOrEmpty(stack.Item)) continue;
 
+                    // count is the literal number of items to put on the counter.
+                    // Each one is spawned separately, so no stack-size surprises:
+                    // "count 3" places 3 items, whatever the item's stack limit is.
                     int count = Math.Max(1, stack.Count);
-                    GameItem item = ModHelper.SpawnItem(stack.Item);
-                    if (item == null)
+                    for (int i = 0; i < count; i++)
                     {
-                        Log.Warn("visitor stock " + def.Id + ": unknown item '" + stack.Item + "'");
-                        continue;
+                        GameItem item = ModHelper.SpawnItem(stack.Item);
+                        if (item == null)
+                        {
+                            Log.Warn("visitor stock " + def.Id + ": unknown item '" + stack.Item + "'");
+                            break;
+                        }
+
+                        item.SetUnitCount(1);
+
+                        if (!Mathf.Approximately(stack.PriceFactor, 1f))
+                        {
+                            long value = (long)Math.Round(item.unitValue * Mathf.Max(0f, stack.PriceFactor));
+                            item.unitValue = value;
+                        }
+
+                        ModHelper.SetItemOwnerShip(item, false);
+                        ModHelper.MoveItemToFrontCounter(item);
+                        placed++;
                     }
-
-                    // One stack per entry. SpawnItem returns a FULL stack for
-                    // stackable items, which is why "3 core dust" used to place 15.
-                    item.SetUnitCount(count);
-
-                    if (!Mathf.Approximately(stack.PriceFactor, 1f))
-                    {
-                        long value = (long)Math.Round(item.unitValue * Mathf.Max(0f, stack.PriceFactor));
-                        item.unitValue = value;
-                    }
-
-                    ModHelper.SetItemOwnerShip(item, false);
-                    ModHelper.MoveItemToFrontCounter(item);
-                    placed += count;
                 }
 
                 Log.Info("visitor stock " + def.Id + ": placed " + placed

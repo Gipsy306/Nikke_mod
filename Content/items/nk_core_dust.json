@@ -1,4 +1,4 @@
-[
+﻿[
   {
     "id": "nk_core_dust",
     "name": "芯尘",
@@ -8,6 +8,6 @@
     "extraTypes": ["RARE"],
     "tags": ["nk_rapture_part", "nk_material"],
     "value": 200,
-    "stack": 5
+    "stack": 1
   }
 ]

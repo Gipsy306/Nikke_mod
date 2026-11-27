@@ -1,4 +1,5 @@
-using System;
+﻿using System;
+using UnityEngine;
 
 namespace Nikke
 {
@@ -136,6 +137,10 @@ namespace Nikke
                 PlayerState.SetCounter("visitor." + def.Id + ".visits",
                     PlayerState.Counter("visitor." + def.Id + ".visits") + 1);
 
+                // Selling visitors put their goods on the outside counter before the
+                // game opens the vanilla negotiation UI.
+                PlaceStock(def);
+
                 Effects.Run(def.OnArrive);
 
                 // Only special customers get the branching window. A regular shopper
@@ -154,6 +159,55 @@ namespace Nikke
             {
                 Effects.Run(def.OnLeave);
                 QuestSystem.Tick();
+            });
+        }
+
+        /// <summary>
+        /// Puts a selling visitor's stock on the FRONT counter as non-owned items.
+        ///
+        /// This is the vanilla flow: ResolveMode maps a SELL client to the "Selling"
+        /// screen, which lists non-owned items on the counter. The counter is a grid,
+        /// so oversized or excessive stock simply does not fit - that is the quantity
+        /// limit the design asks for. PriceFactor scales unitValue per stack, so 0.1
+        /// sells at one tenth without touching the item's global value.
+        /// </summary>
+        private static void PlaceStock(VisitorDef def)
+        {
+            if (def.Stock == null || def.Stock.Count == 0) return;
+
+            Log.Guard("visitor stock " + def.Id, () =>
+            {
+                int placed = 0;
+                int rejected = 0;
+
+                foreach (VisitorStockDef stack in def.Stock)
+                {
+                    if (stack == null || string.IsNullOrEmpty(stack.Item)) continue;
+
+                    int count = Math.Max(0, stack.Count);
+                    for (int i = 0; i < count; i++)
+                    {
+                        GameItem item = ModHelper.SpawnItem(stack.Item);
+                        if (item == null)
+                        {
+                            Log.Warn("visitor stock " + def.Id + ": unknown item '" + stack.Item + "'");
+                            break;
+                        }
+
+                        if (!Mathf.Approximately(stack.PriceFactor, 1f))
+                        {
+                            long value = (long)Math.Round(item.unitValue * Mathf.Max(0f, stack.PriceFactor));
+                            item.unitValue = value;
+                        }
+
+                        ModHelper.SetItemOwnerShip(item, false);
+                        ModHelper.MoveItemToFrontCounter(item);
+                        placed++;
+                    }
+                }
+
+                Log.Info("visitor stock " + def.Id + ": placed " + placed
+                         + (rejected > 0 ? ", rejected " + rejected : ""));
             });
         }
 

@@ -129,7 +129,7 @@ powershell -ExecutionPolicy Bypass -File Nikke_mod\Tools\archive.ps1
 | --- | --- | --- |
 | items | `nk_core_dust` | 芯尘，莱彻零件，价值 200，2×2 |
 | shops | `nk_idoll_shop` | iDoll海的货架，markup 0.1（一折），固定供应芯尘 + `bandage_small` |
-| visitors | `nk_idoll_ocean` | iDoll海，普通顾客/供应商，第 2 天起每 2 天到店 |
+| visitors | `nk_idoll_ocean` | iDoll海，普通顾客/供应商；第 2 天起每 2 天到店；`stock` 把芯尘×3、`bandage_small`×4 以 0.1 倍价摆到外部柜台，走原版议价 |
 
 加第一条内容时：从 `Templates/` 复制，id 用 `nk_` 前缀，放 `Content/<类别>/`，
 然后 `Tools\build.ps1`（会做解析校验）→ 重启游戏。

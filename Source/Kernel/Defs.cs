@@ -76,6 +76,16 @@ namespace Nikke
         public int Count = 1;
     }
 
+    /// <summary>One stack of goods a selling visitor puts on the outside counter.</summary>
+    internal sealed class VisitorStockDef
+    {
+        public string Item;
+        public int Count = 1;
+
+        /// <summary>Multiplier applied to the item's unitValue (0.1 = 一折).</summary>
+        public float PriceFactor = 1f;
+    }
+
     // ---------------------------------------------------------------------
     // people / places
     // ---------------------------------------------------------------------
@@ -164,6 +174,16 @@ namespace Nikke
         /// a shop after the greeting, e.g. "open:shop,nk_my_shop".
         /// </summary>
         public List<string> OnSpeechEnd = new List<string>();
+
+        /// <summary>
+        /// Goods a SELLING visitor brings. They are placed on the FRONT counter
+        /// (outside, the customer's side) as non-owned items, which is exactly what
+        /// the vanilla negotiation UI lists for a "selling" client. The counter's
+        /// grid limits how much fits, so count is capped by shape, not by the table.
+        ///
+        /// PriceFactor scales each item's unitValue: 0.1 = one tenth (一折).
+        /// </summary>
+        public List<VisitorStockDef> Stock = new List<VisitorStockDef>();
 
         /// <summary>Restrict what this visitor will buy. Empty = archetype default.</summary>
         public List<string> BuyTags = new List<string>();

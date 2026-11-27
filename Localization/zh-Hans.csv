@@ -1,4 +1,4 @@
-# Nikke 框架界面文本（只有 ui.*，不含任何剧情内容）
+﻿# Nikke 框架界面文本（只有 ui.*，不含任何剧情内容）
 # 格式：key,"value"；值里不要用半角双引号。
 
 ui.common.credits,"信用点"
@@ -43,5 +43,3 @@ item.nk_core_dust.flavor,"装在小瓶里，像一小撮不会落地的灰。"
 visitor.nk_idoll_ocean.name,"iDoll海"
 visitor.nk_idoll_ocean.speech.1,"这里是iDoll海。"
 visitor.nk_idoll_ocean.speech.2,"我是用于测试的量产型妮姬，这是你的测试道具，批量收购折扣为1折测试用。"
-shop.nk_idoll_shop.title,"iDoll海的测试货架"
-shop.nk_idoll_shop.desc,"量产型妮姬带来的测试道具，按一折出货。她不收任何东西。"

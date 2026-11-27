@@ -16,6 +16,9 @@
       "visitor.nk_idoll_ocean.speech.1",
       "visitor.nk_idoll_ocean.speech.2"
     ],
-    "onSpeechEnd": ["open:shop,nk_idoll_shop"]
+    "stock": [
+      { "item": "nk_core_dust", "count": 3, "priceFactor": 0.1 },
+      { "item": "bandage_small", "count": 4, "priceFactor": 0.1 }
+    ]
   }
 ]

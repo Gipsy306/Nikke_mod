@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -146,7 +146,7 @@ namespace Nikke
 
             client.clientIntent = ParseIntent(def.Intent);
 
-            int min = Math.Max(1, def.BudgetMin);
+            int min = Math.Max(0, def.BudgetMin);
             int max = Math.Max(min, def.BudgetMax);
             client.SetClientBudget(min, max - min);
 
@@ -214,7 +214,14 @@ namespace Nikke
                 }
             }
 
-            if (first != null) first.SetEndAction(() => QuestSystem.Tick());
+            if (first != null)
+            {
+                first.SetEndAction(() =>
+                {
+                    Effects.Run(def.OnSpeechEnd);
+                    QuestSystem.Tick();
+                });
+            }
             return first;
         }
 

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.6.0
+
+第一条内容：物品「芯尘」+ 白天供应商顾客「iDoll海」。
+
+- 物品 `nk_core_dust`（芯尘）：莱彻零件，价值 200，2×2 格（32×32 贴图）。
+- 白天顾客 `nk_idoll_ocean`（iDoll海）：普通顾客（单向台词），供应商，
+  只卖不买，预算 0；第 2 天到店，之后每 2 天一次；台词结束后打开她的货架。
+- 货架 `nk_idoll_shop`：`markup: 0.1` 即真实一折；固定供应芯尘与 `bandage_small`，
+  `buysTags` 为空所以不收购玩家物品。
+- 框架新增：`VisitorDef.startNight / everyNights`（按夜晚数排期）、
+  `onSpeechEnd`（台词结束跑效果）、商店支持**原版物品 id**（`DirectoryMaster` 探测）、
+  `Inventory.Give` 允许原版物品、调试动作「check item ids」。
+- 校验器对非 Mod 物品改为警告（原版 id 合法）。
+
 ## 0.5.1
 
 **只保留框架，清空全部旧内容。**

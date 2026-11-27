@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Text;
@@ -33,6 +33,28 @@ namespace Nikke
             });
             Debug("dump content", DumpContent, tall: true);
             Debug("dump customer sprites", DumpCustomerSprites, tall: true);
+            Debug("check item ids", CheckItemIds, tall: true);
+        }
+
+        /// <summary>
+        /// Confirms that ids used by content actually exist in the game. Shop and loot
+        /// tables may legitimately reference vanilla items, so this is the quick way to
+        /// tell "vanilla id typo" from "framework did not register it".
+        /// </summary>
+        private static void CheckItemIds()
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine("ITEM ID CHECK");
+
+            foreach (ItemDef item in ContentDb.Items)
+                sb.AppendLine("  mod      " + item.Id + " -> DirectoryMaster.Has=" + DirectoryMaster.Has<GameItem>(item.Id));
+
+            string[] vanilla = { "bandage_small", "bandage_stop_bleed", "antitoxin", "med_box" };
+            foreach (string id in vanilla)
+                sb.AppendLine("  vanilla  " + id + " -> DirectoryMaster.Has=" + DirectoryMaster.Has<GameItem>(id));
+
+            Log.Info(sb.ToString());
+            Toast.Show("Item id check written to the log");
         }
 
         private static void Debug(string name, Action action, bool tall = false)

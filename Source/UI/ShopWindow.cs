@@ -66,17 +66,22 @@ namespace Nikke
             int shown = 0;
             foreach (ShopEntryDef entry in shop.Items)
             {
-                ItemDef item = ContentDb.Item(entry.Item);
-                if (item == null) continue;
+                string name;
+                long value;
+                if (!DescribeItem(entry.Item, out name, out value))
+                {
+                    Log.Warn("shop " + shop.Id + ": item '" + entry.Item + "' does not exist");
+                    continue;
+                }
 
                 int stock = Stock(shop, entry);
                 if (stock == 0) continue;
 
-                int price = Price(shop, entry, item);
-                string label = Loc.ItemName(item.Id, item.Name) + "  -  " + price;
+                int price = Price(shop, entry, value);
+                string label = name + "  -  " + price;
                 if (stock > 0) label += "   [" + stock + "]";
 
-                string itemId = item.Id;
+                string itemId = entry.Item;
                 builder.AddButton(label, () => Buy(shop, itemId, price), "shop_buy_" + shown);
                 shown++;
             }
@@ -153,11 +158,46 @@ namespace Nikke
 
         // ------------------------------------------------------------------
 
-        private static int Price(ShopDef shop, ShopEntryDef entry, ItemDef item)
+        private static int Price(ShopDef shop, ShopEntryDef entry, long value)
         {
             if (entry.Price > 0) return entry.Price;
             float markup = shop.Markup <= 0f ? 1.2f : shop.Markup;
-            return Math.Max(1, (int)Math.Round(item.Value * markup));
+            return Math.Max(1, (int)Math.Round(value * markup));
+        }
+
+        /// <summary>
+        /// Name and base value for a shop entry. Mod items come from ContentDb;
+        /// vanilla ids are probed through DirectoryMaster so a supplier can stock
+        /// base-game goods (bandages, etc.).
+        /// </summary>
+        private static bool DescribeItem(string id, out string name, out long value)
+        {
+            name = id;
+            value = 0;
+            if (string.IsNullOrEmpty(id)) return false;
+
+            ItemDef def = ContentDb.Item(id);
+            if (def != null)
+            {
+                name = Loc.ItemName(def.Id, def.Name);
+                value = def.Value;
+                return true;
+            }
+
+            try
+            {
+                GameItem probe = DirectoryMaster.Item(id);
+                if (probe == null) return false;
+                name = probe.name;
+                value = probe.unitValue;
+                probe.Destroy();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Log.Warn("shop item probe " + id + ": " + ex.Message);
+                return false;
+            }
         }
 
         private static int SellPrice(ShopDef shop, GameItem item)

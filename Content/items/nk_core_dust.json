@@ -1,0 +1,13 @@
+[
+  {
+    "id": "nk_core_dust",
+    "name": "芯尘",
+    "desc": "从莱彻核心中提取的极少量的未知物质。",
+    "flavor": "装在小瓶里，像一小撮不会落地的灰。",
+    "type": "JUNK",
+    "extraTypes": ["RARE"],
+    "tags": ["nk_rapture_part", "nk_material"],
+    "value": 200,
+    "stack": 5
+  }
+]

@@ -293,11 +293,11 @@ namespace Nikke
 
                 foreach (ItemStackDef stack in machine.Inputs)
                     if (ContentDb.Item(stack.Item) == null && ContentDb.Machine(stack.Item) == null)
-                        Error("machine " + machine.Id + ": unknown input item '" + stack.Item + "'");
+                        Warn("machine " + machine.Id + ": input '" + stack.Item + "' is not a mod item; assuming a vanilla id");
 
                 foreach (ItemStackDef stack in machine.Outputs)
                     if (ContentDb.Item(stack.Item) == null && ContentDb.Machine(stack.Item) == null)
-                        Error("machine " + machine.Id + ": unknown output item '" + stack.Item + "'");
+                        Warn("machine " + machine.Id + ": output '" + stack.Item + "' is not a mod item; assuming a vanilla id");
 
                 if (machine.Progress <= 0) Warn("machine " + machine.Id + ": Progress <= 0");
             }
@@ -442,7 +442,7 @@ namespace Nikke
             {
                 foreach (ShopEntryDef entry in shop.Items)
                     if (ContentDb.Item(entry.Item) == null)
-                        Error("shop " + shop.Id + ": unknown item '" + entry.Item + "'");
+                        Warn("shop " + shop.Id + ": '" + entry.Item + "' is not a mod item; assuming a vanilla id");
             }
         }
 
@@ -453,7 +453,7 @@ namespace Nikke
                 if (table.Entries.Count == 0) Warn("loot " + table.Table + ": no entries");
                 foreach (LootEntryDef entry in table.Entries)
                     if (ContentDb.Item(entry.Item) == null)
-                        Error("loot " + table.Table + ": unknown item '" + entry.Item + "'");
+                        Warn("loot " + table.Table + ": '" + entry.Item + "' is not a mod item; assuming a vanilla id");
             }
         }
 

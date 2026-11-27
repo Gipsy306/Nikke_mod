@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace Nikke
 {
@@ -80,6 +80,14 @@ namespace Nikke
             if (day < def.MinDay) return false;
 
             if (def.CooldownDays > 0 && last >= 0 && day - last < def.CooldownDays) return false;
+
+            // Run-relative schedule: "arrives on the second day, then every N days".
+            if (def.StartNight > 0)
+            {
+                int night = PlayerState.Night;
+                if (night < def.StartNight) return false;
+                if (def.EveryNights > 1 && (night - def.StartNight) % def.EveryNights != 0) return false;
+            }
 
             if (!Conditions.Ok(def.If)) return false;
 

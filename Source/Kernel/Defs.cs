@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 
 namespace Nikke
 {
@@ -148,8 +148,22 @@ namespace Nikke
         public int CooldownDays;            // 0 = can return every day
         public bool Once;                   // never again after the first visit
 
+        /// <summary>
+        /// Run-relative schedule, for "arrives on day 2, then every 2 days".
+        /// Night 0 is the first night after this mod started counting. 0 = unused.
+        /// Coexists with MinDay/CooldownDays; both must pass.
+        /// </summary>
+        public int StartNight;
+        public int EveryNights;
+
         public int BudgetMin = 200;
         public int BudgetMax = 200;
+
+        /// <summary>
+        /// Effects run when a regular visitor's one-way speech ends. Use it to open
+        /// a shop after the greeting, e.g. "open:shop,nk_my_shop".
+        /// </summary>
+        public List<string> OnSpeechEnd = new List<string>();
 
         /// <summary>Restrict what this visitor will buy. Empty = archetype default.</summary>
         public List<string> BuyTags = new List<string>();

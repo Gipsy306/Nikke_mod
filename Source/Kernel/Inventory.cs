@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace Nikke
@@ -60,7 +60,10 @@ namespace Nikke
         public static bool Give(string itemId, int count = 1)
         {
             if (string.IsNullOrEmpty(itemId) || count <= 0) return false;
-            if (!ContentDb.HasItem(itemId))
+
+            // Mod items live in ContentDb; vanilla ids are still valid targets
+            // (a supplier may stock bandages, a loot table may drop scrap).
+            if (!ContentDb.HasItem(itemId) && !HasVanillaItem(itemId))
             {
                 Log.Warn("give: unknown item '" + itemId + "'");
                 return false;
@@ -76,6 +79,12 @@ namespace Nikke
                 any = true;
             }
             return any;
+        }
+
+        private static bool HasVanillaItem(string itemId)
+        {
+            try { return DirectoryMaster.Has<GameItem>(itemId); }
+            catch { return false; }
         }
 
         /// <summary>

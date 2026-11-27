@@ -1,7 +1,7 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    Optional Harmony companion for Lantern.
+    Optional Harmony companion for Nikke.
 
     Separate assembly on purpose: Harmony forces the DynamicCode capability and a
     trust prompt, and the content mod should not inherit that cost. Reference the

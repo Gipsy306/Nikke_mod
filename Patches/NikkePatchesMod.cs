@@ -10,7 +10,7 @@ namespace Nikke.Patches
     /// <summary>
     /// The companion mod's IMod entry point. It lives in a SEPARATE assembly on
     /// purpose: Harmony requires the DynamicCode capability, and a capability
-    /// means a trust prompt. Keeping the patches out of Lantern.dll is what lets
+    /// means a trust prompt. Keeping the patches out of Nikke.dll is what lets
     /// the content framework load silently for every player.
     ///
     /// Patches are applied MANUALLY (not via [HarmonyPatch] attributes) so a
@@ -19,7 +19,7 @@ namespace Nikke.Patches
     /// robustness decision in this file.
     ///
     /// Build with build.ps1 next to this file, or:
-    ///   dotnet build Lantern.Patches.csproj -c Release
+    ///   dotnet build Nikke.Patches.csproj -c Release
     /// </summary>
     public class NikkePatchesMod : IMod
     {
@@ -93,7 +93,7 @@ namespace Nikke.Patches
             }
         }
 
-        /// <summary>Veto: refuse to put Lantern items on the vanilla selling table during a surge.</summary>
+        /// <summary>Veto: refuse to put Nikke items on the vanilla selling table during a surge.</summary>
         private int TryPatchSelling()
         {
             try

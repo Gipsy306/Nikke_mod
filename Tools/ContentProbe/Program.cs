@@ -1,11 +1,11 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using System.Runtime.Loader;
 
-// Verifies the built Lantern.dll against the REAL assembly:
+// Verifies the built Nikke.dll against the REAL assembly:
 //   1. maps embedded resources through the mod's own JsonLoader
 //   2. optionally runs ContentDb.Load() and prints how many definitions parsed
 //

@@ -1,19 +1,19 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <!--
   Companion manifest for the optional Harmony layer.
 
   DynamicCode is required because this assembly runs Harmony patches.
-  Files is required because the example writes ModData/Lantern.Patches/visits.log.
+  Files is required because the example writes ModData/nikke_patches/visits.log.
   Declaring them means the player sees a one-time trust prompt for this mod -
   which is exactly why the content framework is kept in its own, prompt-free DLL.
 
-  Prerequisites makes the loader order Lantern first, so ModHelper and the
+  Prerequisites makes the loader order Nikke first, so ModHelper and the
   content database exist before the patches run.
 -->
 <Manifest>
   <ID>nikke_patches</ID>
   <Name>Nikke - Harmony Companion</Name>
-  <Author>Lantern Team</Author>
+  <Author>Nikke Team</Author>
   <ModVersion>0.1.0</ModVersion>
   <Description>Optional Harmony layer for Nikke. Demonstrates a postfix observer, an argument-vetoing prefix, and safe file logging. Kept separate so the main content mod needs no capabilities.</Description>
   <GameVersions>

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace Nikke
@@ -23,7 +23,6 @@ namespace Nikke
     ///   open:dialogue,mira          open a dialogue window
     ///   open:journal|codex|status   open the journal on a page
     ///   open:shop,nk_shop      open a shop window
-    ///   open:ledger                 open the sample custom window
     ///   open:panel,some_panel       open a JSON-defined panel
     ///   sound:bell                  play Sounds/bell.* shipped with the mod
     ///   unlock:nk_place      reveal a night location

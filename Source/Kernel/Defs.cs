@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 
 namespace Nikke
 {
@@ -9,7 +9,7 @@ namespace Nikke
     // case-insensitively ("id", "Id", "ID" all work). Every list is created
     // eagerly so authors can omit optional blocks entirely.
     //
-    // Docs/02-Content.md documents every field with a working example.
+    // Docs/02-内容编写.md documents every field with a working example.
     // Adding a field here is safe: old JSON keeps parsing, missing values use
     // the C# default. Removing or renaming a field breaks published content,
     // so treat this file as a public API.
@@ -263,7 +263,7 @@ namespace Nikke
 
         /// <summary>
         /// Stage background. Bare key resolves to this mod's Textures/Paper/&lt;key&gt;.png
-        /// (the framework prefixes "lantern:"); a key containing ':' is used verbatim.
+        /// (the framework prefixes "nikke:"); a key containing ':' is used verbatim.
         /// Leave empty to keep the vanilla black stage.
         /// </summary>
         public string Background;
@@ -399,7 +399,7 @@ namespace Nikke
         public string Title;
         public string Subtitle;
         public string Desc;
-        public string Tab = "Lantern";
+        public string Tab = "Nikke";
         public string Icon;
         public List<string> Prerequisites = new List<string>();
         public int Cooldown;

@@ -170,8 +170,8 @@ var other = ModHelper.Lookup<Func<int>>("other_mod", "water_price");
 事件总线：
 
 ```csharp
-ModHelper.OnMessage(Ids.ModId, "undercroft.pressure", (sender, payload) => { /* ... */ });
-ModHelper.SendMessage(Ids.ModId, "undercroft.pressure", 15);
+ModHelper.OnMessage(Ids.ModId, "nk_pressure", (sender, payload) => { /* ... */ });
+ModHelper.SendMessage(Ids.ModId, "nk_pressure", 15);
 ```
 
 ### 数据兼容

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace Nikke
 {
@@ -10,7 +10,7 @@ namespace Nikke
     /// </summary>
     internal static class UpgradeSystem
     {
-        public const string Tab = "Lantern";
+        public const string Tab = "Nikke";
 
         private static bool _registered;
 
@@ -39,7 +39,7 @@ namespace Nikke
             // trees. The label is localized so it reads correctly in any locale.
             try
             {
-                ModHelper.SetNetworkTabLabel(Tab, () => Loc.Ui("research.tab", "Lantern"));
+                ModHelper.SetNetworkTabLabel(Tab, () => Loc.Ui("research.tab", "Nikke"));
             }
             catch (Exception ex)
             {
@@ -87,7 +87,7 @@ namespace Nikke
     /// <summary>
     /// Starting scenarios and perks: alternative openings for the chapter. A
     /// scenario can grant starting items and run effects when a run begins, which
-    /// is how a large mod makes "start in the Undercroft" possible without
+    /// is how a large mod makes "start elsewhere" possible without
     /// touching the vanilla new-game flow.
     /// </summary>
     internal static class ScenarioSystem

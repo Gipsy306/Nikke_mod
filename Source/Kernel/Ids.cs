@@ -19,7 +19,6 @@ namespace Nikke
         // ---- tags -------------------------------------------------------------
         public const string TagItem = "NIKKE_ITEM";
         public const string TagMachine = "NIKKE_MACHINE";
-        public const string TagContraband = "LANTERN_CONTRABAND";
 
         // ---- save keys --------------------------------------------------------
         public const string KeyNight = "state.night";

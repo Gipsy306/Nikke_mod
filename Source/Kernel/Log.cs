@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace Nikke
 {
@@ -10,11 +10,10 @@ namespace Nikke
     internal static class Log
     {
         private static ModLog _log;
-        private static string _prefix = "[Lantern] ";
 
         public static bool Verbose;
 
-        public static void Bind(ModManifest manifest, string prefix = null)
+        public static void Bind(ModManifest manifest)
         {
             try
             {
@@ -24,13 +23,11 @@ namespace Nikke
             {
                 _log = null;
             }
-
-            if (!string.IsNullOrEmpty(prefix)) _prefix = prefix;
         }
 
         public static void Info(object message)
         {
-            try { _log?.Log(_prefix + message); } catch { }
+            try { _log?.Log(message); } catch { }
         }
 
         public static void Debug(object message)
@@ -41,12 +38,12 @@ namespace Nikke
 
         public static void Warn(object message)
         {
-            try { _log?.Warning(_prefix + message); } catch { }
+            try { _log?.Warning(message); } catch { }
         }
 
         public static void Error(object message)
         {
-            try { _log?.Error(_prefix + message); } catch { }
+            try { _log?.Error(message); } catch { }
         }
 
         /// <summary>Run a unit of work, logging instead of throwing into the game.</summary>

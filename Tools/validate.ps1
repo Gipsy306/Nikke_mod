@@ -1,13 +1,12 @@
-﻿<#
+<#
 .SYNOPSIS
   Validate content before building: JSON syntax, duplicate ids, localization
   coverage, missing sprites.
 
 .DESCRIPTION
-  Checks BOTH content roots:
+  Checks the Content/ root:
 
       Content/                     your content
-      Samples/Undercroft/Content   the example chapter (if present)
 
   The mod validates content at runtime too, but a bad JSON array simply fails to
   parse and the feature disappears with one log line. This script fails loudly and
@@ -23,16 +22,10 @@ param()
 
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
-$sampleRoot = Join-Path $projectRoot 'Samples\Undercroft'
 
 $contentRoots = @((Join-Path $projectRoot 'Content'))
-if (Test-Path (Join-Path $sampleRoot 'Content')) { $contentRoots += (Join-Path $sampleRoot 'Content') }
-
 $locRoots = @((Join-Path $projectRoot 'Localization'))
-if (Test-Path (Join-Path $sampleRoot 'Localization')) { $locRoots += (Join-Path $sampleRoot 'Localization') }
-
 $textureRoots = @((Join-Path $projectRoot 'Textures\Items'))
-if (Test-Path (Join-Path $sampleRoot 'Textures\Items')) { $textureRoots += (Join-Path $sampleRoot 'Textures\Items') }
 
 $errors = [System.Collections.Generic.List[string]]::new()
 $warnings = [System.Collections.Generic.List[string]]::new()
@@ -47,7 +40,6 @@ foreach ($root in $contentRoots) {
     foreach ($file in Get-ChildItem $root -Recurse -Filter *.json) {
         $relative = $file.FullName.Substring($root.Length + 1)
         $label = $relative
-        if ($root -ne $contentRoots[0]) { $label = "sample/$relative" }
         try {
             $documents[$label] = Get-Content $file.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
         }
@@ -57,7 +49,7 @@ foreach ($root in $contentRoots) {
     }
 }
 
-# --- duplicate ids (across both roots) -------------------------------------
+# --- duplicate ids (across files) ------------------------------------------
 $ids = @{}
 foreach ($pair in $documents.GetEnumerator()) {
     foreach ($item in @($pair.Value)) {

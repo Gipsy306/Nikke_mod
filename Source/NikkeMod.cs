@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace Nikke
 {
@@ -127,11 +127,6 @@ namespace Nikke
             Log.Guard("nightly services", () =>
             {
                 PlayerState.AddNight();
-
-                // Pressure bleeds toward zero if nothing keeps it up.
-                int pressure = PlayerState.Counter("undercroft.pressure");
-                if (pressure > 0) PlayerState.SetCounter("undercroft.pressure", pressure - 1);
-                else if (pressure < 0) PlayerState.SetCounter("undercroft.pressure", pressure + 1);
 
                 // Heat cools off if the player keeps a low profile.
                 if (PlayerState.Heat > 0 && PlayerState.Night % 3 == 0) PlayerState.AddHeat(-1);

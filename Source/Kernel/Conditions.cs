@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace Nikke
@@ -20,7 +20,7 @@ namespace Nikke
     ///   quest:the_sink>=2         quest stage (-1 = not started)
     ///   stage:the_sink:2          same, with the stage as a second argument
     ///   own:nk_item>=3            units of an item in the player's inventory
-    ///   owntag:LANTERN_ITEM>=5    units carrying a tag
+    ///   owntag:NIKKE_ITEM>=5      units carrying a tag
     ///   locvisits:nk_place>=1 visits to a location
     ///   at:nk_place           currently standing in that location
     ///   outside                   player is away from the store

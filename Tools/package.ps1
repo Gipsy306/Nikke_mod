@@ -12,12 +12,10 @@
   package that differs from what you tested.
 
       powershell -ExecutionPolicy Bypass -File Tools\package.ps1
-      powershell -ExecutionPolicy Bypass -File Tools\package.ps1 -NoSample
 #>
 [CmdletBinding()]
 param(
-    [string]$Version,
-    [switch]$NoSample
+    [string]$Version
 )
 
 $ErrorActionPreference = 'Stop'
@@ -31,9 +29,7 @@ $stage = Join-Path $distRoot 'Nikke'
 
 Write-Host "== packaging Nikke ==" -ForegroundColor Cyan
 
-$buildArgs = @{ Configuration = 'Release' }
-if ($NoSample) { $buildArgs['NoSample'] = $true }
-& (Join-Path $PSScriptRoot 'build.ps1') @buildArgs
+& (Join-Path $PSScriptRoot 'build.ps1') -Configuration Release
 if ($LASTEXITCODE -ne 0) { throw "build failed" }
 
 # If the game was running, build.ps1 skips deploy and Mods\Nikke is stale.

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace Nikke
@@ -102,7 +102,7 @@ namespace Nikke
             if (resources.Count == 0)
             {
                 Log.Error("no embedded Content/*.json resources found in the assembly. "
-                          + "Check that Lantern.csproj has "
+                          + "Check that Nikke.csproj has "
                           + "<EmbeddedResource Include=\"Content\\**\\*.json\" /> and rebuild.");
                 return;
             }

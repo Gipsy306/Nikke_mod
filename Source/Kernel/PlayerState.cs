@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace Nikke
@@ -7,7 +7,7 @@ namespace Nikke
     /// All persistent mod state. Written through ModHelper.SetModData*, which the
     /// game serialises into the save file, so no save-format changes are needed.
     ///
-    /// Key layout (all under mod id "lantern"):
+    /// Key layout (all under mod id "nikke"):
     ///   state.flag.&lt;name&gt;          bool
     ///   state.counter.&lt;name&gt;       int
     ///   state.rep.&lt;faction&gt;        int   (0..100)

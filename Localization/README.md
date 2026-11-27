@@ -1,7 +1,6 @@
 # 你的本地化
 
-`en.csv` / `zh-Hans.csv` 放这里。构建时会与示例包的 CSV **合并**后再部署
-（示例在前、你的在后，重复 key 以你的为准）。
+`en.csv` / `zh-Hans.csv` 放这里；构建时按语言把 CSV 部署到 `Mods\Nikke\Localization\`。
 
 规则：
 

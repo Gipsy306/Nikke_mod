@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
@@ -52,7 +52,7 @@ namespace Nikke
             var result = new List<File<T>>();
 
             // ToRelative() already strips the assembly prefix, so a resource named
-            // "Lantern.Content.items.core.json" becomes "items/core.json". The
+            // "Nikke.Content.items.core.json" becomes "items/core.json". The
             // folder prefix must therefore NOT include "Content/".
             string prefix = folder.Trim('/') + "/";
 
@@ -136,7 +136,7 @@ namespace Nikke
             }
         }
 
-        /// <summary>"Lantern.Content.items.core.json" -> "items/core.json".</summary>
+        /// <summary>"Nikke.Content.items.core.json" -> "items/core.json".</summary>
         private static string ToRelative(string resourceName)
         {
             const string marker = ".Content.";
@@ -148,7 +148,7 @@ namespace Nikke
             tail = tail.Substring(0, tail.Length - ".json".Length);
 
             // Embedded resource names flatten every path separator to '.', so
-            // "items.undercroft.core" must become "items/undercroft/core". A single
+            // "items.nk_market.core" must become "items/nk_market/core". A single
             // replacement would mangle nested folders.
             string relative = tail.Replace('.', '/');
             return relative.IndexOf('/') <= 0 ? null : relative + ".json";

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace Nikke
@@ -9,8 +9,8 @@ namespace Nikke
     ///
     /// Events are modifiers, not scripts: an event declares a duration, a daily
     /// chance, and (location, key, value) modifiers. Your panels and shops read
-    /// them back with ModHelper.GetAfterhourModifier, so pressure in the
-    /// Undercroft can raise prices without a single line of patch code.
+    /// them back with ModHelper.GetAfterhourModifier, so content can raise prices
+    /// without a single line of patch code.
     /// </summary>
     internal static class EventSystem
     {

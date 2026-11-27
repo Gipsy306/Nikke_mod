@@ -3,7 +3,7 @@
 > **这份文件是唯一的「当前事实」。** 新会话接手时先读它，再读 `README.md` 与 `Docs/`。
 > 任何结构性改动（新增系统、改 schema、改存档键）都要回来更新这里。
 >
-> 最后更新：0.6.18 · 2026-11-28 · 状态：**实机可用**（0.7 实验已回退移除，见第 2 节末尾）
+> 最后更新：0.6.19 · 2026-11-28 · 状态：**构建/解析通过；待实机复核**（0.6.19 = 0.6.18 + 遗留文本清理）
 
 ---
 
@@ -11,7 +11,7 @@
 
 一个给《Probably Stolen》用的**内容框架**（内核 + 系统 + 纯 JSON 内容 + 自定义 UI + 工具链），
 外加**第一批真实内容**：两个莱彻素材物品（芯尘、破碎核心）和一位白天供应商 iDoll海。
-线上版本停在 **0.6.18**（最后一次实机验证的版本）；0.7 的「莱彻零件」类型行实验已整体撤销。
+线上版本 **0.6.19**：0.6.18 的实机验证内容 + 清掉 Lantern/示例章节遗留文本；0.7 的类型行实验已整体撤销。
 
 不改游戏本体；主 DLL 不声明任何能力（不弹信任框）；可上创意工坊。
 
@@ -21,6 +21,7 @@
 
 | 版本 | 内容 | 验证状态 |
 | --- | --- | --- |
+| 0.6.19 | 清理 Lantern / 示例章节遗留文本：日志前缀、研究标签、manifest 描述、`-NoSample` 与 Samples 路径、`undercroft.pressure` 计数；旧美术脚本移到 `_dev\_archive\_removed-sample-tools\` | 构建 + 解析通过；待实机 |
 | 0.6.18 | 图标恢复原始构图 + alpha=1 垫底；占格 3×3 / 2×2 | 构建通过；实机日志见下 |
 | 0.6.12 | 新增破碎核心（3×3 莱彻零件） | 构建通过 |
 | 0.6.11 | 统一 1024×1024 立绘，共享 `scale` / `pivotY` | 构建通过 |
@@ -36,7 +37,7 @@
 | 0.2.2 | 自定义立绘注册修复 | 实机确认 |
 | 0.1.1 | 内容加载修复（资源前缀 + 单字符串条件） | 实机确认 |
 
-完整逐版记录在 `CHANGELOG.md`（398 行）；上表只留里程碑。
+完整逐版记录在 `CHANGELOG.md`（411 行）；上表只留里程碑。
 
 **最后一次实机日志：0.6.18，11-28 06:11**（`Player.log`）：
 
@@ -49,8 +50,8 @@ visitor stock nk_idoll_ocean: nk_core_dust x3 / bandage_item x4 / placed 7
 
 **未验证清单**（按优先级）：
 
-1. **回退后尚未重新进游戏**：源码已逐字节回到 0.6.18，但本次只做了构建/解析校验；
-   下一次启动先确认 `[Nikke]` 行的版本号是 0.6.18、内容仍是 `2 items / 1 visitors`。
+1. **0.6.19 尚未实机**：0.6.19 只改了文本与死代码（日志前缀、研究标签、manifest 描述、构建脚本），
+   下一次启动先确认 `[Nikke]` 行版本号是 0.6.19、内容仍是 `2 items / 1 visitors`、日志不再重复前缀。
 2. 0.6.16–0.6.18 的图标占格与 alpha 垫底只有源码/反编译依据，建议用 F9 → grid / shape probe 复核。
 3. 研究树：当前 0 个节点，代码在无节点时直接跳过；将来加 `Content/upgrades/` 时仍需实机确认。
 4. 可选伴生层 `nikke_patches` 未安装（`Mods\nikke_patches` 不存在）；它只是模板，不影响主 Mod。
@@ -94,8 +95,7 @@ Nikke_mod\
   Docs\                   01 架构 / 02 内容 / 03 UI与机器 / 04 Harmony与兼容 /
                           05 构建发布 / 06 路线 / 07 白天访客 / 08 开始你的内容包
   Tools\                  build / verify / validate / package / archive
-                          / gen_art / gen_backgrounds / make_portrait
-                          + ContentProbe（解析校验器，已内置）
+                          / make_portrait / ContentProbe（解析校验器，已内置）
   preview.png             工坊缩略图 512×512
   dist\                   打包产物（dist\Nikke\ + Nikke-<版本>.zip）
 
@@ -143,7 +143,7 @@ powershell -ExecutionPolicy Bypass -File Nikke_mod\Patches\build.ps1
 ```
 
 `build.ps1` 已内置 `verify`：内容解析失败 = 构建失败（`-SkipVerify` 可跳过）；
-`-NoDeploy` 只编译不碰 `Mods\`。`-NoSample` 是**历史参数**，示例章节已删除，现在是空操作。
+`-NoDeploy` 只编译不碰 `Mods\`。
 
 **本机只有 Windows PowerShell 5.1**（`pwsh` 也是 5.1），统一用
 `powershell -ExecutionPolicy Bypass -File ...`。注意 5.1 的 `Get-Content` 默认按 ANSI 解码，
@@ -217,8 +217,8 @@ visitor.<visitorId>.visits   到访次数
 | 12 | 部署报 “user-mapped section open” | 游戏运行中，Windows 锁住已加载 DLL | 完全退出游戏再 `build.ps1` |
 | 13 | 生成的背景几乎全黑 | 光晕用「向黑色混合」实现 | 用加色（additive）光晕；绘制期间不要重新赋值 `image` |
 | 14 | 中文系统里对话仍是英文 | 游戏语言代码是 `zh`，文件叫 `zh-Hans.csv` | 构建时生成 `zh.csv`；Interface → Language 可强制 |
-| 15 | 去掉示例后内容突然全空 | `-NoSample` + `Content/` 为空 | 现在示例已删除；放一条内容即可，`-NoSample` 是空操作 |
-| 16 | 自己的 id 与示例撞车 | 两个内容根合并注册，duplicate id 只保留第一个 | 前缀统一 `nk_`；`validate.ps1` 跨根检查重复 id |
+| 15 | 内容全空但构建仍打印 OK | `Content/` 里没有 JSON，`verify` 走 `-AllowEmpty` | 放一条内容再构建；`content: N content file(s)` 应大于 0 |
+| 16 | 自己的 id 与旧内容撞车 | 同一个 id 注册两次，只保留第一个 | 前缀统一 `nk_`；`validate.ps1` 检查重复 id |
 | 17 | 打包报 “deploy was skipped” | 游戏运行中，DLL 被占用，build 跳过部署 | 完全退出游戏再打包；脚本会比较 bin 与 Mods 的 DLL 哈希 |
 | 18 | PowerShell 传参报 “positional parameter cannot be found” | 用数组 splat 传命名参数 | 命名参数用哈希表 splat，或直接写 `-Dll $x` |
 | 19 | 物品占格少一格/缺角 | 游戏按**每格中心像素 alpha > 0** 判占格；圆形四角透明 → 少算 | 图标下垫一层 alpha=1 的底（肉眼不可见）；所有格中心 alpha>0 |
@@ -226,7 +226,7 @@ visitor.<visitorId>.visits   到访次数
 | 21 | 批发变成加价 | 批发折扣是**负数**百分比，`+90` = 加价 90% | 一折写 `-90`（`Mathf.Clamp(-99,-1)`） |
 | 22 | 柜台人物和对话立绘不一致 | 柜台显示 `spriteName`（本意是上半身），对话用 `portrait` | 两张图分开配；`sprite` 留空默认用 `<id>.png` |
 | 24 | 物品 id 拼错却“看起来存在” | 未知 id 不返回 null，而是生成「未知」占位物品 | 用 F9 → dump vanilla item ids 核对真实 id |
-| 25 | 日志全是 `[Nikke]: [Lantern] ...` | `Log` 自己加前缀，而 `ModLog` 已带 `[Nikke]` | 0.6.18 遗留：`Log._prefix` 仍是 `[Lantern] `；纯观感问题，改它要重新实机验证 |
+| 25 | 日志全是 `[Nikke]: [Lantern] ...` | `Log` 自己加前缀，而 `ModLog` 已带 `[Nikke]` | 0.6.19 起 `Log` 不再加前缀；不要再加 |
 
 ---
 
@@ -267,7 +267,7 @@ visitor.<visitorId>.visits   到访次数
 
 ## 10. 待办与已知限制
 
-1. **回退后尚未实机**：下一次启动先看 `[Nikke]` 行版本号是否为 0.6.18、是否还有
+1. **0.6.19 尚未实机**：下一次启动先看 `[Nikke]` 行版本号是否为 0.6.19、是否还有
    `0 / 0 research upgrades` 刷屏。
 2. **0.7 已移除**：`_dev\_archive\_removed-0.7\` 只是回退快照，不要当当前代码继续开发。
 3. **伴生层未安装**：`Mods\nikke_patches` 不存在；它只是模板，装上会弹一次 DynamicCode + Files 信任框。
@@ -275,15 +275,12 @@ visitor.<visitorId>.visits   到访次数
 5. **无夜间内容**：`Textures/Paper/` 为空，`Content/locations/` 为空，地图缩略图 `image` 未用。
 6. **`intent: dialogue` 的访客不会自动离店**：需要玩家请走（`dismissable`）。
 7. **成交不改势力关系**：`StoreClient.onDealAccepted` 可用但未接。
-8. **内容只有 1 位访客 + 2 个物品**：世界观由用户设计，不要把已删的 Undercroft 示例当需求。
+8. **内容只有 1 位访客 + 2 个物品**：世界观由用户设计，不要把已删的旧示例当需求。
 9. **`day` 语义**：`day:` 条件是日历日；访客 `minDay` / `startNight` 是绝对天数
    （`StoreStation.GetDayCounter()`），写条件时别混。
 10. **没有 `en.csv`**：`validate.ps1` 会警告（英文回退缺失时退回 JSON 原文）。
-11. **日志前缀**：`Log._prefix` 仍是 `[Lantern] `，行会显示 `[Nikke]: [Lantern] ...`；
-    纯观感问题，改动属于运行时行为，需要重新实机验证。
-12. **遗留清理（低优先）**：`NikkeMod.OnNightlyServices` 仍在推进 `undercroft.pressure` 计数
-    （示例残留）；`Ids.TagContraband = "LANTERN_CONTRABAND"`。
-13. **仓库未推送**：本地领先 origin/main；要备份/协作先 push。
+11. **Patches 示例规则**：`nk_boilerroom` 只是示例键，没有对应地点；真正写补丁时换成自己的。
+12. **仓库未推送**：本地领先 origin/main；要备份/协作先 push。
 
 ---
 
@@ -296,7 +293,7 @@ visitor.<visitorId>.visits   到访次数
 5. 实机验证前提醒用户**完全退出游戏**，再启动，并让他贴 `[Nikke]` 日志行。
 6. 破坏性操作（删内容、改存档键、改 id）必须先向用户确认。
 7. **安装伴生层属于会弹信任框的改动**，先问用户，不要默认部署。
-8. 不要把已删除的示例剧情当需求；框架改动要与示例解耦。
+8. 不要把已删除的旧示例当需求；框架改动要与内容解耦。
 
 ---
 

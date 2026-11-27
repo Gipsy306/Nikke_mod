@@ -1,7 +1,20 @@
 # Changelog
 
-> 0.7.0 / 0.7.1 的「莱彻零件」类型行实验已整体撤销（从未实机验证），当前发布线停在 **0.6.18**。
+> 0.7.0 / 0.7.1 的「莱彻零件」类型行实验已整体撤销（从未实机验证），当前发布线是 **0.6.19**。
 > 回退经过与快照位置见 `PROJECT-STATE.md` 第 2 节「0.7 回退记录」。
+
+## 0.6.19
+
+清掉旧名字留下的文本，不改内容、不改存档键。
+
+- 日志不再自带 `[Lantern] ` 前缀（`ModLog` 已经加 `[Nikke]`），`[Nikke]: [Lantern] ...` 消失。
+- 研究标签、记录窗口标题、调试面板提示里的 Lantern 全部改为 Nikke。
+- `manifest.xml` 描述去掉「optional sample chapter (the Undercroft)」，改成当前真实内容。
+- 删掉示例章节时代的死代码/参数：`-NoSample`、`Samples\Undercroft` 内容根、`p:IncludeSample`、
+  `undercroft.pressure` 夜间计数、未使用的 `Ids.TagContraband`。
+- `Tools/gen_art.py` / `Tools/gen_backgrounds.py`（只会往已删除的 Samples 目录写 `lt_*` 图）
+  移到 `_dev\_archive\_removed-sample-tools\`。
+- 文档示例统一用 `nk_` 前缀；`Tools/validate.ps1` 只校验 `Content/`。
 
 ## 0.6.18
 

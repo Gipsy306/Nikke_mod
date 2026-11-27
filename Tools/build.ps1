@@ -13,11 +13,10 @@
       build.ps1                  compile + verify + deploy (normal loop)
       build.ps1 -NoDeploy        compile + verify, do not touch Mods\
       build.ps1 -SkipVerify      skip the content parse gate
-      build.ps1 -NoSample        legacy no-op: the bundled sample chapter is gone
 
   Why assembly happens here: the game loads one Localization file per locale and
-  overwrites rather than merges, so the two packs' CSVs are concatenated (example
-  first, yours last: your keys win). Textures are copied in the same order.
+  overwrites rather than merges, so each locale's CSVs are concatenated (yours
+  last: your keys win). Textures are copied from Textures/ with their sub-paths.
 
 .NOTES
   Run from anywhere; paths resolve relative to this script.
@@ -27,28 +26,23 @@ param(
     [ValidateSet('Debug', 'Release')]
     [string]$Configuration = 'Release',
     [switch]$NoDeploy,
-    [switch]$NoSample,
     [switch]$SkipVerify
 )
 
 $ErrorActionPreference = 'Stop'
-$projectRoot = Split-Path -Parent $PSScriptRoot          # _dev\Nikke
+$projectRoot = Split-Path -Parent $PSScriptRoot          # Nikke_mod
 $gameRoot = Resolve-Path (Join-Path $projectRoot '..')
 $project = Join-Path $projectRoot 'Nikke.csproj'
 $modsRoot = Join-Path $gameRoot 'Mods'
 $target = Join-Path $modsRoot 'Nikke'
-$sampleRoot = Join-Path $projectRoot 'Samples\Undercroft'
-$hasSample = Test-Path (Join-Path $sampleRoot 'Content')
-$includeSample = (-not $NoSample) -and $hasSample
 $contentFiles = @(Get-ChildItem (Join-Path $projectRoot 'Content') -Recurse -Filter *.json -ErrorAction SilentlyContinue).Count
 
 Write-Host "== Nikke ==" -ForegroundColor Cyan
 Write-Host "project : $project"
-Write-Host ("content : {0}" -f $(if ($includeSample) { 'framework + Samples\Undercroft' } else { "framework only ($contentFiles content file(s))" }))
+Write-Host ("content : {0} content file(s)" -f $contentFiles)
 
 # --- build -----------------------------------------------------------------
 $buildArgs = @($project, '-c', $Configuration, '--nologo', '-v', 'minimal')
-if (-not $includeSample) { $buildArgs += '-p:IncludeSample=false' }
 
 & dotnet build @buildArgs
 if ($LASTEXITCODE -ne 0) { throw "build failed (exit $LASTEXITCODE)" }
@@ -62,7 +56,7 @@ if (-not (Test-Path $dll)) { throw "expected build output not found: $dll" }
 if (-not $SkipVerify) {
     # Named parameters must be splatted from a hashtable; an array would pass
     # them positionally and fail to bind.
-    if (-not $includeSample -and $contentFiles -eq 0) {
+    if ($contentFiles -eq 0) {
         & (Join-Path $PSScriptRoot 'verify.ps1') -Dll $dll -AllowEmpty
     }
     else {
@@ -101,46 +95,35 @@ foreach ($extra in @('README.md', 'CHANGELOG.md', 'preview.png')) {
     if (Test-Path $source) { Copy-Item $source (Join-Path $target $extra) -Force }
 }
 
-# --- textures: sample first, yours second (same name -> yours wins) --------
+# --- textures --------------------------------------------------------------
 $targetTextures = Join-Path $target 'Textures'
 if (Test-Path $targetTextures) { Remove-Item $targetTextures -Recurse -Force }
 New-Item -ItemType Directory -Force $targetTextures | Out-Null
 
-$textureRoots = @()
-if ($includeSample) { $textureRoots += (Join-Path $sampleRoot 'Textures') }
-$textureRoots += (Join-Path $projectRoot 'Textures')
+$texRoot = Join-Path $projectRoot 'Textures'
 
-foreach ($root in $textureRoots) {
-    if (-not (Test-Path $root)) { continue }
-
+if (Test-Path $texRoot) {
     # Copy only art. Authoring notes (README.md) must not end up in the deployed mod.
-    Get-ChildItem $root -Recurse -File -Include *.png, *.jpg |
+    Get-ChildItem $texRoot -Recurse -File -Include *.png, *.jpg |
         Where-Object { $_.FullName -notmatch '\\(bin|obj)\\' } |
         ForEach-Object {
-            $relative = $_.FullName.Substring($root.Length).TrimStart('\')
+            $relative = $_.FullName.Substring($texRoot.Length).TrimStart('\')
             $destination = Join-Path $targetTextures $relative
             New-Item -ItemType Directory -Force (Split-Path $destination) | Out-Null
             Copy-Item $_.FullName $destination -Force
         }
 }
-Write-Host ("textures: {0} root(s)" -f $textureRoots.Count)
 
-# --- localization: concatenate per locale, example first, yours last ------
+# --- localization: concatenate per locale ---------------------------------
 $targetLoc = Join-Path $target 'Localization'
 if (Test-Path $targetLoc) { Remove-Item $targetLoc -Recurse -Force }
 New-Item -ItemType Directory -Force $targetLoc | Out-Null
 
 $locales = @{}
-$locRoots = @()
-if ($includeSample) { $locRoots += (Join-Path $sampleRoot 'Localization') }
-$locRoots += (Join-Path $projectRoot 'Localization')
 
-foreach ($root in $locRoots) {
-    if (-not (Test-Path $root)) { continue }
-    foreach ($file in Get-ChildItem $root -Filter '*.csv') {
-        if (-not $locales.ContainsKey($file.BaseName)) { $locales[$file.BaseName] = @() }
-        $locales[$file.BaseName] += $file.FullName
-    }
+foreach ($file in Get-ChildItem (Join-Path $projectRoot 'Localization') -Filter '*.csv') {
+    if (-not $locales.ContainsKey($file.BaseName)) { $locales[$file.BaseName] = @() }
+    $locales[$file.BaseName] += $file.FullName
 }
 
 # A Chinese install reports the short code "zh" while translations are authored

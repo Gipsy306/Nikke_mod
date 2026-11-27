@@ -1,4 +1,4 @@
-﻿# 你的美术
+# 你的美术
 
 ```
 Textures/
@@ -12,6 +12,4 @@ Textures/
 - 地点背景在 JSON 里写 `"background": "<key>"`，文件为 `<key>.jpg`；
   缩略图写 `"image": "nk_thumb_<key>"`。
 
-当前 `Items/` 与 `Paper/` 都是空的，等内容加进来再放图。
-`Tools/gen_art.py` / `Tools/gen_backgrounds.py` 是占位图生成器，改里面的 `OUT` 常量即可
-指向你想要的目录。
+当前 `Items/` 有 4 张图（2 个物品图标 + 2 张顾客立绘），`Paper/` 还是空的，做夜间地点时再放背景。

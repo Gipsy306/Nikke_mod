@@ -38,7 +38,7 @@ namespace Nikke
 
         private static void Build()
         {
-            string title = Loc.Ui("journal.title", "Lantern ledger");
+            string title = Loc.Ui("journal.title", "Nikke journal");
             CustomUIBuilder builder = UiKit.Open(Ids.WindowJournal, title, 760f, 680f);
             if (builder == null) return;
 

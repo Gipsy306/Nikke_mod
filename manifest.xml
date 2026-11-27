@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <!--
   Nikke manifest.
 
@@ -13,8 +13,8 @@
   <ID>nikke</ID>
   <Name>Nikke</Name>
   <Author>Nikke Team</Author>
-  <ModVersion>0.6.18</ModVersion>
-  <Description>A data-driven content framework for Probably Stolen, with an optional sample chapter (the Undercroft). Night locations, daytime visitors, machines, items, story, custom UI - all defined in JSON.</Description>
+  <ModVersion>0.6.19</ModVersion>
+  <Description>A data-driven content framework for Probably Stolen: items, machines, night locations, daytime visitors, story and custom UI, all defined in JSON. No game files are modified; loads silently with no capabilities.</Description>
   <GameVersions>
     <Version>0.46</Version>
   </GameVersions>

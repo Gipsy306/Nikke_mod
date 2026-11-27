@@ -7,7 +7,7 @@
 - **自带校验**：构建时用 Mod 自己的加载器解析一遍，字段写错直接构建失败。
 - **自带工具**：部署、校验、打包、归档、占位图生成。
 
-当前版本 **0.6.18**：框架可用，首批内容（2 个物品 + 1 位白天访客）已实机跑过；0.7 的类型行实验已撤销。
+当前版本 **0.6.19**：框架可用，首批内容（2 个物品 + 1 位白天访客）已实机跑过；0.7 的类型行实验已撤销。
 
 > 接手开发先读 [PROJECT-STATE.md](PROJECT-STATE.md)；开始写第一条内容读 [Docs/08-开始你的内容包.md](Docs/08-开始你的内容包.md)。
 
@@ -57,7 +57,7 @@ Nikke_mod\
   PROJECT-STATE.md        交接文档（状态、存档键、坑、待办）
   README.md               本文件
   manifest.xml            清单（id=nikke；与 csproj 版本保持一致）
-  Nikke.csproj          netstandard2.1；可选示例按 -p:IncludeSample 条件嵌入（当前无示例）
+  Nikke.csproj          netstandard2.1；内容按通配嵌入
   Source\
     NikkeMod.cs         入口与钩子
     Kernel\               Ids / Log / Loc / JsonLoader / Defs / ContentDb / Conditions
@@ -73,8 +73,8 @@ Nikke_mod\
   Textures\               你的美术（Items/ 有图标与立绘；Paper/ 为空）
   Docs\                   01 架构 02 内容 03 UI与机器 04 Harmony 05 构建发布
                           06 扩展路线 07 白天访客 08 开始你的内容包
-  Tools\                  build / verify / validate / package / archive / gen_art
-                          / gen_backgrounds / ContentProbe（解析校验器）
+  Tools\                  build / verify / validate / package / archive
+                          / make_portrait / ContentProbe（解析校验器）
   preview.png             工坊缩略图
   dist\                   打包产物
 ```
@@ -201,7 +201,7 @@ JUNK / MATERIAL。0.7 试过用伴生 Harmony 层把类型显示成真正的类�
 ## 已知限制
 
 - 内容只有 2 个物品 + 1 位白天访客；`Content/` 为空时游戏里不会出现任何新内容。
-- 当前发布线是 **0.6.18**（最后一次实机验证的版本）；0.7 类型行实验已回退移除。
+- 当前发布线是 **0.6.19**（0.6.18 的实机验证 + 遗留文本清理）；0.7 类型行实验已回退移除。
 - 研究树没有内容节点时框架直接跳过；将来加节点仍需实机确认。
 - `intent: dialogue` 的访客不会自动离店，需要玩家请走。
 - 交易成交目前不改变势力关系（可接 `StoreClient.onDealAccepted`）。

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Text;
@@ -77,7 +77,7 @@ namespace Nikke
         {
             foreach (LocationDef location in ContentDb.Locations)
                 PlayerState.SetFlag("discovered." + location.Id, true);
-            Toast.Show("All Lantern locations revealed");
+            Toast.Show("All Nikke locations revealed");
         }
 
         private static void DumpContent()

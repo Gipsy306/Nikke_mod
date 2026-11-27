@@ -50,6 +50,7 @@ namespace Nikke
                 Log.Guard("events", EventSystem.Register);
                 Log.Guard("scenarios", ScenarioSystem.Register);
                 Log.Guard("visitors", VisitorSystem.Register);
+                Log.Guard("tooltips", TooltipSystem.Register);
 
                 // Research containers may not exist yet at Init; RegisterOnce retries
                 // from the later hooks until the game accepts the nodes.

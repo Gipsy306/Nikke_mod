@@ -1,10 +1,11 @@
-[
+﻿[
   {
     "id": "nk_idoll_ocean",
     "name": "iDoll海",
     "basedOn": "lower",
     "intent": "sellNoBuy",
     "kind": "regular",
+    "sprite": "nk_idoll_ocean_portrait",
     "startNight": 1,
     "everyNights": 2,
     "if": "always",

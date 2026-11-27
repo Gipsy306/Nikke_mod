@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.4
+
+柜台立绘改用 `spriteName`，分类改用工具提示钩子。
+
+- 柜台显示的是顾客的 `spriteName`（原版客户本身就是上半身图），不是对话立绘。
+  因此 iDoll海 的 `sprite` 改为上半身 `nk_idoll_ocean_portrait`（512×512）；
+  走路进店暂时共用同一张，后续可拆成独立行走图。
+- 新增 `TooltipSystem`：通过官方 `ModHook.OnCreateTooltipLate`，在带
+  `nk_rapture_part` 标签的物品提示末尾追加 `[莱彻零件]`。
+  **不再改原版本地化表**，避免再次破坏游戏本体。
+
 ## 0.6.3
 
 回退可能导致游戏本体异常的高风险改动，并按需求简化数量。

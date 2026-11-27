@@ -1,0 +1,26 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Nikke manifest.
+
+  Capabilities is deliberately empty: the framework uses only the official mod
+  API, performs no file/network/process/reflection work, and loads in the
+  lowest trust tier (no prompt, Workshop friendly).
+
+  If you add Harmony patches, put them in a separate companion assembly and
+  declare DynamicCode there - see Docs/04-Harmony.md.
+-->
+<Manifest>
+  <ID>nikke</ID>
+  <Name>Nikke</Name>
+  <Author>Nikke Team</Author>
+  <ModVersion>0.5.1</ModVersion>
+  <Description>A data-driven content framework for Probably Stolen, with an optional sample chapter (the Undercroft). Night locations, daytime visitors, machines, items, story, custom UI - all defined in JSON.</Description>
+  <GameVersions>
+    <Version>0.46</Version>
+  </GameVersions>
+  <Prerequisites />
+  <Assemblies>
+    <Assembly>Nikke.dll</Assembly>
+  </Assemblies>
+  <Capabilities />
+</Manifest>

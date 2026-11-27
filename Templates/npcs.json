@@ -1,0 +1,30 @@
+[
+  {
+    "id": "xx_example_npc",
+    "name": "Example person",
+    "title": "what they do",
+    "location": "xx_example_place",
+    "entry": "intro",
+    "nodes": [
+      {
+        "id": "intro",
+        "text": "First line. Use single quotes inside the string, not double quotes.",
+        "choices": [
+          { "text": "Ask a question.", "next": "answer" },
+          { "text": "Leave.", "next": "" }
+        ]
+      },
+      {
+        "id": "answer",
+        "text": "The answer, and maybe an effect.",
+        "choices": [
+          {
+            "text": "Take it.",
+            "next": "",
+            "effects": ["give:xx_example_item,1", "notice:ui.notice.example_gift"]
+          }
+        ]
+      }
+    ]
+  }
+]

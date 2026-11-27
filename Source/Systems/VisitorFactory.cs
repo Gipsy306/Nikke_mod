@@ -1,0 +1,296 @@
+﻿using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Nikke
+{
+    /// <summary>
+    /// Builds a real daytime customer (StoreClient) from a VisitorDef.
+    ///
+    /// The game ships ten client archetypes in StoreClientFactionSetup (scav,
+    /// worker, lower/upper citizen, security, tourist, rev, black market, church,
+    /// cartel). Each one wires faction tags, buying rules, speech and pricing; we
+    /// reuse them instead of hand-rolling a client, because a half-configured
+    /// StoreClient breaks the trade UI in subtle ways.
+    ///
+    /// On top of the archetype we set: id, name, sprite, intent, budget, an
+    /// optional buying filter, and the arrival/leave callbacks. The vanilla
+    /// conversation (mainDialogue) is deliberately cleared - the framework opens
+    /// its own dialogue window, which is data-defined and localized.
+    /// </summary>
+    internal static class VisitorFactory
+    {
+        private static readonly HashSet<string> Kinds =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "regular", "special" };
+        private static readonly HashSet<string> Archetypes =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "scav", "worker", "lower", "upper", "security",
+                "tourist", "rev", "blackmarket", "church", "cartel",
+            };
+
+        private static readonly HashSet<string> Intents =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "buy", "sell", "sellNoBuy", "dialogue", "barter", "wholesale",
+            };
+
+        public static bool IsKnownArchetype(string value) =>
+            !string.IsNullOrEmpty(value) && Archetypes.Contains(value.Trim());
+
+        public static bool IsKnownIntent(string value) =>
+            !string.IsNullOrEmpty(value) && Intents.Contains(value.Trim());
+
+        /// <summary>
+        /// Decides the visitor's kind. An explicit "kind" wins; otherwise a visitor
+        /// with a dialogue is special and one without is an ordinary shopper. This
+        /// keeps old content working without a schema migration.
+        /// </summary>
+        public static bool IsSpecial(VisitorDef def)
+        {
+            if (def == null) return false;
+
+            string kind = (def.Kind ?? "").Trim();
+            if (kind.Length == 0) return !string.IsNullOrEmpty(def.Dialogue);
+
+            return kind.Equals("special", StringComparison.OrdinalIgnoreCase);
+        }
+
+        public static bool IsKnownKind(string value) =>
+            string.IsNullOrEmpty(value) || Kinds.Contains(value.Trim());
+
+        public static StoreClient Build(VisitorDef def)
+        {
+            if (def == null) return null;
+
+            var client = new StoreClient();
+            ApplyArchetype(client, def.BasedOn);
+            ApplyOverrides(client, def);
+
+            client.AddBasicDialog();
+            client.CompleteClientCreation(false);
+            ModHelper.SetClientSource(client, Ids.ModId);
+            return client;
+        }
+
+        // ------------------------------------------------------------------
+
+        private static void ApplyArchetype(StoreClient client, string basedOn)
+        {
+            switch ((basedOn ?? "lower").Trim().ToLowerInvariant())
+            {
+                case "scav":
+                    StoreClientFactionSetup.InitScav(client);
+                    client.spriteName = SpriteDict.GetRandomScavSpriteName();
+                    break;
+
+                case "worker":
+                    StoreClientFactionSetup.InitWorker(client);
+                    client.spriteName = SpriteDict.GetRandomLowerLevelSpriteName();
+                    break;
+
+                case "upper":
+                    StoreClientFactionSetup.InitUpperLevelCitizen(client);
+                    client.spriteName = SpriteDict.GetRandomUpperSpriteName();
+                    break;
+
+                case "security":
+                    StoreClientFactionSetup.InitSecurity(client);
+                    client.spriteName = SpriteDict.GetRandomSecSpriteName();
+                    break;
+
+                case "tourist":
+                    StoreClientFactionSetup.InitTourist(client);
+                    client.spriteName = SpriteDict.GetRandomUpperSpriteName();
+                    break;
+
+                case "rev":
+                    StoreClientFactionSetup.InitRev(client);
+                    client.spriteName = SpriteDict.GetRandomRevSpriteName();
+                    break;
+
+                case "blackmarket":
+                    StoreClientFactionSetup.InitBlackMarket(client);
+                    client.spriteName = SpriteDict.GetRandomShadySpriteName();
+                    break;
+
+                case "church":
+                    StoreClientFactionSetup.InitChurch(client);
+                    client.spriteName = SpriteDict.GetRandomRevSpriteName();
+                    break;
+
+                case "cartel":
+                    StoreClientFactionSetup.InitCartel(client);
+                    client.spriteName = SpriteDict.GetRandomShadySpriteName();
+                    break;
+
+                default:
+                    StoreClientFactionSetup.InitLowerLevelCitizen(client);
+                    client.spriteName = SpriteDict.GetRandomLowerLevelSpriteName();
+                    break;
+            }
+        }
+
+        private static void ApplyOverrides(StoreClient client, VisitorDef def)
+        {
+            client.identifier = def.Id;
+
+            string name = Loc.Or("visitor." + def.Id + ".name", def.Name);
+            if (!string.IsNullOrEmpty(name)) client.displayName = name;
+
+            // Custom appearance: an explicit "sprite" or the visitor id, resolved against
+            // the mod's own Sprites. Registration must happen for BOTH cases - a bare
+            // spriteName is unknown to SpriteDict and the game swaps in a scavenger.
+            string portraitKey = string.IsNullOrEmpty(def.Sprite) ? def.Id : def.Sprite;
+            EnsurePortrait(client, portraitKey, def.Pivot);
+
+            client.clientIntent = ParseIntent(def.Intent);
+
+            int min = Math.Max(1, def.BudgetMin);
+            int max = Math.Max(min, def.BudgetMax);
+            client.SetClientBudget(min, max - min);
+
+            // A visitor with an explicit filter buys only what the chapter says.
+            if (def.BuyTags.Count > 0)
+            {
+                client.clientBuyingTagList.Clear();
+                foreach (string tag in def.BuyTags)
+                    if (!string.IsNullOrEmpty(tag)) client.clientBuyingTagList.Add(tag);
+            }
+
+            if (def.BuyIds.Count > 0)
+            {
+                client.clientBuyingIdList.Clear();
+                foreach (string id in def.BuyIds)
+                    if (!string.IsNullOrEmpty(id)) client.clientBuyingIdList.Add(id);
+            }
+
+            client.dismissable = def.Dismissable;
+
+            // Two kinds of daytime customer:
+            //
+            //   special -> clear the vanilla speech and let our window do the talking.
+            //              StoreUIManager null-checks mainDialogue, so this is safe.
+            //   regular -> keep (or replace) mainDialogue. The game plays it as
+            //              one-way lines and writes them into the recorder, which is
+            //              exactly what an ordinary shopper should do.
+            if (IsSpecial(def))
+            {
+                client.mainDialogue = null;
+            }
+            else if (def.Speech.Count > 0)
+            {
+                client.mainDialogue = BuildSpeech(def, client.displayName);
+            }
+
+            client.OnArrival = () => VisitorSystem.Arrive(def, client);
+            client.OnDismiss = () => VisitorSystem.Leave(def);
+        }
+
+        /// <summary>
+        /// Builds a one-way speech chain from VisitorDef.Speech.
+        /// The game advances these with a click and records each line; no choices.
+        /// </summary>
+        private static Dialogue BuildSpeech(VisitorDef def, string speaker)
+        {
+            Dialogue first = null;
+            Dialogue cursor = null;
+
+            foreach (string raw in def.Speech)
+            {
+                string line = Loc.Or(raw, raw);
+                if (string.IsNullOrEmpty(line)) continue;
+
+                if (first == null)
+                {
+                    first = new Dialogue();
+                    first.SetText(speaker, Text.Expand(line));
+                    cursor = first;
+                }
+                else
+                {
+                    cursor = cursor.NextDialogue();
+                    cursor.SetText(speaker, Text.Expand(line));
+                }
+            }
+
+            if (first != null) first.SetEndAction(() => QuestSystem.Tick());
+            return first;
+        }
+
+        /// <summary>
+        /// Custom client portrait.
+        ///
+        /// The game resolves a client's appearance through SpriteDict.GetSprite,
+        /// which only knows the vanilla dictionary - an unknown key silently falls
+        /// back to a random scavenger. Mod art therefore has to be registered into
+        /// that dictionary before the client is shown.
+        ///
+        /// Convention: put the portrait at Textures/Items/&lt;visitor id&gt;.png (or
+        /// name it explicitly with "sprite"). The mod loader turns every PNG under
+        /// Textures/Items into a Sprite keyed by filename, and GetModSprite hands it
+        /// back. No file IO, no extra capability.
+        /// </summary>
+        internal static bool EnsurePortrait(StoreClient client, string key, string pivot = "center")
+        {
+            if (string.IsNullOrEmpty(key)) return false;
+
+            try
+            {
+                if (CustomUIManager.Instance == null)
+                {
+                    Log.Warn("visitor portrait '" + key + "': CustomUIManager not ready, using the archetype look");
+                    return false;
+                }
+
+                Sprite sprite = CustomUIManager.Instance.GetModSprite(Ids.ModId, key, true);
+                if (sprite == null)
+                {
+                    // No art shipped under that key: keep the archetype look instead of
+                    // letting the game swap in a random scavenger.
+                    Log.Warn("visitor portrait '" + key + "' not found under Textures/Items/");
+                    return false;
+                }
+
+                // The mod loader always builds sprites with a centre pivot. A full-body
+                // character usually wants its feet on the ground, so re-slice the same
+                // texture with a bottom pivot when the content asks for it.
+                if (!string.IsNullOrEmpty(pivot) && pivot.Equals("bottom", StringComparison.OrdinalIgnoreCase))
+                {
+                    Sprite bottom = Sprite.Create(sprite.texture, sprite.rect, new Vector2(0.5f, 0f), sprite.pixelsPerUnit);
+                    if (bottom != null) sprite = bottom;
+                }
+
+                SpriteDict dict = SpriteDict.Instance;
+                if (dict == null || dict.spriteDictionary == null)
+                {
+                    Log.Warn("visitor portrait '" + key + "': SpriteDict not ready, using the archetype look");
+                    return false;
+                }
+
+                dict.spriteDictionary[key] = sprite;
+                client.spriteName = key;
+                Log.Info("visitor portrait registered: " + key + " (pivot=" + (pivot ?? "center") + ")");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Log.Warn("visitor portrait " + key + ": " + ex.Message);
+                return false;
+            }
+        }
+
+        private static StoreClient.ClientIntent ParseIntent(string intent)
+        {
+            switch ((intent ?? "buy").Trim().ToLowerInvariant())
+            {
+                case "sell": return StoreClient.ClientIntent.SELL;
+                case "sellnobuy": return StoreClient.ClientIntent.SELLNBUY;
+                case "dialogue": return StoreClient.ClientIntent.DIALOGUE;
+                case "barter": return StoreClient.ClientIntent.BARTER;
+                case "wholesale": return StoreClient.ClientIntent.WHOLESALE;
+                default: return StoreClient.ClientIntent.BUY;
+            }
+        }
+    }
+}

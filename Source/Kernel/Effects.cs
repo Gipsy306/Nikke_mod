@@ -1,0 +1,277 @@
+﻿using System;
+using System.Collections.Generic;
+
+namespace Nikke
+{
+    /// <summary>
+    /// The effect language used everywhere in content JSON.
+    ///
+    ///   flag:met_mira               set a flag            (flag:x=false clears)
+    ///   counter:salt,+1             add to a counter      (counter:salt=5 sets)
+    ///   rep:court,+5                change faction standing
+    ///   heat:+10                    change mod heat
+    ///   credit:+50                  add (or subtract) credits
+    ///   night:+1                    advance the mod counter of survived nights
+    ///   give:nk_item,3              spawn items into the inventory
+    ///   take:nk_item,3              remove items (silently does nothing if short)
+    ///   loot:nk_loot           spawn one weighted roll of a loot table
+    ///   quest:the_sink,+1           advance a quest         (quest:x=2 sets stage)
+    ///   start:the_sink              start a quest at stage 0
+    ///   heal                        clear the player's wounds
+    ///   notice:ui.some.key          short toast (localized, {tokens} expanded)
+    ///   doc:nk_note            open a readable document
+    ///   open:dialogue,mira          open a dialogue window
+    ///   open:journal|codex|status   open the journal on a page
+    ///   open:shop,nk_shop      open a shop window
+    ///   open:ledger                 open the sample custom window
+    ///   open:panel,some_panel       open a JSON-defined panel
+    ///   sound:bell                  play Sounds/bell.* shipped with the mod
+    ///   unlock:nk_place      reveal a night location
+    ///   choose:<id>                 set a pending choice token (story bookkeeping)
+    ///
+    /// Effects run in order. A failing effect is logged and skipped, so one bad
+    /// line in a dialogue node never blocks the rest of the node.
+    /// </summary>
+    internal static class Effects
+    {
+        public static void Run(IEnumerable<string> effects)
+        {
+            if (effects == null) return;
+            foreach (string effect in effects) RunOne(effect);
+        }
+
+        public static void RunOne(string effect)
+        {
+            if (string.IsNullOrWhiteSpace(effect)) return;
+
+            string verb = effect.Trim();
+            string rest = "";
+            int colon = verb.IndexOf(':');
+            if (colon >= 0)
+            {
+                verb = effect.Substring(0, colon).Trim();
+                rest = effect.Substring(colon + 1).Trim();
+            }
+
+            try
+            {
+                switch (verb.ToLowerInvariant())
+                {
+                    case "flag":
+                    {
+                        string name = rest;
+                        bool value = true;
+                        int eq = rest.IndexOf('=');
+                        if (eq >= 0)
+                        {
+                            name = rest.Substring(0, eq).Trim();
+                            value = !rest.Substring(eq + 1).Trim().Equals("false", StringComparison.OrdinalIgnoreCase);
+                        }
+                        PlayerState.SetFlag(name, value);
+                        break;
+                    }
+
+                    case "counter":
+                    {
+                        SplitAssign(rest, out string name, out string op, out int value);
+                        if (op == "+") PlayerState.AddCounter(name, value);
+                        else PlayerState.SetCounter(name, value);
+                        break;
+                    }
+
+                    case "rep":
+                    {
+                        SplitAssign(rest, out string faction, out string op, out int value);
+                        if (op == "+") PlayerState.AddRep(faction, value);
+                        else PlayerState.SetRep(faction, value);
+                        break;
+                    }
+
+                    case "heat":
+                    {
+                        SplitDelta(rest, out string op, out int value);
+                        if (op == "+") PlayerState.AddHeat(value);
+                        else PlayerState.SetHeat(value);
+                        break;
+                    }
+
+                    case "credit":
+                    {
+                        SplitDelta(rest, out string op, out int value);
+                        if (op == "+") Game.Earn(value);
+                        else
+                        {
+                            // "=" means "make the balance exactly N": pay the difference.
+                            int delta = value - Game.Cash();
+                            if (delta > 0) Game.Earn(delta);
+                            else Game.Spend(-delta);
+                        }
+                        break;
+                    }
+
+                    case "night":
+                    {
+                        // +N or =N both mean "advance by N"; the mod counter only
+                        // ever counts up, so a negative value would be meaningless.
+                        SplitDelta(rest, out string op, out int value);
+                        int times = Math.Max(1, value);
+                        for (int i = 0; i < times; i++) PlayerState.AddNight();
+                        break;
+                    }
+
+                    case "give":
+                    {
+                        string[] parts = Args(rest);
+                        if (parts.Length == 0) break;
+                        Inventory.Give(parts[0], parts.Length > 1 ? ParseInt(parts[1], 1) : 1);
+                        break;
+                    }
+
+                    case "take":
+                    {
+                        string[] parts = Args(rest);
+                        if (parts.Length == 0) break;
+                        Inventory.Remove(parts[0], parts.Length > 1 ? ParseInt(parts[1], 1) : 1);
+                        break;
+                    }
+
+                    case "loot":
+                        LootSystem.Spawn(rest);
+                        break;
+
+                    case "quest":
+                    {
+                        string questSpec = rest.Trim();
+                        if (questSpec.Length == 0) break;
+
+                        SplitAssign(questSpec, out string quest, out string op, out int value);
+                        if (op == "+") QuestSystem.Advance(quest);
+                        else QuestSystem.SetStage(quest, value);
+                        break;
+                    }
+
+                    case "start":
+                        QuestSystem.Start(rest);
+                        break;
+
+                    case "heal":
+                        Game.Heal();
+                        break;
+
+                    case "notice":
+                    {
+                        // "notice:key,arg1" keeps the effect compact; the text is
+                        // localized with {0}, {1}, ...
+                        string[] parts = Args(rest);
+                        string key = parts.Length > 0 ? parts[0] : rest;
+                        var args = new List<object>();
+                        for (int i = 1; i < parts.Length; i++) args.Add(parts[i]);
+                        Toast.Show(args.Count == 0 ? Loc.Get(key) : Loc.Get(key, args.ToArray()));
+                        break;
+                    }
+
+                    case "doc":
+                        Documents.Open(rest);
+                        break;
+
+                    case "arc":
+                        // A story beat that is only a line of narration: cheap way
+                        // to make a panel or a location feel authored.
+                        Toast.Show(Loc.Get(rest));
+                        break;
+
+                    case "open":
+                        Open(rest);
+                        break;
+
+                    case "sound":
+                        ModHelper.PlaySound(Ids.ModId, rest);
+                        break;
+
+                    case "unlock":
+                        PlayerState.SetFlag("discovered." + rest, true);
+                        break;
+
+                    case "choose":
+                        PlayerState.SetText("choice", rest);
+                        break;
+
+                    default:
+                        Log.Warn("effect: unknown verb '" + verb + "' in \"" + effect + "\"");
+                        break;
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error("effect \"" + effect + "\": " + ex.Message);
+            }
+        }
+
+        private static void Open(string spec)
+        {
+            string[] parts = Args(spec);
+            if (parts.Length == 0) return;
+
+            string what = parts[0].ToLowerInvariant();
+            string arg = parts.Length > 1 ? parts[1] : "";
+
+            switch (what)
+            {
+                case "dialogue": DialogueWindow.Open(arg); break;
+                case "journal": JournalWindow.Open(JournalWindow.PAGE_JOURNAL); break;
+                case "codex": JournalWindow.Open(JournalWindow.PAGE_CODEX); break;
+                case "status": JournalWindow.Open(JournalWindow.PAGE_STATUS); break;
+                case "shop": ShopWindow.Open(arg); break;
+                case "panel": PanelWindow.Open(arg); break;
+                default: Log.Warn("open: unknown target '" + spec + "'"); break;
+            }
+        }
+
+        private static string[] Args(string text) =>
+            string.IsNullOrEmpty(text) ? Array.Empty<string>() : text.Split(',');
+
+        private static void SplitAssign(string text, out string name, out string op, out int value)
+        {
+            name = text;
+            op = "+";
+            value = 0;
+
+            int plus = text.IndexOf('+');
+            int equals = text.IndexOf('=');
+
+            if (equals >= 0)
+            {
+                name = text.Substring(0, equals).Trim();
+                op = "=";
+                value = ParseInt(text.Substring(equals + 1).Trim(), 0);
+            }
+            else if (plus >= 0)
+            {
+                name = text.Substring(0, plus).Trim();
+                value = ParseInt(text.Substring(plus + 1).Trim(), 0);
+            }
+            else
+            {
+                name = text.Trim();
+            }
+        }
+
+        private static void SplitDelta(string text, out string op, out int value)
+        {
+            text = (text ?? "").Trim();
+            if (text.StartsWith("+") || text.StartsWith("-"))
+            {
+                op = "+";
+                value = ParseInt(text, 0);
+            }
+            else
+            {
+                op = "=";
+                value = ParseInt(text, 0);
+            }
+        }
+
+        private static int ParseInt(string text, int fallback) =>
+            int.TryParse((text ?? "").Trim(), out int value) ? value : fallback;
+    }
+}

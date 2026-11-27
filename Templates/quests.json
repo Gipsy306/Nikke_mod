@@ -1,0 +1,23 @@
+[
+  {
+    "id": "xx_example_quest",
+    "title": "Example job",
+    "summary": "One line shown in the journal list.",
+    "stages": [
+      {
+        "text": "What to do first.",
+        "if": "flag:xx_started",
+        "objectives": ["Go somewhere", "Talk to somebody"],
+        "onEnter": ["notice:ui.notice.example_quest"]
+      },
+      {
+        "text": "What to do next.",
+        "if": "own:xx_example_item>=1"
+      },
+      {
+        "text": "Wrap up.",
+        "objectives": ["Return to the person who asked"]
+      }
+    ]
+  }
+]

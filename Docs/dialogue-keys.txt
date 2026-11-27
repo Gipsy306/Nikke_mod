@@ -1,0 +1,180 @@
+### lt_test_visitor
+dlg.lt_test_visitor.intro	A woman in a grey coat steps up to the counter and puts both hands on it, the way people do when they have decided to be calm. 'You do not know me,' she says. 'That is fine. I am here to check that the door works.'
+dlg.lt_test_visitor.intro.c1	The door works.
+dlg.lt_test_visitor.intro.c2	Who sent you?
+dlg.lt_test_visitor.intro.c3	I have nothing to say.
+dlg.lt_test_visitor.intro.v2	'You again,' she says. 'Still first through the door. I am starting to think I live here.'
+dlg.lt_test_visitor.intro.v2.c1	Who sent you?
+dlg.lt_test_visitor.intro.v2.c2	Just browsing.
+dlg.lt_test_visitor.explain	'Good. Then the rest is bookkeeping.' She looks around the shop with open curiosity. 'Custom portrait, custom name, conversation on arrival, first in the queue. If all four are true, the framework works and I can go back to being a placeholder.'
+dlg.lt_test_visitor.explain.c1	Take this, for the trouble.
+dlg.lt_test_visitor.explain.c2	That is a strange job.
+dlg.lt_test_visitor.who	'Freeport Couriers. We test doors.' She says it as if it explains everything, and perhaps it does.
+dlg.lt_test_visitor.who.c1	Right.
+dlg.lt_test_visitor.who.c2	Goodbye.
+dlg.lt_test_visitor.gift	'Keep it. Call it a sample.' She leaves a small folded packet on the counter and turns to go. 'If the next one of us arrives without a face, you will know which part broke.'
+dlg.lt_test_visitor.gift.c1	Take the packet.
+### lt_ash
+dlg.lt_ash.intro	A courier in a coat that has been rained on indoors. 'You are the shop with the boots,' Ash says. 'I have a route that goes past your door. That is either convenient or expensive.'
+dlg.lt_ash.intro.c1	What do you deliver?
+dlg.lt_ash.intro.c2	What does convenience cost?
+dlg.lt_ash.intro.c3	Not today.
+dlg.lt_ash.intro.v2	'Back door again,' Ash says, already looking at the shelves. 'Anything with a serial number, I can move. Anything with a body attached, I charge extra.'
+dlg.lt_ash.intro.v2.c1	What do you deliver?
+dlg.lt_ash.intro.v2.c2	I have work for you.
+dlg.lt_ash.intro.v2.c3	Just browsing.
+dlg.lt_ash.what	'Parcels. Letters. The occasional unaccompanied organ.' Ash shrugs. 'The docks pay in scrip, the upper decks pay in credit, and the Undercroft pays in water. I take all three.'
+dlg.lt_ash.what.c1	And the Court?
+dlg.lt_ash.what.c2	Good to know.
+dlg.lt_ash.court	'The Court thinks we are a delivery service.' Ash smiles without warmth. 'We are a delivery service. That is what makes it funny.'
+dlg.lt_ash.court.c1	What does convenience cost?
+dlg.lt_ash.court.c2	I see.
+dlg.lt_ash.price	'Nothing, the first time.' Ash slides a folded route slip across the counter. 'After that, we talk about water.'
+dlg.lt_ash.price.c1	Take the route slip.
+dlg.lt_ash.price.c2	Keep it.
+dlg.lt_ash.work	'Good. There is a parcel at the chapel that nobody will sign for.' Ash taps the counter. 'Get it out, and the Couriers owe you a route that the Court does not know about.'
+dlg.lt_ash.work.c1	I will handle it.
+dlg.lt_ash.work.c2	Not yet.
+### lt_pell_day
+dlg.lt_pell_day.intro	Pell is standing in the middle of the shop with his hands in his pockets, pretending he has been here before. 'Mira said I should say thank you,' he announces. 'So. Thank you. There.'
+dlg.lt_pell_day.intro.c1	You are welcome.
+dlg.lt_pell_day.intro.c2	Stay out of the chapel.
+dlg.lt_pell_day.gift	'I brought you something.' He puts a battered tin on the counter and steps back, as if it might bite. 'It is salve. Cass says it closes what the tunnels open.'
+dlg.lt_pell_day.gift.c1	Take the tin.
+dlg.lt_pell_day.chapel	'I am never going near the chapel again,' Pell says, with the confidence of somebody who has already forgotten. 'I am going to work the bone market. Sable says I have a head for margins.'
+dlg.lt_pell_day.chapel.c1	That is worse.
+dlg.lt_pell_day.chapel.c2	Good luck.
+dlg.lt_pell_day.after	'Also.' He is already at the door. 'The Court is looking for a route slip. If Ash comes by, do not show them the slip. Ash is fine. The slip is not.' He is gone before you can ask which slip.
+dlg.lt_pell_day.after.c1	Kids.
+### lt_mira
+dlg.lt_mira.intro	Mira does not look up from the valve. 'You are upstairs. I can tell by the boots. Nobody down here can afford boots.'
+dlg.lt_mira.intro.c1	I am here about the water.
+dlg.lt_mira.intro.c2	What is this place?
+dlg.lt_mira.intro.c3	Do you know a kid called Pell?
+dlg.lt_mira.intro.c4	Just looking.
+dlg.lt_mira.intro.v2	'Back again.' Mira wipes her hands. 'The pump does not care who owns it. Neither do I, mostly.'
+dlg.lt_mira.intro.v2.c1	[Deliver the order]
+dlg.lt_mira.intro.v2.c2	[Tell her the pump is hers]
+dlg.lt_mira.intro.v2.c3	About the water.
+dlg.lt_mira.intro.v2.c4	About Pell.
+dlg.lt_mira.intro.v2.c5	About the Court.
+dlg.lt_mira.intro.v2.c6	Just looking.
+dlg.lt_mira.place	'Deck four. Drowned in '31, condemned in '33, and profitable ever since.' She taps the gauge. 'Upstairs drinks what we pump. Upstairs does not like to know that.'
+dlg.lt_mira.place.c1	And you sell it.
+dlg.lt_mira.place.c2	Who else is down here?
+dlg.lt_mira.place.c3	Nothing. Sorry.
+dlg.lt_mira.people	'Sable runs the bone market. Tock collects for the Lantern Court. Cass is on the drowned platform and should not be.' She pauses. 'And Pell sells what nobody else will touch. Talk to them. They will talk back.'
+dlg.lt_mira.people.c1	Thanks.
+dlg.lt_mira.water	'Forty a bottle, purified. The grey stuff is twelve and I will not pretend it is good for you.' She looks at you properly for the first time. 'Unless you can run a still. Then it is cheaper.'
+dlg.lt_mira.water.c1	I can run a still.
+dlg.lt_mira.water.c2	I will buy when I can afford it.
+dlg.lt_mira.work	'Then bring me twenty brine and ten of the grey. I will pay in clean water and a favour. The Court is squeezing the pump and I need hands that are not theirs.'
+dlg.lt_mira.work.c1	I will bring it.
+dlg.lt_mira.work.c2	Not today.
+dlg.lt_mira.turnin	'That is the whole order.' Mira counts twice. 'Clean water, as promised. And this.' She hands you a swollen book. 'The old ledger. I cannot read the last page without wanting to burn it. You read it.'
+dlg.lt_mira.turnin.c1	Take the ledger.
+dlg.lt_mira.after_ledger	'The last hand is not mine.' She is quiet. 'It is Tock's. The Court has been taking water out of the pump for a year and charging us for the privilege.'
+dlg.lt_mira.after_ledger.c1	What do you want me to do?
+dlg.lt_mira.after_ledger.c2	I will look into it.
+dlg.lt_mira.finished	Mira reads the Court's release twice. Then she folds it, puts it in the ledger, and closes the book. 'Forty years my family has kept this pump,' she says. 'Nobody ever wrote it down before.' She pours you a glass of the clean stuff and does not charge you for it.
+dlg.lt_mira.finished.c1	Drink it.
+dlg.lt_mira.choice	'Two ways. Tock can be paid, and the Court keeps its hand on the valve. Or Cass can open the old platform, and we cut the Court out entirely. I will not tell you which is safer, because neither is.'
+dlg.lt_mira.choice.c1	I will deal with the Court.
+dlg.lt_mira.choice.c2	I will talk to Cass.
+dlg.lt_mira.pell	'Pell is eleven and thinks the tunnels are a story.' Her jaw tightens. 'He went to the chapel two nights ago to sell a relay core. He has not come back.'
+dlg.lt_mira.pell.c1	I will find him.
+dlg.lt_mira.pell.c2	I am already looking.
+dlg.lt_mira.pell.c3	That is not my business.
+dlg.lt_mira.court	'Tock is not a monster. That is the problem. Tock is a clerk with a ledger and a very good memory, and the Court pays on time.' She shrugs. 'Monsters you can fight.'
+dlg.lt_mira.court.c1	Understood.
+### lt_pell
+dlg.lt_pell.intro	A kid in a coat three sizes too big. 'You are the one with the boots. Mira said you would come down. She said you would be trouble.' Pell grins. 'I sell trouble.'
+dlg.lt_pell.intro.c1	What have you got?
+dlg.lt_pell.intro.c2	You should be upstairs.
+dlg.lt_pell.intro.c3	Stay out of the chapel.
+dlg.lt_pell.intro.c4	Later.
+dlg.lt_pell.stock	'Brine, water, and a relay core I am not supposed to have.' Pell lowers his voice. 'The chapel pays double for cores. I am going tonight.'
+dlg.lt_pell.stock.c1	Do not go. I will buy the core.
+dlg.lt_pell.stock.c2	Be careful.
+dlg.lt_pell.stock.c3	How much for the salt?
+dlg.lt_pell.bought	Pell hands it over with the gravity of a much older merchant. 'If I am not back by the third bell, tell Mira it was the Court.' He does not explain, and then he is gone.
+dlg.lt_pell.bought.c1	Wait -
+dlg.lt_pell.upstairs	'Upstairs smells like the inside of a boot.' He shrugs. 'Down here I am somebody. Up there I am a line on a form.'
+dlg.lt_pell.upstairs.c1	Fair enough.
+dlg.lt_pell.warn	'Tock?' Pell goes still. 'Tock is why I am selling the core. The Court says my brother owes them.' He looks at his feet. 'My brother has been gone a year.'
+dlg.lt_pell.warn.c1	What does the Court want?
+dlg.lt_pell.warn.c2	I will handle Tock.
+dlg.lt_pell.debt	'Three hundred. Or the core. Or -' he does not finish. 'Tock is patient. That is the worst thing about Tock.'
+dlg.lt_pell.debt.c1	Take this and stay away from the chapel.
+dlg.lt_pell.debt.c2	I will deal with Tock.
+### lt_sable
+dlg.lt_sable.intro	Sable's stall is a door on two crates. 'Bones, batteries, and bad decisions. Which are you buying?'
+dlg.lt_sable.intro.c1	What do you have?
+dlg.lt_sable.intro.c2	Where does the salt come from?
+dlg.lt_sable.intro.c3	Who is Tock?
+dlg.lt_sable.intro.c4	Just looking.
+dlg.lt_sable.salt	'The walls. The whole deck sweats brine and we scrape it off.' Sable taps a crate. 'The Court calls it salvage. We call it rent.'
+dlg.lt_sable.salt.c1	And the still?
+dlg.lt_sable.salt.c2	Thanks.
+dlg.lt_sable.still	'Mira's. She will not sell it, but she will teach you to build one if you are useful.' A pause. 'Useful is a high bar down here.'
+dlg.lt_sable.still.c1	I will keep that in mind.
+dlg.lt_sable.tock	'Court collector. Polite as a funeral and twice as patient.' Sable leans in. 'Tock does not want your money. Tock wants the pump. The scrip is just how they keep score.'
+dlg.lt_sable.tock.c1	Good to know.
+### lt_tock
+dlg.lt_tock.intro	Tock is seated on a crate of relays, writing by lamplight. 'You are not on my list,' Tock says, without looking up. 'That is either an oversight or an opportunity.'
+dlg.lt_tock.intro.c1	What is the list?
+dlg.lt_tock.intro.c2	I have the drowned ledger.
+dlg.lt_tock.intro.c3	I am here about Pell.
+dlg.lt_tock.intro.c4	Nothing. Sorry.
+dlg.lt_tock.intro.v2	'Back so soon.' Tock sets the pen down. 'I have adjusted the ledger to include you. I hope you are flattered.'
+dlg.lt_tock.intro.v2.c1	About the ledger.
+dlg.lt_tock.intro.v2.c2	About Pell.
+dlg.lt_tock.intro.v2.c3	About the pump.
+dlg.lt_tock.intro.v2.c4	Goodbye.
+dlg.lt_tock.list	'Everyone who drinks and everyone who sells.' Tock smiles. 'Which is everyone. The Court prefers a complete list.'
+dlg.lt_tock.list.c1	And the pump is on it.
+dlg.lt_tock.list.c2	I see.
+dlg.lt_tock.pump	'The pump is the only thing down here worth owning.' Tock turns a page. 'Mira believes it is hers because she fixes it. The Court believes it is ours because we paid for the parts. We are both correct, which is inconvenient.'
+dlg.lt_tock.pump.c1	What would settle it?
+dlg.lt_tock.pump.c2	Noted.
+dlg.lt_tock.settle	'Four hundred, and the Court's hand comes off the valve.' Tock's pen stops. 'Or the old platform opens, and the Court comes down here in person. I would pay the four hundred.'
+dlg.lt_tock.settle.c1	Pay 400.
+dlg.lt_tock.settle.c2	I will think about it.
+dlg.lt_tock.paid	Tock counts the credits twice, then writes a single line. 'The pump is yours. The list is not.' The collector stands, and for the first time looks tired. 'Do not make me come back down here.'
+dlg.lt_tock.paid.c1	I will try.
+dlg.lt_tock.ledger	Tock reads the last page for a long time. 'This is not my hand,' the collector says at last. 'It is my predecessor's. The Court has been taking water for a year without paying the pump. I was not told.'
+dlg.lt_tock.ledger.c1	Then help me fix it.
+dlg.lt_tock.ledger.c2	That is not my problem.
+dlg.lt_tock.pell	'The boy owes the Court three hundred.' Tock does not look up. 'I have not sent anyone for him. I do not need to. He will come to me.'
+dlg.lt_tock.pell.c1	Here is three hundred. Cancel it.
+dlg.lt_tock.pell.c2	Leave the boy alone.
+dlg.lt_tock.pell.c3	Understood.
+dlg.lt_tock.pell_paid	Tock strikes a line through a name. 'Paid in full. The Court keeps its promises, even the ones nobody asked for.'
+dlg.lt_tock.pell_paid.c1	Good.
+dlg.lt_tock.pell_threat	'Threats are a waste of ink.' Tock's pen does not stop. 'But I will note your interest.'
+dlg.lt_tock.pell_threat.c1	Do that.
+### lt_cass
+dlg.lt_cass.intro	Cass is sitting on the platform edge with her boots in the water. 'You can hear the trains if you are patient,' she says. 'There are no trains. That is the point.'
+dlg.lt_cass.intro.c1	Mira sent me.
+dlg.lt_cass.intro.c2	What is this platform?
+dlg.lt_cass.intro.c3	You should not be down here.
+dlg.lt_cass.intro.c4	Goodbye.
+dlg.lt_cass.mira	'Of course she did.' Cass pats the concrete. 'She wants the old platform opened so the Wardens can cut the Court out. She is right, and she knows what it will cost.'
+dlg.lt_cass.mira.c1	What will it cost?
+dlg.lt_cass.mira.c2	How do we open it?
+dlg.lt_cass.cost	'The Court will come down here in person. Not Tock. The ones Tock writes to.' Cass looks at the water. 'People die when the Court comes down. I have watched it happen twice.'
+dlg.lt_cass.cost.c1	And if we pay Tock instead?
+dlg.lt_cass.cost.c2	Then we make it expensive for them.
+dlg.lt_cass.pay	'Then the Court keeps its hand on the valve and we all keep drinking what they allow.' She shrugs. 'It is not a bad life. It is just not ours.'
+dlg.lt_cass.pay.c1	Open the platform.
+dlg.lt_cass.pay.c2	I need to think.
+dlg.lt_cass.platform	'Deck four station. The last train left before you were born.' She kicks the water. 'The Wardens used to run maintenance down here. Now they run messages. Same tunnels, smaller ambition.'
+dlg.lt_cass.platform.c1	Can the Wardens open it?
+dlg.lt_cass.platform.c2	Thanks, Cass.
+dlg.lt_cass.care	'Neither should you.' She smiles at the water. 'We can be wrong together. It is cheaper.'
+dlg.lt_cass.care.c1	Fair.
+dlg.lt_cass.open	'The relay core in the chapel feeds the platform door. Take it, and the door opens. Take it, and the chapel goes dark.' She holds up a brass token. 'And you will need this, so the Wardens know you are not Court.'
+dlg.lt_cass.open.c1	Take the token. I will bring the core.
+dlg.lt_cass.open.c2	I am not ready to choose.
+dlg.lt_cass.token	Cass ties the token to your coat with a length of wire. 'When it opens, do not be the first one through. Be the second. The first one is a story. The second one gets to tell it.'
+dlg.lt_cass.token.c1	I will remember that.

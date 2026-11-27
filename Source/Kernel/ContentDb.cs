@@ -1,0 +1,474 @@
+﻿using System;
+using System.Collections.Generic;
+
+namespace Nikke
+{
+    /// <summary>
+    /// The content database: parses every JSON file once during Init and exposes
+    /// typed registries. Load() runs before game assets exist, so it must not
+    /// touch sprites or localization; factories that do run later, from
+    /// OnModItemDirectoryInit.
+    ///
+    /// Validation happens here, at load time, not at use time: a dangling quest
+    /// stage or a location action pointing at an unknown NPC is reported in the
+    /// log the moment the mod starts, with the file name that declared it.
+    /// </summary>
+    internal static class ContentDb
+    {
+        public static readonly List<ItemDef> Items = new List<ItemDef>();
+        public static readonly List<MachineDef> Machines = new List<MachineDef>();
+        public static readonly List<NpcDef> Npcs = new List<NpcDef>();
+        public static readonly List<VisitorDef> Visitors = new List<VisitorDef>();
+        public static readonly List<LocationDef> Locations = new List<LocationDef>();
+        public static readonly List<EventDef> Events = new List<EventDef>();
+        public static readonly List<QuestDef> Quests = new List<QuestDef>();
+        public static readonly List<CodexDef> Codex = new List<CodexDef>();
+        public static readonly List<DocDef> Docs = new List<DocDef>();
+        public static readonly List<LootDef> Loot = new List<LootDef>();
+        public static readonly List<ShopDef> Shops = new List<ShopDef>();
+        public static readonly List<PanelDef> Panels = new List<PanelDef>();
+        public static readonly List<UpgradeDef> Upgrades = new List<UpgradeDef>();
+        public static readonly List<ScenarioDef> Scenarios = new List<ScenarioDef>();
+        public static readonly List<PerkDef> Perks = new List<PerkDef>();
+        public static readonly List<FactionDef> Factions = new List<FactionDef>();
+
+        private static readonly Dictionary<string, ItemDef> ItemIndex = Index<ItemDef>();
+        private static readonly Dictionary<string, MachineDef> MachineIndex = Index<MachineDef>();
+        private static readonly Dictionary<string, NpcDef> NpcIndex = Index<NpcDef>();
+        private static readonly Dictionary<string, VisitorDef> VisitorIndex = Index<VisitorDef>();
+        private static readonly Dictionary<string, LocationDef> LocationIndex = Index<LocationDef>();
+        private static readonly Dictionary<string, QuestDef> QuestIndex = Index<QuestDef>();
+        private static readonly Dictionary<string, LootDef> LootIndex = Index<LootDef>();
+        private static readonly Dictionary<string, ShopDef> ShopIndex = Index<ShopDef>();
+        private static readonly Dictionary<string, PanelDef> PanelIndex = Index<PanelDef>();
+        private static readonly Dictionary<string, DocDef> DocIndex = Index<DocDef>();
+        private static readonly Dictionary<string, FactionDef> FactionIndex = Index<FactionDef>();
+
+        public static bool Loaded { get; private set; }
+
+        private static Dictionary<string, T> Index<T>() => new Dictionary<string, T>(StringComparer.OrdinalIgnoreCase);
+
+        // ==================================================================
+        // loading
+        // ==================================================================
+
+        public static void Load()
+        {
+            if (Loaded) return;
+            Loaded = true;
+
+            Clear();
+
+            LoadInto("items", Items, ItemIndex, d => d.Id, "id");
+            LoadInto("machines", Machines, MachineIndex, d => d.Id, "id");
+            LoadInto("npcs", Npcs, NpcIndex, d => d.Id, "id");
+            LoadInto("visitors", Visitors, VisitorIndex, d => d.Id, "id");
+            LoadInto("locations", Locations, LocationIndex, d => d.Id, "id");
+            LoadInto("quests", Quests, QuestIndex, d => d.Id, "id");
+            LoadInto("loot", Loot, LootIndex, d => d.Table, "table");
+            LoadInto("shops", Shops, ShopIndex, d => d.Id, "id");
+            LoadInto("panels", Panels, PanelIndex, d => d.Id, "id");
+            LoadInto("docs", Docs, DocIndex, d => d.Id, "id");
+            LoadInto("factions", Factions, FactionIndex, d => d.Id, "id");
+
+            LoadList("events", Events);
+            LoadList("codex", Codex);
+            LoadList("upgrades", Upgrades);
+            LoadList("scenarios", Scenarios);
+            LoadList("perks", Perks);
+
+            Codex.Sort((a, b) => a.Order != b.Order ? a.Order.CompareTo(b.Order) : string.CompareOrdinal(a.Id, b.Id));
+
+            DiagnoseEmptyLoad();
+
+            Log.Info(Summary());
+            ContentValidator.Run();
+        }
+
+        /// <summary>
+        /// A content pack that parses to zero definitions is almost always a
+        /// packaging mistake (resource prefix, file folder), not "no content".
+        /// Say so loudly instead of printing a peaceful "0 items".
+        /// </summary>
+        private static void DiagnoseEmptyLoad()
+        {
+            int total = Items.Count + Machines.Count + Npcs.Count + Visitors.Count + Locations.Count + Quests.Count
+                        + Events.Count + Codex.Count + Docs.Count + Loot.Count + Shops.Count
+                        + Panels.Count + Upgrades.Count + Scenarios.Count + Perks.Count + Factions.Count;
+
+            if (total > 0) return;
+
+            List<string> resources = JsonLoader.ContentResources();
+            if (resources.Count == 0)
+            {
+                Log.Error("no embedded Content/*.json resources found in the assembly. "
+                          + "Check that Lantern.csproj has "
+                          + "<EmbeddedResource Include=\"Content\\**\\*.json\" /> and rebuild.");
+                return;
+            }
+
+            Log.Error("embedded content files were found but nothing parsed. Files: "
+                      + string.Join(", ", resources.ToArray()));
+        }
+
+        private static void LoadInto<T>(string folder, List<T> list, Dictionary<string, T> index,
+                                        Func<T, string> idOf, string idField)
+        {
+            foreach (JsonLoader.File<T> file in JsonLoader.LoadFolder<T>(folder))
+            {
+                foreach (T def in file.Items)
+                {
+                    if (def == null) continue;
+                    string id = idOf(def);
+                    if (string.IsNullOrEmpty(id))
+                    {
+                        Log.Error(file.Path + ": definition without '" + idField + "'");
+                        continue;
+                    }
+                    if (index.ContainsKey(id))
+                    {
+                        Log.Error(file.Path + ": duplicate " + idField + " '" + id + "'");
+                        continue;
+                    }
+                    index[id] = def;
+                    list.Add(def);
+                }
+            }
+        }
+
+        private static void LoadList<T>(string folder, List<T> list)
+        {
+            foreach (JsonLoader.File<T> file in JsonLoader.LoadFolder<T>(folder))
+                foreach (T def in file.Items)
+                    if (def != null) list.Add(def);
+        }
+
+        private static void Clear()
+        {
+            Items.Clear(); ItemIndex.Clear();
+            Machines.Clear(); MachineIndex.Clear();
+            Npcs.Clear(); NpcIndex.Clear();
+            Visitors.Clear(); VisitorIndex.Clear();
+            Locations.Clear(); LocationIndex.Clear();
+            Quests.Clear(); QuestIndex.Clear();
+            Loot.Clear(); LootIndex.Clear();
+            Shops.Clear(); ShopIndex.Clear();
+            Panels.Clear(); PanelIndex.Clear();
+            Docs.Clear(); DocIndex.Clear();
+            Factions.Clear(); FactionIndex.Clear();
+
+            Events.Clear(); Codex.Clear(); Upgrades.Clear(); Scenarios.Clear(); Perks.Clear();
+        }
+
+        // ==================================================================
+        // lookups
+        // ==================================================================
+
+        public static ItemDef Item(string id) => Get(ItemIndex, id);
+        public static MachineDef Machine(string id) => Get(MachineIndex, id);
+        public static NpcDef Npc(string id) => Get(NpcIndex, id);
+        public static VisitorDef Visitor(string id) => Get(VisitorIndex, id);
+        public static LocationDef Location(string id) => Get(LocationIndex, id);
+        public static QuestDef Quest(string id) => Get(QuestIndex, id);
+        public static LootDef LootTable(string id) => Get(LootIndex, id);
+        public static ShopDef Shop(string id) => Get(ShopIndex, id);
+        public static PanelDef Panel(string id) => Get(PanelIndex, id);
+        public static DocDef Doc(string id) => Get(DocIndex, id);
+        public static FactionDef Faction(string id) => Get(FactionIndex, id);
+
+        public static bool HasItem(string id) => Item(id) != null;
+        public static bool HasMachine(string id) => Machine(id) != null;
+
+        private static T Get<T>(Dictionary<string, T> index, string id) where T : class
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            return index.TryGetValue(id, out T value) ? value : null;
+        }
+
+        public static List<NpcDef> NpcsAt(string locationId)
+        {
+            var result = new List<NpcDef>();
+            if (string.IsNullOrEmpty(locationId)) return result;
+            foreach (NpcDef npc in Npcs)
+            {
+                if (!string.Equals(npc.Location, locationId, StringComparison.OrdinalIgnoreCase)) continue;
+                if (!Conditions.Ok(npc.If)) continue;
+                result.Add(npc);
+            }
+            return result;
+        }
+
+        public static List<QuestDef> ActiveQuests()
+        {
+            var result = new List<QuestDef>();
+            foreach (QuestDef quest in Quests)
+            {
+                int stage = PlayerState.QuestStage(quest.Id);
+                if (stage >= 0 && stage < quest.Stages.Count) result.Add(quest);
+            }
+            return result;
+        }
+
+        public static string Summary()
+        {
+            return "content: "
+                   + Items.Count + " items, "
+                   + Machines.Count + " machines, "
+                   + Npcs.Count + " npcs, "
+                   + Visitors.Count + " visitors, "
+                   + Locations.Count + " locations, "
+                   + Events.Count + " events, "
+                   + Quests.Count + " quests, "
+                   + Docs.Count + " docs, "
+                   + Codex.Count + " codex, "
+                   + Shops.Count + " shops, "
+                   + Panels.Count + " panels, "
+                   + Loot.Count + " loot tables, "
+                   + Upgrades.Count + " upgrades, "
+                   + Scenarios.Count + " scenarios, "
+                   + Perks.Count + " perks, "
+                   + Factions.Count + " factions";
+        }
+    }
+
+    /// <summary>
+    /// Cross-reference checks run once after loading. It never aborts the mod:
+    /// broken content is logged and skipped at use time, so a single typo in one
+    /// chapter cannot stop the rest of the mod from working.
+    /// </summary>
+    internal static class ContentValidator
+    {
+        private static int _errors;
+        private static int _warnings;
+
+        private static readonly List<string> Messages = new List<string>();
+
+        /// <summary>Errors from the most recent Run(), for tooling and diagnostics.</summary>
+        public static int LastErrors => _errors;
+
+        /// <summary>Warnings from the most recent Run().</summary>
+        public static int LastWarnings => _warnings;
+
+        /// <summary>Human-readable findings from the most recent Run(), in order.</summary>
+        public static List<string> LastMessages => Messages;
+
+        public static void Run()
+        {
+            _errors = 0;
+            _warnings = 0;
+            Messages.Clear();
+
+            ValidateItems();
+            ValidateMachines();
+            ValidateNpcs();
+            ValidateVisitors();
+            ValidateLocations();
+            ValidateQuests();
+            ValidateShops();
+            ValidateLoot();
+
+            if (_errors == 0 && _warnings == 0)
+                Log.Info("content validation: clean");
+            else
+                Log.Info("content validation: " + _errors + " error(s), " + _warnings + " warning(s)");
+        }
+
+        private static void ValidateItems()
+        {
+            foreach (ItemDef item in ContentDb.Items)
+            {
+                if (item.Stack < 1) Warn("item " + item.Id + ": Stack < 1, using 1");
+                if (item.Value < 0) Warn("item " + item.Id + ": negative Value");
+                if (item.Healing && item.OnUse.Count > 0)
+                    Warn("item " + item.Id + ": Healing and OnUse both set; Healing wins");
+            }
+        }
+
+        private static void ValidateMachines()
+        {
+            foreach (MachineDef machine in ContentDb.Machines)
+            {
+                if (machine.Inputs.Count == 0 && machine.Outputs.Count == 0)
+                    Warn("machine " + machine.Id + ": no inputs and no outputs");
+
+                foreach (ItemStackDef stack in machine.Inputs)
+                    if (ContentDb.Item(stack.Item) == null && ContentDb.Machine(stack.Item) == null)
+                        Error("machine " + machine.Id + ": unknown input item '" + stack.Item + "'");
+
+                foreach (ItemStackDef stack in machine.Outputs)
+                    if (ContentDb.Item(stack.Item) == null && ContentDb.Machine(stack.Item) == null)
+                        Error("machine " + machine.Id + ": unknown output item '" + stack.Item + "'");
+
+                if (machine.Progress <= 0) Warn("machine " + machine.Id + ": Progress <= 0");
+            }
+        }
+
+        private static void ValidateNpcs()
+        {
+            foreach (NpcDef npc in ContentDb.Npcs)
+            {
+                // An empty location means "daytime-only": the NPC has a dialogue
+                // tree but never appears on the night map. Visitors reference these.
+                if (!string.IsNullOrEmpty(npc.Location) && ContentDb.Location(npc.Location) == null)
+                    Error("npc " + npc.Id + ": unknown location '" + npc.Location + "'");
+
+                if (string.IsNullOrEmpty(npc.Entry))
+                    Error("npc " + npc.Id + ": no Entry node");
+
+                var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (DialogueNodeDef node in npc.Nodes)
+                {
+                    if (string.IsNullOrEmpty(node.Id)) { Error("npc " + npc.Id + ": node without id"); continue; }
+                    if (!seen.Add(node.Id))
+                        Warn("npc " + npc.Id + ": duplicate node '" + node.Id + "' treated as a conditional variant");
+                    ids.Add(node.Id);
+                }
+
+                if (!ids.Contains(npc.Entry)) Error("npc " + npc.Id + ": Entry '" + npc.Entry + "' does not exist");
+
+                foreach (DialogueNodeDef node in npc.Nodes)
+                {
+                    foreach (DialogueChoiceDef choice in node.Choices)
+                    {
+                        if (string.IsNullOrEmpty(choice.Next)) continue;
+                        if (!ids.Contains(choice.Next))
+                            Error("npc " + npc.Id + ": node '" + node.Id + "' -> unknown node '" + choice.Next + "'");
+                    }
+                }
+
+                if (!string.IsNullOrEmpty(npc.Shop) && ContentDb.Shop(npc.Shop) == null)
+                    Error("npc " + npc.Id + ": unknown shop '" + npc.Shop + "'");
+            }
+        }
+
+        private static void ValidateVisitors()
+        {
+            foreach (VisitorDef visitor in ContentDb.Visitors)
+            {
+                if (!VisitorFactory.IsKnownArchetype(visitor.BasedOn))
+                    Error("visitor " + visitor.Id + ": unknown basedOn '" + visitor.BasedOn + "'");
+
+                if (!VisitorFactory.IsKnownIntent(visitor.Intent))
+                    Error("visitor " + visitor.Id + ": unknown intent '" + visitor.Intent + "'");
+
+                if (!VisitorFactory.IsKnownKind(visitor.Kind))
+                    Error("visitor " + visitor.Id + ": unknown kind '" + visitor.Kind + "' (regular|special)");
+
+                if (!string.IsNullOrEmpty(visitor.Pivot) &&
+                    !visitor.Pivot.Equals("center", StringComparison.OrdinalIgnoreCase) &&
+                    !visitor.Pivot.Equals("bottom", StringComparison.OrdinalIgnoreCase))
+                    Error("visitor " + visitor.Id + ": pivot must be 'center' or 'bottom'");
+
+                bool special = VisitorFactory.IsSpecial(visitor);
+                if (special && string.IsNullOrEmpty(visitor.Dialogue))
+                    Error("visitor " + visitor.Id + ": special visitor needs a 'dialogue' npc");
+
+                if (!special && !string.IsNullOrEmpty(visitor.Dialogue))
+                    Warn("visitor " + visitor.Id + ": regular visitor ignores 'dialogue'; use kind=special");
+
+                if (!special && visitor.Speech.Count == 0)
+                    Warn("visitor " + visitor.Id + ": regular visitor has no speech, archetype lines are used");
+
+                if (visitor.Chance < 0 || visitor.Chance > 100)
+                    Warn("visitor " + visitor.Id + ": Chance is a percentage (0-100), clamping");
+
+                if (visitor.BudgetMax < visitor.BudgetMin)
+                    Warn("visitor " + visitor.Id + ": BudgetMax < BudgetMin, swapping");
+
+                if (!string.IsNullOrEmpty(visitor.Dialogue))
+                {
+                    NpcDef npc = ContentDb.Npc(visitor.Dialogue);
+                    if (npc == null) Error("visitor " + visitor.Id + ": unknown dialogue npc '" + visitor.Dialogue + "'");
+                    else if (string.IsNullOrEmpty(npc.Location) && npc.Nodes.Count == 0)
+                        Error("visitor " + visitor.Id + ": dialogue npc '" + npc.Id + "' has no nodes");
+                }
+
+                if (string.IsNullOrEmpty(visitor.Dialogue) && string.IsNullOrEmpty(visitor.Name))
+                    Warn("visitor " + visitor.Id + ": no name and no dialogue, it will look generic");
+            }
+        }
+
+        private static void ValidateLocations()
+        {
+            foreach (LocationDef location in ContentDb.Locations)
+            {
+                foreach (LocationActionDef action in location.Actions)
+                {
+                    if (!string.IsNullOrEmpty(action.Dialogue))
+                    {
+                        // Dialogue targets may be an NPC id (its entry node) or an NPC node.
+                        bool known = ContentDb.Npc(action.Dialogue) != null || NpcHasNode(action.Dialogue);
+                        if (!known) Error("location " + location.Id + ": unknown dialogue '" + action.Dialogue + "'");
+                    }
+                    if (!string.IsNullOrEmpty(action.Shop) && ContentDb.Shop(action.Shop) == null)
+                        Error("location " + location.Id + ": unknown shop '" + action.Shop + "'");
+                    if (!string.IsNullOrEmpty(action.Doc) && ContentDb.Doc(action.Doc) == null)
+                        Error("location " + location.Id + ": unknown doc '" + action.Doc + "'");
+                    if (!string.IsNullOrEmpty(action.Panel) && ContentDb.Panel(action.Panel) == null)
+                        Error("location " + location.Id + ": unknown panel '" + action.Panel + "'");
+                    if (string.IsNullOrEmpty(action.Label)) Warn("location " + location.Id + ": action without label");
+                }
+            }
+        }
+
+        private static bool NpcHasNode(string npcId)
+        {
+            foreach (NpcDef npc in ContentDb.Npcs)
+                foreach (DialogueNodeDef node in npc.Nodes)
+                    if (string.Equals(npc.Id + "." + node.Id, npcId, StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
+        }
+
+        private static void ValidateQuests()
+        {
+            foreach (QuestDef quest in ContentDb.Quests)
+            {
+                if (quest.Stages.Count == 0)
+                    Error("quest " + quest.Id + ": no stages");
+
+                for (int i = 0; i < quest.Stages.Count; i++)
+                {
+                    QuestStageDef stage = quest.Stages[i];
+                    if (string.IsNullOrEmpty(stage.Text))
+                        Warn("quest " + quest.Id + ": stage " + i + " has no text");
+                }
+            }
+        }
+
+        private static void ValidateShops()
+        {
+            foreach (ShopDef shop in ContentDb.Shops)
+            {
+                foreach (ShopEntryDef entry in shop.Items)
+                    if (ContentDb.Item(entry.Item) == null)
+                        Error("shop " + shop.Id + ": unknown item '" + entry.Item + "'");
+            }
+        }
+
+        private static void ValidateLoot()
+        {
+            foreach (LootDef table in ContentDb.Loot)
+            {
+                if (table.Entries.Count == 0) Warn("loot " + table.Table + ": no entries");
+                foreach (LootEntryDef entry in table.Entries)
+                    if (ContentDb.Item(entry.Item) == null)
+                        Error("loot " + table.Table + ": unknown item '" + entry.Item + "'");
+            }
+        }
+
+        private static void Error(string message)
+        {
+            _errors++;
+            Messages.Add("ERROR   " + message);
+            Log.Error("content: " + message);
+        }
+
+        private static void Warn(string message)
+        {
+            _warnings++;
+            Messages.Add("warning " + message);
+            Log.Warn("content: " + message);
+        }
+    }
+}

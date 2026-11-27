@@ -1,0 +1,416 @@
+﻿using System.Collections.Generic;
+
+namespace Nikke
+{
+    // =====================================================================
+    // THE CONTENT FORMAT
+    //
+    // These plain classes ARE the JSON schema. Field names map to JSON keys
+    // case-insensitively ("id", "Id", "ID" all work). Every list is created
+    // eagerly so authors can omit optional blocks entirely.
+    //
+    // Docs/02-Content.md documents every field with a working example.
+    // Adding a field here is safe: old JSON keeps parsing, missing values use
+    // the C# default. Removing or renaming a field breaks published content,
+    // so treat this file as a public API.
+    // =====================================================================
+
+    // ---------------------------------------------------------------------
+    // items
+    // ---------------------------------------------------------------------
+
+    internal sealed class ItemDef
+    {
+        public string Id;
+        public string Name;                 // fallback when the CSV is missing
+        public string Desc;
+        public string Flavor;
+
+        public string Type = "MATERIAL";    // a TypeHelper constant name
+        public List<string> ExtraTypes = new List<string>();
+        public List<string> Tags = new List<string>();
+
+        public long Value;
+        public int Stack = 1;
+        public int Contraband;              // 0 = legal, 1..4 = severity
+        public bool Important;
+        public bool NotForResale;
+        public bool Unique;                 // only one may exist (story item)
+        public bool Healing;                // clears wounds when activated
+
+        /// <summary>Effects run when the item is activated in the inventory slot.</summary>
+        public List<string> OnUse = new List<string>();
+    }
+
+    // ---------------------------------------------------------------------
+    // machines
+    // ---------------------------------------------------------------------
+
+    internal sealed class MachineDef
+    {
+        public string Id;
+        public string Name;
+        public string Desc;
+        public string Flavor;
+
+        public long Value = 500;
+        public int Power = 6;
+        public int Speed = 100;
+        public int Progress = 300;
+        public int InputWidth = 6;
+        public int InputHeight = 4;
+        public int OutputWidth = 6;
+        public int OutputHeight = 3;
+        public bool Modules = true;
+
+        public List<ItemStackDef> Inputs = new List<ItemStackDef>();
+        public List<ItemStackDef> Outputs = new List<ItemStackDef>();
+
+        /// <summary>Effects fired once per finished cycle (after outputs spawn).</summary>
+        public List<string> OnCraft = new List<string>();
+    }
+
+    internal sealed class ItemStackDef
+    {
+        public string Item;
+        public int Count = 1;
+    }
+
+    // ---------------------------------------------------------------------
+    // people / places
+    // ---------------------------------------------------------------------
+
+    internal sealed class NpcDef
+    {
+        public string Id;
+        public string Name;
+        public string Title;                // shown under the name
+        public string Location;             // night location id; EMPTY = daytime-only NPC
+        public string Entry = "intro";
+        public string If;                   // optional: only visible when true
+
+        /// <summary>Items this person always has for sale (opens the shop window).</summary>
+        public string Shop;
+
+        public List<DialogueNodeDef> Nodes = new List<DialogueNodeDef>();
+    }
+
+    // ---------------------------------------------------------------------
+    // daytime visitors
+    // ---------------------------------------------------------------------
+
+    /// <summary>
+    /// A customer who walks into the store during business hours. Unlike an
+    /// NpcDef (a night-location fixture), a visitor is a real StoreClient: the
+    /// game gives it a body, a budget and the normal trade interaction, and the
+    /// framework adds a conversation.
+    ///
+    /// "basedOn" picks a vanilla client archetype so the visitor behaves sanely
+    /// (what it buys, how it haggles, which sounds it makes). "dialogue" points at
+    /// an NpcDef whose tree opens when the visitor reaches the counter.
+    /// </summary>
+    internal sealed class VisitorDef
+    {
+        public string Id;
+        public string Name;                 // display name fallback
+        public string BasedOn = "lower";    // scav|worker|lower|upper|security|tourist|rev|blackmarket|church|cartel
+        public string Intent = "buy";       // buy|sell|sellNoBuy|dialogue|barter|wholesale
+
+        /// <summary>
+        /// "regular" = an ordinary shopper: it talks AT you through the game's own
+        /// one-way speech (goods, motives), never opens a conversation window.
+        /// "special" = a story customer: the framework opens its branching dialogue.
+        /// Empty means "special when a dialogue is set, regular otherwise".
+        /// </summary>
+        public string Kind;
+
+        public string Dialogue;             // special: NpcDef id opened on arrival
+
+        /// <summary>
+        /// regular: optional custom one-way lines (localization keys or plain text).
+        /// Empty = keep the archetype's own speech, which already introduces goods.
+        /// </summary>
+        public List<string> Speech = new List<string>();
+
+        public string Sprite;               // sprite key; defaults to the visitor id
+
+        /// <summary>
+        /// "center" (default, what the mod loader produces) or "bottom" (feet on the
+        /// ground). Vanilla customer sprites may use a bottom pivot; the debug action
+        /// "dump customer sprites" prints the real pivot.
+        /// </summary>
+        public string Pivot = "center";
+        public bool FirstOfDay;             // jump the queue and arrive before anyone else
+
+        public string If;                   // spawn condition
+        public int Chance = 100;            // percent, rolled once per day
+        public int MinDay;                  // earliest absolute day (StoreStation.GetDayCounter)
+        public int CooldownDays;            // 0 = can return every day
+        public bool Once;                   // never again after the first visit
+
+        public int BudgetMin = 200;
+        public int BudgetMax = 200;
+
+        /// <summary>Restrict what this visitor will buy. Empty = archetype default.</summary>
+        public List<string> BuyTags = new List<string>();
+        public List<string> BuyIds = new List<string>();
+
+        public bool Dismissable = true;
+
+        public List<string> OnArrive = new List<string>();
+        public List<string> OnLeave = new List<string>();
+    }
+
+    internal sealed class DialogueNodeDef
+    {
+        public string Id;
+        public string Text;
+        public List<string> If = new List<string>();
+        public List<string> OnEnter = new List<string>();
+        public List<DialogueChoiceDef> Choices = new List<DialogueChoiceDef>();
+    }
+
+    internal sealed class DialogueChoiceDef
+    {
+        public string Text;
+        public string Next;                 // null/empty = close the window
+        public List<string> If = new List<string>();
+        public List<string> Effects = new List<string>();
+        public bool Once;                   // hide after being chosen once
+        public int Price;                   // > 0: charges credits first
+
+        /// <summary>
+        /// Stable identity for the "Once" flag. Defaults to the choice's index,
+        /// which shifts when you reorder choices - set it for content you may
+        /// edit after release so a save keeps hiding the right line.
+        /// </summary>
+        public string Key;
+    }
+
+    internal sealed class LocationDef
+    {
+        public string Id;
+        public string Name;
+        public string Header;
+        public string Desc;
+
+        public List<string> DiscoverIf = new List<string>();  // empty = always
+        public List<string> AvailableIf = new List<string>();
+        public List<string> OnArrive = new List<string>();
+        public List<string> OnLeave = new List<string>();
+
+        public string Ambience;             // optional Sounds/ key
+
+        /// <summary>
+        /// Stage background. Bare key resolves to this mod's Textures/Paper/&lt;key&gt;.png
+        /// (the framework prefixes "lantern:"); a key containing ':' is used verbatim.
+        /// Leave empty to keep the vanilla black stage.
+        /// </summary>
+        public string Background;
+
+        /// <summary>
+        /// Thumbnail shown on the night-map travel card. Bare key resolves to this
+        /// mod's Textures/Paper/&lt;key&gt;. Leave empty to fall back to Background,
+        /// which works but is a full-screen image squeezed into the card.
+        /// </summary>
+        public string Image;
+
+        public List<LocationActionDef> Actions = new List<LocationActionDef>();
+    }
+
+    internal sealed class LocationActionDef
+    {
+        public string Label;
+        public string If;                   // single condition string
+        public int Price;                   // 0 = free
+        public string Shop;                 // open a shop instead of running effects
+        public string Dialogue;             // open a dialogue instead
+        public string Doc;                  // open a readable document
+        public string Panel;                // open a custom panel (PanelDef)
+        public List<string> Effects = new List<string>();
+    }
+
+    // ---------------------------------------------------------------------
+    // narrative systems
+    // ---------------------------------------------------------------------
+
+    internal sealed class QuestDef
+    {
+        public string Id;
+        public string Title;
+        public string Summary;
+        public List<QuestStageDef> Stages = new List<QuestStageDef>();
+    }
+
+    internal sealed class QuestStageDef
+    {
+        public string Text;
+        public string If;                   // completion condition; empty = manual
+        public List<string> Objectives = new List<string>();
+        public List<string> OnEnter = new List<string>();
+    }
+
+    internal sealed class CodexDef
+    {
+        public string Id;
+        public string Category = "World";
+        public string Title;
+        public string Body;
+        public string Unlock = "always";
+        public int Order;
+    }
+
+    internal sealed class DocDef
+    {
+        public string Id;
+        public string Title;
+        public string Subtitle;
+        public string Body;                 // "\\n" for line breaks
+        public string Footer;
+        public string Unlock = "always";
+    }
+
+    // ---------------------------------------------------------------------
+    // economy / progression
+    // ---------------------------------------------------------------------
+
+    internal sealed class ShopDef
+    {
+        public string Id;
+        public string Title;
+        public string Desc;
+        public float Markup = 1.2f;
+
+        /// <summary>What the shop buys from the player: a Loot-table style tag filter.</summary>
+        public List<string> BuysTags = new List<string>();
+        public float SellRate = 0.5f;
+
+        public List<ShopEntryDef> Items = new List<ShopEntryDef>();
+    }
+
+    internal sealed class ShopEntryDef
+    {
+        public string Item;
+        public int Price;                   // 0 = derive from unitValue * markup
+        public int Stock = -1;              // -1 = unlimited
+    }
+
+    internal sealed class EventDef
+    {
+        public string Id;
+        public string Location;
+        public string Title;
+        public string Desc;
+        public int Duration = 1;
+        public float Chance = 10f;
+        public string Tone = "Mixed";       // Good | Bad | Mixed
+        public string If;
+        public List<string> OnStart = new List<string>();
+        public List<string> OnEnd = new List<string>();
+        public List<EventModifierDef> Modifiers = new List<EventModifierDef>();
+        public bool ClosesLocation;
+    }
+
+    internal sealed class EventModifierDef
+    {
+        public string Text;
+        public string Key = "price";
+        public float Value;
+        public string Polarity = "Bad";     // Neutral | Good | Bad
+    }
+
+    internal sealed class LootDef
+    {
+        public string Table;
+        public List<LootEntryDef> Entries = new List<LootEntryDef>();
+    }
+
+    internal sealed class LootEntryDef
+    {
+        public string Item;
+        public float Weight = 1f;
+        public int Count = 1;
+    }
+
+    internal sealed class UpgradeDef
+    {
+        public string Id;
+        public int Cost;
+        public string Title;
+        public string Subtitle;
+        public string Desc;
+        public string Tab = "Lantern";
+        public string Icon;
+        public List<string> Prerequisites = new List<string>();
+        public int Cooldown;
+        public bool Recommended;
+        public List<string> OnUnlock = new List<string>();
+    }
+
+    internal sealed class ScenarioDef
+    {
+        public string Id;
+        public string Title;
+        public string Desc;
+        public string Tag;
+        public string TagTone = "Positive";
+        public string Icon;
+        public bool SkipIntro;
+        public List<string> StartWith = new List<string>();
+        public List<string> OnStart = new List<string>();
+    }
+
+    internal sealed class PerkDef
+    {
+        public string Id;
+        public string Name;
+        public string Desc;
+        public int Cost = 1;
+        public string Type = "POSITIVE";    // POSITIVE | NEGATIVE | NEUTRAL
+        public string Icon;
+        public List<string> Incompatible = new List<string>();
+        public int ExtraSlots;
+        public bool MindEditable = true;
+    }
+
+    internal sealed class FactionDef
+    {
+        public string Id;
+        public string Name;
+        public string Desc;
+        public int Start;                   // starting standing, default 0
+        public string Color;                // optional hex, reserved for UI
+    }
+
+    // ---------------------------------------------------------------------
+    // declarative panels
+    // ---------------------------------------------------------------------
+
+    /// <summary>
+    /// Optional fully data-driven window. Use it for simple read-only screens
+    /// (price boards, ledgers, dossiers); write a C# window when you need
+    /// behaviour that JSON cannot express. Both can coexist.
+    /// </summary>
+    internal sealed class PanelDef
+    {
+        public string Id;
+        public string Title;
+        public string Subtitle;
+        public string If;                   // whole panel visible only when true
+        public float Width = 620f;
+        public float Height = 520f;
+        public List<PanelRowDef> Rows = new List<PanelRowDef>();
+    }
+
+    internal sealed class PanelRowDef
+    {
+        /// <summary>text | header | label | button | bar | sep | item</summary>
+        public string Kind = "label";
+        public string Text;
+        public string If;
+        public string Effect;               // button: effect string to run
+        public string Item;                 // item row: item id
+        public float Value = -1f;           // bar: 0..1 (negative = derive from Text)
+        public string Condition;            // bar: condition to evaluate as a ratio
+    }
+}

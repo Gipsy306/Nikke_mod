@@ -1,0 +1,14 @@
+[
+  {
+    "id": "xx_example_machine",
+    "name": "Example machine",
+    "desc": "What it does, in one sentence.",
+    "value": 600,
+    "power": 4,
+    "speed": 100,
+    "progress": 240,
+    "inputs": [{ "item": "xx_example_item", "count": 2 }],
+    "outputs": [{ "item": "xx_example_item", "count": 1 }],
+    "onCraft": ["counter:xx_machine_runs,+1"]
+  }
+]

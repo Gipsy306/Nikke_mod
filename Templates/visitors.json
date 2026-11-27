@@ -1,0 +1,36 @@
+[
+  {
+    "id": "xx_visitor_special",
+    "name": "Example story customer",
+    "basedOn": "lower",
+    "intent": "buy",
+    "kind": "special",
+    "dialogue": "xx_day_npc",
+    "sprite": "xx_visitor_special",
+    "firstOfDay": true,
+    "if": "always",
+    "chance": 100,
+    "once": true,
+    "budgetMin": 400,
+    "budgetMax": 800,
+    "buyTags": ["xx_mypack"],
+    "onArrive": ["notice:ui.notice.example_visitor"]
+  },
+  {
+    "id": "xx_visitor_regular",
+    "name": "Example shopper",
+    "basedOn": "worker",
+    "intent": "buy",
+    "kind": "regular",
+    "if": "always",
+    "chance": 60,
+    "cooldownDays": 2,
+    "budgetMin": 200,
+    "budgetMax": 400,
+    "buyTags": ["JUNK", "BASIC_MATERIAL"],
+    "speech": [
+      "visitor.xx_visitor_regular.speech.1",
+      "visitor.xx_visitor_regular.speech.2"
+    ]
+  }
+]

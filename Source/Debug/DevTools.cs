@@ -1,0 +1,179 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Text;
+using UnityEngine;
+
+namespace Nikke
+{
+    /// <summary>
+    /// Developer helpers wired into the game's own modding debug panel
+    /// (ModHelper.AddDebugFunction). They exist so testing a large chapter does
+    /// not require replaying the first three nights every time.
+    ///
+    /// Turn them off in ModConfig ("Developer tools") before publishing; they are
+    /// harmless but clutter the panel.
+    /// </summary>
+    internal static class DevTools
+    {
+        public static void Register()
+        {
+            Debug("+500 credits", () => Game.Earn(500));
+            Debug("reveal all locations", RevealAll);
+            Debug("reset daytime visitors", () =>
+            {
+                PlayerState.ClearVisitorState();
+                Toast.Show("Visitor state cleared - sleep a day to re-test");
+            });
+            Debug("reset mod state", () =>
+            {
+                PlayerState.ResetAll();
+                FactionSystem.InitRun();
+                Toast.Show("Nikke state reset");
+            });
+            Debug("dump content", DumpContent, tall: true);
+            Debug("dump customer sprites", DumpCustomerSprites, tall: true);
+        }
+
+        private static void Debug(string name, Action action, bool tall = false)
+        {
+            try
+            {
+                ModHelper.AddDebugFunction(Ids.ModId, ModHelper.DEBUG_CATEGORY_MODDING,
+                    name, () => Log.Guard("debug " + name, action), tall);
+            }
+            catch (Exception ex)
+            {
+                Log.Warn("debug function '" + name + "': " + ex.Message);
+            }
+        }
+
+        private static void RevealAll()
+        {
+            foreach (LocationDef location in ContentDb.Locations)
+                PlayerState.SetFlag("discovered." + location.Id, true);
+            Toast.Show("All Lantern locations revealed");
+        }
+
+        private static void DumpContent()
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine(ContentDb.Summary());
+
+            sb.AppendLine();
+            sb.AppendLine("ITEMS");
+            foreach (ItemDef item in ContentDb.Items) sb.AppendLine("  " + item.Id + "  (" + item.Type + ")");
+
+            sb.AppendLine();
+            sb.AppendLine("MACHINES");
+            foreach (MachineDef machine in ContentDb.Machines) sb.AppendLine("  " + machine.Id);
+
+            sb.AppendLine();
+            sb.AppendLine("NPCS");
+            foreach (NpcDef npc in ContentDb.Npcs) sb.AppendLine("  " + npc.Id + " @ " + npc.Location + "  nodes=" + npc.Nodes.Count);
+
+            sb.AppendLine();
+            sb.AppendLine("LOCATIONS");
+            foreach (LocationDef location in ContentDb.Locations)
+                sb.AppendLine("  " + location.Id + "  actions=" + location.Actions.Count);
+
+            sb.AppendLine();
+            sb.AppendLine("QUESTS");
+            foreach (QuestDef quest in ContentDb.Quests)
+                sb.AppendLine("  " + quest.Id + "  stages=" + quest.Stages.Count
+                              + "  current=" + QuestSystem.Stage(quest.Id));
+
+            Log.Info(sb.ToString());
+            Toast.Show("Content dumped to the log");
+        }
+
+        /// <summary>
+        /// Logs the pixel size / PPU of the vanilla customer portraits, plus the
+        /// sprite of the customer currently in the store.
+        ///
+        /// This exists because the sprites live inside a texture atlas in the game's
+        /// serialized assets, so their dimensions cannot be read from the source or
+        /// from the code. One click gives exact numbers for authoring art.
+        /// </summary>
+        private static void DumpCustomerSprites()
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine("CUSTOMER SPRITES");
+
+            SpriteDict dict = null;
+            try { dict = SpriteDict.Instance; } catch { }
+
+            if (dict == null)
+            {
+                sb.AppendLine("  SpriteDict.Instance is null (not in the store?)");
+                Log.Info(sb.ToString());
+                Toast.Show("SpriteDict not ready");
+                return;
+            }
+
+            string[] pools =
+            {
+                "secMaleEntries", "secFemaleEntries", "lowerMaleEntries", "lowerFemaleEntries",
+                "upperMaleEntries", "upperFemaleEntries", "bmMaleEntries", "bmFemaleEntries",
+                "scavMaleEntries", "scavFemaleEntries", "specialEntries",
+            };
+
+            foreach (string pool in pools)
+            {
+                try
+                {
+                    object raw = ModReflect.Get(dict, pool);
+                    if (!(raw is IList list) || list.Count == 0) continue;
+
+                    for (int i = 0; i < Math.Min(2, list.Count); i++)
+                    {
+                        object entry = list[i];
+                        string key = ModReflect.Get(entry, "key") as string ?? "?";
+                        var sprite = ModReflect.Get(entry, "sprite") as Sprite;
+                        sb.AppendLine("  " + pool + "  " + key + "  " + Describe(sprite));
+                    }
+                }
+                catch (Exception ex)
+                {
+                    sb.AppendLine("  " + pool + "  <unavailable: " + ex.Message + ">");
+                }
+            }
+
+            // The customer standing in the shop right now, if any.
+            try
+            {
+                PlayerStore store = PlayerStore.Instance;
+                var instance = store == null ? null : store.currentClientInstance;
+                var blueprint = instance == null ? null : instance.GetClientBlueprint();
+                if (blueprint != null)
+                {
+                    Sprite sprite = dict.GetSprite(blueprint.spriteName);
+                    sb.AppendLine("  CURRENT  " + blueprint.identifier + "  sprite=" + blueprint.spriteName
+                                  + "  " + Describe(sprite));
+                }
+                else
+                {
+                    sb.AppendLine("  CURRENT  <no customer in store>");
+                }
+            }
+            catch (Exception ex)
+            {
+                sb.AppendLine("  CURRENT  <unavailable: " + ex.Message + ">");
+            }
+
+            Log.Info(sb.ToString());
+            Toast.Show("Customer sprite info written to the log");
+        }
+
+        private static string Describe(Sprite sprite)
+        {
+            if (sprite == null) return "<no sprite>";
+            Rect rect = sprite.rect;
+            Vector2 pivot = sprite.pivot;
+            return string.Format("size={0}x{1} ppu={2:0.#} world={3:0.##}x{4:0.##} pivot=({5:0.##},{6:0.##})",
+                rect.width, rect.height, sprite.pixelsPerUnit,
+                rect.width / sprite.pixelsPerUnit, rect.height / sprite.pixelsPerUnit,
+                pivot.x / rect.width, pivot.y / rect.height);
+        }
+    }
+}

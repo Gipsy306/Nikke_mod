@@ -1,0 +1,12 @@
+[
+  {
+    "id": "xx_example_item",
+    "name": "Example item",
+    "desc": "One sentence the player reads in the tooltip.",
+    "flavor": "Optional flavour line.",
+    "type": "BASIC_MATERIAL",
+    "tags": ["xx_mypack"],
+    "value": 10,
+    "stack": 10
+  }
+]

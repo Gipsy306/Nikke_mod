@@ -1,0 +1,9 @@
+[
+  {
+    "id": "xx_mypack",
+    "name": "My faction",
+    "desc": "One sentence about who they are and what they want.",
+    "start": 0,
+    "color": "#7FA6C8"
+  }
+]

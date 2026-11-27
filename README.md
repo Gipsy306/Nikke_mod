@@ -1,0 +1,200 @@
+﻿# Nikke
+
+《Probably Stolen》的 **Mod 内容框架**：一套数据驱动的骨架 + 工具链，让你用 JSON 写世界观、人物、物品、机器、夜间地点、白天顾客、剧情，而不用为每一段内容写 C#。
+
+- **不碰游戏本体**：只用官方 `IMod` / `ModHook` / `ModHelper`；主 DLL 零能力声明，加载不弹信任框。
+- **只有框架**：`Content/` 目前是空的，游戏里不会出现任何新内容——这是预期状态，等内容逐步加进来。
+- **自带校验**：构建时用 Mod 自己的加载器解析一遍，字段写错直接构建失败。
+- **自带工具**：部署、校验、打包、归档、占位图生成。
+
+当前版本 **0.5.1**：框架可用，旧示例章节（Undercroft）与相关代码已全部移除。
+
+> 接手开发先读 [PROJECT-STATE.md](PROJECT-STATE.md)；开始写第一条内容读 [Docs/08-开始你的内容包.md](Docs/08-开始你的内容包.md)。
+
+---
+
+## 目录
+
+```
+Source/          框架代码
+Content/         ← 你的内容（当前为空）
+Localization/    界面文本（zh-Hans.csv 只有 ui.*，内容文本随内容走）
+Textures/        你的美术（Items / Paper，当前为空）
+Templates/       复制起点：items/locations/npcs/visitors/quests…
+Docs/            01 架构 … 08 开始你的内容包
+Tools/           build / verify / validate / package / archive / ContentProbe
+```
+
+---
+
+## 快速开始
+
+```powershell
+# 构建 + 解析校验 + 部署（内容为空也能通过，会提示 framework only）
+powershell -ExecutionPolicy Bypass -File Nikke_mod\Tools\build.ps1
+
+# 文件级校验：JSON、重复 id、本地化覆盖、缺失贴图
+powershell -ExecutionPolicy Bypass -File Nikke_mod\Tools\validate.ps1
+
+# 真实解析校验：加载构建产物，打印每个注册表拿到多少条
+powershell -ExecutionPolicy Bypass -File Nikke_mod\Tools\verify.ps1
+
+# 打包工坊产物（从实际部署的 Mods\Nikke 组装）
+powershell -ExecutionPolicy Bypass -File Nikke_mod\Tools\package.ps1
+
+# 归档快照
+powershell -ExecutionPolicy Bypass -File Nikke_mod\Tools\archive.ps1 -Note "before-chapter-2"
+```
+
+构建会做三件事：编译 → **解析校验**（内容为空也通过）→ 组装部署到 `Mods\Nikke`。
+
+---
+
+## 目录
+
+```
+Nikke_mod\
+  PROJECT-STATE.md        交接文档（状态、存档键、坑、待办）
+  README.md               本文件
+  manifest.xml            清单（id=nikke；与 csproj 版本保持一致）
+  Nikke.csproj          netstandard2.1；可选示例按 -p:IncludeSample 条件嵌入（当前无示例）
+  Source\
+    NikkeMod.cs         入口与钩子
+    Kernel\               Ids / Log / Loc / JsonLoader / Defs / ContentDb / Conditions
+                          / Effects / PlayerState / Inventory / Game / ModSettings / Types
+    Systems\              ItemFactory / MachineFactory / LocationSystem / VisitorFactory
+                          / VisitorSystem / QuestSystem / EventSystem / UpgradeSystem
+    UI\                   UiKit / UiTheme / DialogueWindow / JournalWindow / ShopWindow
+                          / Documents / PanelWindow / Recorder / Toast
+    Debug\DevTools.cs     F9 调试面板
+  Content\                ★ 你的内容（JSON，编进 DLL；当前为空）
+  Templates\              复制起点：items/locations/npcs/visitors/quests…
+  Localization\           界面与内容 CSV（zh-Hans.csv 目前只有 ui.*）
+  Textures\               你的美术（Items/ 与 Paper/）
+  Docs\                   01 架构 02 内容 03 UI与机器 04 Harmony 05 构建发布
+                          06 扩展路线 07 白天访客 08 开始你的内容包
+  Tools\                  build / verify / validate / package / archive / gen_art
+                          / gen_backgrounds / ContentProbe（解析校验器）
+  preview.png             工坊缩略图
+  dist\                   打包产物
+```
+
+`_dev` 里其他目录与框架的关系见 [`_dev/README.md`](../README.md)：
+只有 `Patches`（可选 Harmony 层）与 `_research`（调研工具）相关，其余是历史遗留。
+
+---
+
+## 能写什么
+
+| 类别 | 文件 | 一句话 |
+| --- | --- | --- |
+| 物品 / 机器 | `Content/items`、`machines` | 数据驱动，机器是通用配方机 |
+| 夜间地点 | `Content/locations` | 5 种动作（商店/对话/文件/面板/效果）+ 背景图 |
+| 夜间 NPC | `Content/npcs` | 节点式对话，支持条件、价格、一次性 |
+| 白天顾客 | `Content/visitors` | 普通（单向台词，进录音机）/ 特殊（分支对话） |
+| 任务 | `Content/quests` | 条件推进或显式推进，阶段只追加 |
+| 势力 / 商店 / 事件 / 研究 / 开局 / 天赋 | 同名目录 | 与游戏既有系统对接 |
+| 档案 / 文件 / 面板 | `codex`、`docs`、`panels` | 世界观与零 C# 的只读窗口 |
+| 新窗口 / 新系统 | `Source/UI`、`Source/Systems` | 需要 C#，照 `LedgerWindow` 写 |
+
+三种内容的最小样例都在 [`Templates/`](Templates/)，字段全表在 [Docs/02](Docs/02-内容编写.md)。
+
+---
+
+## 夜间背景怎么换
+
+1. 画一张 **1920×1080** 的图（对应游戏 19.2×10.8 单位的视口）；
+2. 存为 `Textures/Paper/<key>.jpg`（或 `.png`）；
+3. 地点 JSON 写 `"background": "<key>"`。
+
+框架自动解析成 `nikke:<key>`（游戏 `GetSprite` 支持 `modId:spriteKey`），并在进入地点时按相机视口做 **contain 适配**，所以整张图都能看到。
+前往卡片的缩略图用 `"image": "nk_thumb_xxx"`（留空回退用背景图），否则卡片显示 `IMAGE PLACEHOLDER`。
+不写就是原来的纯黑舞台。图放 `Textures/Paper/`。
+
+---
+
+## 白天顾客的立绘规格
+
+原版顾客立绘是 **全身行走图**，实测：
+
+| 项目 | 值 |
+| --- | --- |
+| 尺寸 | **143 × 273 px** |
+| PPU | 100（世界高度 2.73） |
+| 宽高比 | ≈ 1 : 1.91 |
+| 构图 | 全身、站立、脚底贴近画布底边、透明背景 |
+
+Mod 贴图统一按 PPU=100 生成，所以**像素高度就是世界高度**：保持 273 px 高才和原版同高。
+需要「脚踩地」就在访客 JSON 里写 `"pivot": "bottom"`（默认 `center`）。
+确认真实数值：F9 → MODDING → **dump customer sprites**，日志会打印尺寸、PPU 与 pivot。
+
+---
+
+## UI 大小与字号怎么调
+
+MODS → Nikke → 选项 → **Interface**：
+
+| 选项 | 作用 | 建议 |
+| --- | --- | --- |
+| **Window scale** | 所有窗口整体缩放 0.8–1.8 | 内容挤 → 1.25–1.4；超出屏幕 → 1.0 |
+| **Text size** | 所有文字字号缩放 0.8–2.2 | 字太小 → 1.25–1.4；文字被裁 → 1.0 |
+| **Paragraph length** | 长文本按多少字拆成多段 | 仍重叠 → 200–260 |
+| **Language** | `auto` / `en` / `zh` / `zh-Hans` | 中文没生效时手动选 `zh` |
+
+夜间地点面板会自动放大到 640×640 并把动作区做成可滚动；其他窗口用 `ShowScaled()` 应用字号。
+默认值在 `Source/UI/UiTheme.cs`（`Scale` / `FontScale` / `TextChunk` / `BlockGap`），
+各窗口基础尺寸写在对应窗口文件里，最终尺寸 = 基础值 × `Scale`。
+
+---
+
+## 中文与本地化
+
+中文系统里游戏语言代码是 `zh`，翻译文件常写 `zh-Hans`——构建会自动再生成 `zh.csv`，
+两种代码都能命中；`Language=auto` 会在资源加载后按当前语言再探测一次。
+
+内容文本直接写在 JSON 里（中文优先），界面文本在 `Localization/zh-Hans.csv`；
+需要英文时再补 `en.csv`，缺键会回退到 JSON 原文。
+
+对话键：`dlg.<npc>.<node>`、选项 `dlg.<npc>.<node>.c<序号>`；同名变体用 `.v2` / `.v3`。
+
+---
+
+## 排错
+
+| 现象 | 先看 |
+| --- | --- |
+| 内容全空 | 是否用了 `-NoSample` 而 `Content/` 还是空的；日志 `[Nikke] content:` |
+| 夜间地点全黑 | 有没有 `background`；`Textures/Paper/<key>` 是否存在 |
+| 白天访客不来 | `if` / `chance` / `cooldownDays` / `once`；调试面板「reset daytime visitors」 |
+| 立绘变拾荒者 | 日志有没有 `visitor portrait registered`；文件名是否等于 `sprite` |
+| 文字太小 | Interface → **Text size** |
+| 文字重叠 | Interface → Window scale / Paragraph length |
+| 打包报「deploy was skipped」 | 游戏还开着，DLL 被占用；完全退出再打包 |
+
+日志：`%USERPROFILE%\AppData\LocalLow\Questing Goose Studio\Probably Stolen\Player.log`，搜 `[Nikke]`。
+
+---
+
+## 文档
+
+| 文档 | 内容 |
+| --- | --- |
+| [PROJECT-STATE.md](PROJECT-STATE.md) | **交接**：状态、存档键、踩过的坑、扩展配方、待办 |
+| [Docs/08-开始你的内容包.md](Docs/08-开始你的内容包.md) | **从零开始**：改名、`-NoSample`、模板、发布 |
+| [Docs/01-架构.md](Docs/01-架构.md) | 分层、启动顺序、状态与存档 |
+| [Docs/02-内容编写.md](Docs/02-内容编写.md) | 全部 JSON schema、条件/效果 DSL、本地化 |
+| [Docs/03-UI与机器.md](Docs/03-UI与机器.md) | 窗口 API、声明式面板、机器、加效果/条件 |
+| [Docs/04-Harmony与兼容.md](Docs/04-Harmony与兼容.md) | 何时需要 Harmony、能力与信任、伴生 DLL |
+| [Docs/05-构建与发布.md](Docs/05-构建与发布.md) | 构建模式、校验、版本号、创意工坊 |
+| [Docs/06-扩展路线.md](Docs/06-扩展路线.md) | 从小章节到大型 Mod 的排期与反模式 |
+| [Docs/07-白天访客.md](Docs/07-白天访客.md) | 白天顾客：普通/特殊、原型、外观、队首到达 |
+
+---
+
+## 已知限制
+
+- 目前没有任何内容；`Content/` 为空时游戏里不会出现新地点/NPC，这是预期状态。
+- 研究树节点已注册但未实机确认（日志应出现 `4 / 4 research upgrades registered`）。
+- `intent: dialogue` 的访客不会自动离店，需要玩家请走。
+- 交易成交目前不改变势力关系（可接 `StoreClient.onDealAccepted`）。
+- 改名成自己的 Mod 时，`ModId` 必须在首次发布前定好，否则会丢存档数据。

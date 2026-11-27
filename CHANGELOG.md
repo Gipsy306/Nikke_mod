@@ -1,0 +1,201 @@
+# Changelog
+
+## 0.5.1
+
+**只保留框架，清空全部旧内容。**
+
+- 删除 `Samples/Undercroft`（示例章节的 JSON、本地化、贴图）。
+- 删除示例专属代码：`StorySystem`（下层剧情规则）、`LedgerWindow`（账本窗口）、
+  日志的「潮汐表」页、`open:ledger` 效果、示例调试按钮（spawn salt / advance main quest 等）。
+- `Content/` 现在为空；构建输出 `RESULT OK (framework only, no content)`，
+  进入游戏不会出现任何新地点/NPC/物品（预期状态）。
+- 保留框架级中文界面：`Localization/zh-Hans.csv` 只含 `ui.*`。
+- `build.ps1` 自动识别「无示例、无内容」并允许空内容通过校验。
+- 文档与 `PROJECT-STATE` 同步为「只有框架」。
+
+## 0.5.0
+
+**项目改名为 Nikke。** 框架与示例内容保持完整，仅更换身份标识。
+
+- Mod id：`lantern` → **`nikke`**；显示名：Nikke。
+- 程序集：`Lantern.dll` → **`Nikke.dll`**；命名空间 `Lantern` → `Nikke`；
+  入口类 `LanternMod` → `NikkeMod`。
+- 新内容 id 前缀：`lt_` → **`nk_`**（示例章节仍用 `lt_`，作为可删的参照内容）。
+- 标签：`LANTERN_ITEM/MACHINE` → `NIKKE_ITEM/MACHINE`。
+- 部署目录：`Mods\Lantern` → **`Mods\Nikke`**；工坊包 `Nikke-<版本>.zip`。
+- 项目目录：`_dev\Lantern` → `_dev\Nikke`；伴生层 → `_dev\Nikke.Patches`
+  （程序集 `Nikke.Patches.dll`，依赖 id `nikke`）。
+- 背景图片键前缀：`lantern:<key>` → `nikke:<key>`。
+- 文档与工具全部同步改名。
+
+> 改名会切换 Mod 数据命名空间（存档里的 `state.*` 按 Mod id 隔离），
+> 旧 Lantern 存档的框架状态不会带过来。当前仍属开发期，可接受。
+
+## 0.4.3
+
+夜间背景完整显示 + 前往卡片缩略图。
+
+- 背景被裁切：`MapUIManager.ShowStage` 只把 sprite 放在原点、scale=1，不按相机适配。
+  现在进入地点时按相机视口做 **contain**（`min` 缩放）并居中，整张 1920×1080 图可见；
+  离开时把 stage 的 scale/position 复位，避免影响原版地点。
+- 前往卡片显示 `IMAGE PLACEHOLDER`：`imageKey` 之前传空。新增 `image` 字段，
+  框架转成 `lantern:<key>`；留空回退用 `background`。
+- 生成 5 张 480×270 卡片缩略图（`lt_thumb_*.jpg`），示例地点已接上。
+- 文档：`Docs/02` 地点字段表补充 `background` / `image`；README 说明适配与缩略图。
+
+## 0.4.2
+
+字号可调 + 夜间地点面板放大。
+
+- 新增 `UiTheme.FontScale`（默认 1.25）：`UiKit.ApplyFontScale` 在内容构建完成后
+  遍历 `ContentRoot`，把每个 TMP 的 `fontSize`（或自动字号的 min/max）按倍率放大。
+  之前的 `Scale` 只放大窗口，不放大文字，所以字依旧小。
+- 所有窗口改用 `builder.ShowScaled()`：先应用字号再 Show。
+- 夜间地点面板：`SetSize(640×640)`（游戏默认偏小），人物+动作区放进滚动区，
+  避免动作多了把底部按钮顶掉；构建末尾手动应用字号。
+- Interface 新增 **Text size** 选项（0.8–2.2）；默认窗口尺寸整体上调
+  （对话 720×600、日志 760×680、商店 740×640、文件 700×620、账本 760×650）。
+- 文档：`Docs/03` 新增「字号与窗口的三层调节」；README 增补 Text size 说明。
+
+## 0.4.1
+
+顾客立绘规格实测 + pivot 支持 + 诊断探针。
+
+- 从游戏序列化资源里读出原版顾客立绘：`walker1_0..7`，**143×273 px，PPU 100**，
+  世界高度 2.73，8 帧行走，**全身**构图。
+- 访客新增 `pivot`：`center`（默认）或 `bottom`（脚踩地）。加载器只会生成中心
+  pivot 的 Sprite，`bottom` 时框架用同一张纹理重新切一个底 pivot 的 Sprite。
+- 新增调试动作 **「dump customer sprites」**（F9 → MODDING）：打印各顾客池前两个
+  原版 sprite 的尺寸/PPU/pivot，以及店里当前顾客的 sprite 信息。
+- 示例立绘改为 143×273（与游戏同比例、同像素高度）。
+- 文档：`Docs/07` 增加「原版顾客的立绘规格」与 pivot 说明；README 增补规格表。
+
+## 0.4.0
+
+**框架 / 示例内容分离**，Lantern 正式定位为可复用的 Mod 框架。
+
+- 示例章节整体迁到 `Samples/Undercroft/`（Content / Localization / Textures）；
+  `Content/` 留给使用者，默认空。
+- `Lantern.csproj` 增加 `IncludeSample` 条件嵌入；`build.ps1 -NoSample`
+  产出零内容的纯框架，`verify` 允许空内容。
+- 构建改为**组装**：贴图按「示例 → 你的」覆盖，本地化按 locale 合并
+  （示例在前、你的在后），`zh.csv` 仍自动由 `zh-Hans.csv` 生成。
+- `package.ps1` 改为从实际部署的 `Mods\Lantern` 组装，并校验 bin 与部署的哈希，
+  避免游戏占用 DLL 时打出旧包。
+- 校验器 `ContentProbe` 收进 `Tools/`，框架目录自包含；`validate.ps1` 扫描两个内容根。
+- 新增 `Templates/`（物品/地点/NPC/白天顾客/任务/机器/势力/商店）与
+  `Docs/08-开始你的内容包.md`。
+- `_dev` 目录整理：调研工具收进 `_research/`，关系说明见 `_dev/README.md`。
+- README 重写为「框架 + 可删示例」。
+
+## 0.3.2
+
+白天顾客分成「普通」与「特殊」两类，贴合游戏原有设计。
+
+- `kind: "regular"`：只有单向台词（介绍货物与动机），不打开对话窗口；
+  台词用原型自带的，或用 `speech` 自定义；由游戏正常播放并写入录音机。
+- `kind: "special"`：启用框架的分支对话；对话内容通过
+  `DialogUIManager.UpdateDialogHistory` 写入录音机，和原版对话一致。
+- 省略 `kind` 时按「有 dialogue 即 special」自动判定，旧内容无需修改。
+- 新增示例普通顾客 `lt_visitor_regular`（甲板工，三句台词，含中英文本）。
+- 校验新增：special 必须有 dialogue；regular 写了 dialogue 会警告；regular 无台词会提示。
+- 文档：`Docs/07` 增加「普通顾客 vs 特殊顾客」对照表。
+
+## 0.3.1
+
+修复「对话仍是英文」，并加入语言选项。
+
+- 根因：中文系统里游戏的语言代码是 **`zh`**，而翻译文件名为 `zh-Hans.csv`；
+  查 `zh` 失败后回退 `en`（`en` 没有对话键），最后退回 JSON 英文。
+- 现在 `zh.csv` 由 `zh-Hans.csv` 在构建时自动生成，两种代码都能命中。
+- 新增 `Loc.ApplyLanguage`：Mod 自己读 `Localization/<code>.csv` 作为覆盖表，
+  不再完全依赖游戏的语言代码；"auto" 会在资源加载后按当前语言重新探测。
+- MODS → Lantern → 选项 → **Interface → Language**：`auto / en / zh / zh-Hans`，
+  切换后重开窗口即生效。
+- 资源加载阶段会再次应用语言（Init 时 `LocalizationSettings` 可能还没就绪）。
+
+## 0.3.0
+
+夜间背景 + UI 可调 + 全量中文对话。
+
+- **夜间背景**：新增 `background` 字段。地点背景走 `lantern:<key>`，
+  对应 `Textures/Paper/<key>.jpg|png`；5 个地点各配一张 1920×1080 背景。
+  此前 `backgroundKey` 传空，所以进入地点是纯黑。
+- **UI 尺寸**：新增 `UiTheme`（窗口缩放、段落长度、段间距），并在
+  MODS → Lantern → Interface 暴露为可调选项；长文本自动分段，解决文字重叠。
+  默认窗口整体放大 1.15 倍，对话/日志/商店/文件/账本基础尺寸上调。
+- **中文对话**：`zh-Hans.csv` 补齐 172 条对话与选项；对话变体节点使用
+  `.v2` / `.v3` 后缀避免同键覆盖。
+- 新增 `Tools/gen_backgrounds.py`；`Docs/` 增加背景与 UI 说明。
+- README 重写。
+
+## 0.2.2
+
+修复自定义顾客立绘不生效。
+
+- 根因：只有**省略** `sprite` 字段时才走注册逻辑；显式写了 `sprite` 只赋了
+  `spriteName`，没有写进 `SpriteDict`，于是游戏按未知键回退成随机拾荒者。
+- 现在两条路径都会注册，并在到店时再注册一次（防止 `SpriteDict` 重建丢失）。
+- 注册失败会输出明确日志（`visitor portrait ... not found under Textures/Items/`），
+  不再静默回退。
+- 新增调试按钮「reset daytime visitors」：清除 `visitor.*` 状态，让一次性访客
+  可以重复测试，无需新开档。
+- 修复调试按钮「advance main quest」用了错误的 quest id（`the_sink` → `lt_the_sink`）。
+- 文档/工具：新增 `PROJECT-STATE.md`（交接与状态）与 `Tools/archive.ps1`（快照归档）。
+
+## 0.2.1
+
+自定义顾客外观 + 保证首个到店 + 验证用访客。
+
+- `sprite` 字段现在真的生效：框架从 Mod 贴图取 Sprite，注册进游戏的 `SpriteDict`，
+  再赋给顾客。此前写任意 `spriteName` 会被游戏静默替换成随机拾荒者。
+- 默认约定：`Textures/Items/<visitor id>.png`，无图则保留原型外观。
+- 新增 `firstOfDay`：在顾客生成最后阶段插到队首，保证当天第一位到店。
+- 非 `firstOfDay` 访客改为追加到队尾（按正常客流），不再抢占位置。
+- 新增验证访客 `lt_visitor_test`：自定义立绘 + 到店对话 + 队首到达，`once` 只来一次。
+- 文档：`Docs/07-白天访客.md` 增加「自定义外观」「当天第一个到店」两节。
+
+## 0.2.0
+
+新增**白天访客**：新 NPC 与新势力可以在营业时间走进店里。
+
+- `Content/visitors/*.json`：数据驱动的白天顾客，可选 10 种原版顾客原型
+  （scav / worker / lower / upper / security / tourist / rev / blackmarket / church / cartel）。
+- 支持生成条件、每日概率、最早天数、冷却、一次性访客、预算、购买范围、意图。
+- 到店自动打开框架对话窗口；离店执行效果；全部走同一套条件/效果 DSL。
+- NPC 现在允许 `location: ""`，表示「白天专用」，不会出现在夜间地图。
+- 新增示例：访客 Ash（自由港信使，黑市原型）+ 访客 Pell（存活后回访）+ 新势力 Freeport Couriers。
+- 文档：`Docs/07-白天访客.md`。
+
+## 0.1.1
+
+修复「内容为 0」导致 Mod 看起来没生效的问题。**已在实机验证可用。**
+
+- 修复 `JsonLoader` 的资源路径映射：嵌入资源 `Content.x.y.json` 少了一层前缀，
+  所有内容都匹配不到（日志表现为 `content: 0 items, ...`）。
+- 修复 NPC 文件整体丢弃：`if` 写成单个字符串无法转成 `List<string>`，现在
+  单字符串与数组等价（新增 `StringListConverter`）。
+- 解析改为**逐条**进行：一条坏数据只报错该条目及索引，其余内容照常加载。
+- 空内容启动时输出明确诊断（列出识别到的内容资源名）。
+- 研究节点的副标题改为惰性本地化（此前在 Init 阶段被固化成英文）。
+- 新增 `Tools/verify.ps1`：加载构建产物、跑真实解析并打印各注册表数量；
+  `build.ps1` 已内置该步骤，解析失败即构建失败。
+
+## 0.1.0
+
+首个可运行版本：框架 + 示例章节。
+
+### 框架
+- 内核：内容加载（嵌入资源）、交叉校验、条件/效果 DSL、玩家状态、本地化回退、`{token}` 文本展开、异常隔离日志。
+- 系统：物品/机器工厂、夜间地点、对话图、任务、商店（买/卖/库存）、夜幕事件、研究树、开局/天赋、势力、掉落、剧情 tick。
+- UI：对话、日志（委托/档案/关系/潮汐）、商店、文件、声明式面板、自定义账本窗口、提示条。
+- 工具：`build.ps1`、`validate.ps1`、`package.ps1`、`gen_art.py`。
+- 可选：`_dev/Lantern.Patches` Harmony 伴生模板（默认不安装）。
+
+### 示例章节：下层
+- 5 个夜间地点：泵房、骨市、继电器礼拜堂、淹没站台、旧站台。
+- 5 个 NPC：米拉·维尔、佩尔、塞布尔、托克、老卡斯。
+- 12 件物品、2 台机器（盐水蒸馏器、账本压印机）。
+- 2 条任务线：沉没之地、小债。
+- 2 个势力、4 个研究节点、2 个开局、2 个天赋、3 个夜幕事件、6 条档案、4 份文件、2 个声明式面板。
+- 英文 + 简体中文本地化。

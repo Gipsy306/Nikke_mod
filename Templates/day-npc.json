@@ -1,0 +1,26 @@
+[
+  {
+    "id": "xx_day_npc",
+    "name": "Example story customer",
+    "title": "a face you will see again",
+    "location": "",
+    "entry": "intro",
+    "nodes": [
+      {
+        "id": "intro",
+        "text": "This NPC only appears as a daytime visitor: location is empty on purpose.",
+        "choices": [
+          { "text": "Who are you?", "next": "who" },
+          { "text": "Goodbye.", "next": "" }
+        ]
+      },
+      {
+        "id": "who",
+        "text": "The answer.",
+        "choices": [
+          { "text": "Understood.", "next": "" }
+        ]
+      }
+    ]
+  }
+]

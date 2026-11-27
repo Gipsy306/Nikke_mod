@@ -1,0 +1,13 @@
+[
+  {
+    "id": "xx_example_shop",
+    "title": "Example counter",
+    "desc": "What this shop is and who runs it.",
+    "markup": 1.2,
+    "sellRate": 0.5,
+    "buysTags": ["xx_mypack", "JUNK"],
+    "items": [
+      { "item": "xx_example_item", "price": 12, "stock": -1 }
+    ]
+  }
+]

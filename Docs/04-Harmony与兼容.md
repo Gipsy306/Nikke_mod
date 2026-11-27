@@ -1,4 +1,4 @@
-﻿# 04 · Harmony 与兼容
+# 04 · Harmony 与兼容
 
 ## 先回答一个问题：真的需要吗？
 
@@ -61,16 +61,16 @@ Mods\
   Nikke\                  ← 主 Mod，无能力，静默加载
     Nikke.dll
     manifest.xml
-  Patches\          ← 可选的补丁层，声明 DynamicCode
-    Patches.dll
+  nikke_patches\          ← 可选的补丁层，声明 DynamicCode + Files
+    Nikke.Patches.dll
     manifest.xml
 ```
 
-`Patches` 就是可编译的模板，包含：
+`Patches` 就是可编译的模板（ID `nikke_patches`，构建脚本部署到 `Mods\nikke_patches`），包含：
 
-1. **Postfix 观察者**：`AfterhourLocation.Arrive` 之后记录到访。
-2. **Prefix 否决器**：`PlayerStore.TryAddDirectSellingItemToTable` 在水价飙升时拒绝把 `lt_` 物品放进原版售卖台。
-3. **文件日志**：演示 `Files` 能力的正确用法（写在 `ModData/<modId>/` 下）。
+1. **Postfix 观察者**：`AfterhourLocation.Arrive` 之后把到访写进 `ModData\nikke_patches\visits.log`。
+2. **Prefix 否决器**：`PlayerStore.TryAddDirectSellingItemToTable` 在水价飙升时拒绝把 `nk_` 物品放进原版售卖台。
+3. **文件日志**：演示 `Files` 能力的正确用法（写在 `ModData\<modId>\` 下）。
 
 ### 伴生清单要点
 
@@ -81,7 +81,7 @@ Mods\
     <ID>nikke</ID>          <!-- 保证主 Mod 先初始化 -->
   </Prerequisites>
   <Assemblies>
-    <Assembly>Patches.dll</Assembly>
+    <Assembly>Nikke.Patches.dll</Assembly>
   </Assemblies>
   <Capabilities>
     <Capability>DynamicCode</Capability>
@@ -90,7 +90,7 @@ Mods\
 </Manifest>
 ```
 
-构建：
+构建（会编译并部署到 `Mods\nikke_patches`，`-NoDeploy` 只编译）：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File Nikke_mod\Patches\build.ps1

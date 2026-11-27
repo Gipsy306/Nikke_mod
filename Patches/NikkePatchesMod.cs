@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
@@ -163,10 +163,10 @@ namespace Nikke.Patches
             {
                 if (string.IsNullOrEmpty(identifier)) return true;
 
-                // Example rule: refuse to put a Lantern item on the vanilla selling
-                // table while the Undercroft's water price is surging.
-                if (identifier.StartsWith("lt_", StringComparison.OrdinalIgnoreCase)
-                    && ModHelper.GetAfterhourModifier("lt_pumphouse", "price") > 1.2f)
+                // Example rule: refuse to put a Nikke item on the vanilla selling
+                // table while your chapter's price modifier is surging.
+                if (identifier.StartsWith("nk_", StringComparison.OrdinalIgnoreCase)
+                    && ModHelper.GetAfterhourModifier("nk_boilerroom", "price") > 1.2f)
                 {
                     NikkePatchesMod.Log("veto selling " + identifier + " during a surge");
                     return false;

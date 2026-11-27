@@ -1,11 +1,11 @@
-﻿<#
+<#
 .SYNOPSIS
   Produce a clean, upload-ready folder and zip for Steam Workshop.
 
 .DESCRIPTION
   A Workshop item is the CONTENTS of the mod folder, not the source tree. This
-  script builds (which assembles your content + the optional example pack) and
-  then stages exactly what was deployed to Mods\Lantern.
+  script builds (which assembles your content) and then stages exactly what was
+  deployed to Mods\Nikke.
 
   Packaging from the deployed folder is deliberate: localization merging and
   texture precedence happen during deploy, so staging from source would produce a
@@ -36,7 +36,7 @@ if ($NoSample) { $buildArgs['NoSample'] = $true }
 & (Join-Path $PSScriptRoot 'build.ps1') @buildArgs
 if ($LASTEXITCODE -ne 0) { throw "build failed" }
 
-# If the game was running, build.ps1 skips deploy and Mods\Lantern is stale.
+# If the game was running, build.ps1 skips deploy and Mods\Nikke is stale.
 $built = Join-Path $projectRoot 'bin\Release\Nikke.dll'
 $shipped = Join-Path $deployed 'Nikke.dll'
 if (-not (Test-Path $shipped)) { throw "nothing deployed at $deployed" }

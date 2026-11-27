@@ -1,13 +1,13 @@
-﻿# Nikke
+# Nikke
 
 《Probably Stolen》的 **Mod 内容框架**：一套数据驱动的骨架 + 工具链，让你用 JSON 写世界观、人物、物品、机器、夜间地点、白天顾客、剧情，而不用为每一段内容写 C#。
 
 - **不碰游戏本体**：只用官方 `IMod` / `ModHook` / `ModHelper`；主 DLL 零能力声明，加载不弹信任框。
-- **只有框架**：`Content/` 目前是空的，游戏里不会出现任何新内容——这是预期状态，等内容逐步加进来。
+- **已有首批内容**：2 个莱彻素材物品（芯尘、破碎核心）+ 1 位白天供应商 iDoll海；`Content/` 为空时游戏里不会出现任何新内容。
 - **自带校验**：构建时用 Mod 自己的加载器解析一遍，字段写错直接构建失败。
 - **自带工具**：部署、校验、打包、归档、占位图生成。
 
-当前版本 **0.5.1**：框架可用，旧示例章节（Undercroft）与相关代码已全部移除。
+当前版本 **0.6.18**：框架可用，首批内容（2 个物品 + 1 位白天访客）已实机跑过；0.7 的类型行实验已撤销。
 
 > 接手开发先读 [PROJECT-STATE.md](PROJECT-STATE.md)；开始写第一条内容读 [Docs/08-开始你的内容包.md](Docs/08-开始你的内容包.md)。
 
@@ -17,9 +17,9 @@
 
 ```
 Source/          框架代码
-Content/         ← 你的内容（当前为空）
+Content/         你的内容：items/ + visitors/（嵌入 DLL）
 Localization/    界面文本（zh-Hans.csv 只有 ui.*，内容文本随内容走）
-Textures/        你的美术（Items / Paper，当前为空）
+Textures/        你的美术（Items/ 有图标与立绘；Paper/ 为空）
 Templates/       复制起点：items/locations/npcs/visitors/quests…
 Docs/            01 架构 … 08 开始你的内容包
 Tools/           build / verify / validate / package / archive / ContentProbe
@@ -67,10 +67,10 @@ Nikke_mod\
     UI\                   UiKit / UiTheme / DialogueWindow / JournalWindow / ShopWindow
                           / Documents / PanelWindow / Recorder / Toast
     Debug\DevTools.cs     F9 调试面板
-  Content\                ★ 你的内容（JSON，编进 DLL；当前为空）
+  Content\                ★ 你的内容（JSON，编进 DLL；当前 3 条定义）
   Templates\              复制起点：items/locations/npcs/visitors/quests…
   Localization\           界面与内容 CSV（zh-Hans.csv 目前只有 ui.*）
-  Textures\               你的美术（Items/ 与 Paper/）
+  Textures\               你的美术（Items/ 有图标与立绘；Paper/ 为空）
   Docs\                   01 架构 02 内容 03 UI与机器 04 Harmony 05 构建发布
                           06 扩展路线 07 白天访客 08 开始你的内容包
   Tools\                  build / verify / validate / package / archive / gen_art
@@ -159,11 +159,18 @@ MODS → Nikke → 选项 → **Interface**：
 
 ---
 
+## 分类行
+
+带 `nk_rapture_part` 标签的物品，主 Mod 会在提示框末尾追加一行 `[莱彻零件]`，物品类型仍是原版的
+JUNK / MATERIAL。0.7 试过用伴生 Harmony 层把类型显示成真正的类型词条，但从未实机验证，已整体撤销。
+
+---
+
 ## 排错
 
 | 现象 | 先看 |
 | --- | --- |
-| 内容全空 | 是否用了 `-NoSample` 而 `Content/` 还是空的；日志 `[Nikke] content:` |
+| 内容全空 | `Content/` 里有没有 JSON；日志 `[Nikke] content:` |
 | 夜间地点全黑 | 有没有 `background`；`Textures/Paper/<key>` 是否存在 |
 | 白天访客不来 | `if` / `chance` / `cooldownDays` / `once`；调试面板「reset daytime visitors」 |
 | 立绘变拾荒者 | 日志有没有 `visitor portrait registered`；文件名是否等于 `sprite` |
@@ -180,7 +187,7 @@ MODS → Nikke → 选项 → **Interface**：
 | 文档 | 内容 |
 | --- | --- |
 | [PROJECT-STATE.md](PROJECT-STATE.md) | **交接**：状态、存档键、踩过的坑、扩展配方、待办 |
-| [Docs/08-开始你的内容包.md](Docs/08-开始你的内容包.md) | **从零开始**：改名、`-NoSample`、模板、发布 |
+| [Docs/08-开始你的内容包.md](Docs/08-开始你的内容包.md) | **从零开始**：改名、模板、第一条内容、发布 |
 | [Docs/01-架构.md](Docs/01-架构.md) | 分层、启动顺序、状态与存档 |
 | [Docs/02-内容编写.md](Docs/02-内容编写.md) | 全部 JSON schema、条件/效果 DSL、本地化 |
 | [Docs/03-UI与机器.md](Docs/03-UI与机器.md) | 窗口 API、声明式面板、机器、加效果/条件 |
@@ -193,8 +200,9 @@ MODS → Nikke → 选项 → **Interface**：
 
 ## 已知限制
 
-- 目前没有任何内容；`Content/` 为空时游戏里不会出现新地点/NPC，这是预期状态。
-- 研究树节点已注册但未实机确认（日志应出现 `4 / 4 research upgrades registered`）。
+- 内容只有 2 个物品 + 1 位白天访客；`Content/` 为空时游戏里不会出现任何新内容。
+- 当前发布线是 **0.6.18**（最后一次实机验证的版本）；0.7 类型行实验已回退移除。
+- 研究树没有内容节点时框架直接跳过；将来加节点仍需实机确认。
 - `intent: dialogue` 的访客不会自动离店，需要玩家请走。
 - 交易成交目前不改变势力关系（可接 `StoreClient.onDealAccepted`）。
 - 改名成自己的 Mod 时，`ModId` 必须在首次发布前定好，否则会丢存档数据。

@@ -1,15 +1,17 @@
-﻿# Nikke · 项目状态与交接
+# Nikke · 项目状态与交接
 
 > **这份文件是唯一的「当前事实」。** 新会话接手时先读它，再读 `README.md` 与 `Docs/`。
 > 任何结构性改动（新增系统、改 schema、改存档键）都要回来更新这里。
 >
-> 最后更新：0.6.0 · 2026-11-27 · 状态：**实机可用**（夜间背景、UI 缩放、中文对话已加入）
+> 最后更新：0.6.18 · 2026-11-28 · 状态：**实机可用**（0.7 实验已回退移除，见第 2 节末尾）
 
 ---
 
 ## 1. 一句话现状
 
-一个给《Probably Stolen》用的**内容框架**：内核 + 系统 + 纯 JSON 内容 + 自定义 UI + 工具链，附带一个可玩示例章节「下层（The Undercroft）」，并且已经支持**白天到店的顾客**（自定义外观 + 到店对话 + 队首到达）。
+一个给《Probably Stolen》用的**内容框架**（内核 + 系统 + 纯 JSON 内容 + 自定义 UI + 工具链），
+外加**第一批真实内容**：两个莱彻素材物品（芯尘、破碎核心）和一位白天供应商 iDoll海。
+线上版本停在 **0.6.18**（最后一次实机验证的版本）；0.7 的「莱彻零件」类型行实验已整体撤销。
 
 不改游戏本体；主 DLL 不声明任何能力（不弹信任框）；可上创意工坊。
 
@@ -19,67 +21,90 @@
 
 | 版本 | 内容 | 验证状态 |
 | --- | --- | --- |
-| 0.1.0 | 框架 + 示例章节（夜间） | 编译/解析通过 |
-| 0.1.1 | 修复内容 0 条（资源前缀 + 单字符串条件） | **实机确认** |
-| 0.2.0 | 白天访客系统 | 编译/解析通过 |
-| 0.2.1 | 自定义立绘 + `firstOfDay` | 访客到达确认，立绘失败 |
-| 0.2.2 | 修复立绘注册分支 | **实机确认** |
-| 0.3.0 | 夜间背景 + UI 缩放/分段 + 全量中文对话 | 编译/解析通过 |
-| 0.3.1 | 修复 zh 语言代码导致的英文回退 + 语言选项 | 编译/解析通过 |
-| 0.3.2 | 白天顾客分普通/特殊；录音机记录特殊对话 | 编译/解析通过 |
-| 0.6.0 | 第一条内容：芯尘 + iDoll海（供应商）+ 一折货架；框架支持原版物品 id、按夜晚排期、台词结束效果 | 构建/解析通过 |
-| 0.5.1 | 移除旧示例内容与专属代码；只保留框架，Content 为空 | 构建/解析通过 |
-| 0.5.0 | **改名 Nikke**：id `nikke`、程序集 `Nikke.dll`、前缀 `nk_`、部署 `Mods\Nikke`；框架与示例内容不变 | 构建/解析通过 |
-| 0.4.3 | 夜间背景按相机 contain 适配；前往卡片缩略图 | 实机确认 |
-| 0.4.2 | 字号可调（Text size）+ 夜间面板放大与滚动 | 实机确认 |
+| 0.6.18 | 图标恢复原始构图 + alpha=1 垫底；占格 3×3 / 2×2 | 构建通过；实机日志见下 |
+| 0.6.12 | 新增破碎核心（3×3 莱彻零件） | 构建通过 |
+| 0.6.11 | 统一 1024×1024 立绘，共享 `scale` / `pivotY` | 构建通过 |
+| 0.6.4 | 柜台改用上半身 `sprite`；`TooltipSystem` 追加分类行 | 构建通过 |
+| 0.6.0 | 第一条内容：芯尘 + iDoll海供应商 + 一折 | 构建通过 |
+| 0.5.1 | 移除示例章节（Undercroft）与专属代码 | 构建通过 |
+| 0.5.0 | 改名 Nikke：id `nikke`、`Nikke.dll`、`nk_`、`Mods\Nikke` | 构建通过 |
+| 0.4.3 | 夜间背景按相机 contain 适配 | 实机确认 |
+| 0.4.2 | 字号可调 + 夜间面板放大/滚动 | 实机确认 |
 | 0.4.1 | 顾客立绘实测 143×273、pivot 选项、探针 | 实机确认 |
-| 0.4.0 | **框架 / 示例内容分离**；-NoSample 纯框架构建；工具内置 | 双模式构建通过 |
+| 0.3.1 | 修复 `zh` 语言代码回退 + Language 选项 | 构建通过 |
+| 0.3.0 | 夜间背景 + UI 缩放 + 中文对话 | 构建通过 |
+| 0.2.2 | 自定义立绘注册修复 | 实机确认 |
+| 0.1.1 | 内容加载修复（资源前缀 + 单字符串条件） | 实机确认 |
 
-未验证项：**研究树节点**是否真的出现在游戏网络面板（`AddNetworkUpgrade` 曾在 Init 阶段抛空引用，现改为多阶段重试；日志应出现 `4 / 4 research upgrades registered`）。
+完整逐版记录在 `CHANGELOG.md`（398 行）；上表只留里程碑。
+
+**最后一次实机日志：0.6.18，11-28 06:11**（`Player.log`）：
+
+```
+content: 2 items, 0 machines, 0 npcs, 1 visitors, ...
+2 items registered / 1 daytime visitors registered
+visitor portrait registered: nk_idoll_ocean_portrait (pivot=center, scale=0.48)
+visitor stock nk_idoll_ocean: nk_core_dust x3 / bandage_item x4 / placed 7
+```
+
+**未验证清单**（按优先级）：
+
+1. **回退后尚未重新进游戏**：源码已逐字节回到 0.6.18，但本次只做了构建/解析校验；
+   下一次启动先确认 `[Nikke]` 行的版本号是 0.6.18、内容仍是 `2 items / 1 visitors`。
+2. 0.6.16–0.6.18 的图标占格与 alpha 垫底只有源码/反编译依据，建议用 F9 → grid / shape probe 复核。
+3. 研究树：当前 0 个节点，代码在无节点时直接跳过；将来加 `Content/upgrades/` 时仍需实机确认。
+4. 可选伴生层 `nikke_patches` 未安装（`Mods\nikke_patches` 不存在）；它只是模板，不影响主 Mod。
+
+**0.7 回退记录（2026-11-28）**：0.7.0/0.7.1（可选伴生层把 `RAPTURE_PART` 译成「莱彻零件」类型行）
+从未进过游戏，属于未经验证的实验，已整体撤销：代码回到 0.6.18 提交 `1fedba8`，删除了
+`Source/Kernel/Compat.cs` 和 `Patches/NikkePatchesMod.cs` 里的类型行补丁。回退前的完整快照在
+`_dev\_archive\_removed-0.7\`（`Nikke-0.7.1-...-pre-rollback-snapshot.zip` + 两条 0.7 归档），
+要恢复就解压覆盖回 `Nikke_mod\` 再跑 `Tools\build.ps1`。`dist\` 里的 0.7.0/0.7.1 压缩包已删除。
+
+**仓库**：`main` → `https://github.com/Gipsy306/Nikke_mod.git`。
+本地领先 origin 若干提交（**未推送**）；提交信息用英文单行。
 
 ---
 
 ## 3. 目录与职责
 
-**当前只有框架**：`Content/` 为空，游戏里不会出现任何新内容；旧示例章节（Undercroft）
-及其专属代码（StorySystem、LedgerWindow、潮汐页、示例调试按钮）都已删除。
-
 ```
 Nikke_mod\
   PROJECT-STATE.md        ← 本文件
-  README.md               总览 + 快速上手
+  README.md               总览 + 快速上手 + 玩家侧说明
   manifest.xml            模组清单（id=nikke，版本需与 .csproj 同步）
-  Nikke.csproj            netstandard2.1；可选示例按 IncludeSample 条件嵌入（当前无）
+  Nikke.csproj            netstandard2.1；内容按通配嵌入
   Source\
-    NikkeMod.cs           入口：Init / OnModItemDirectoryInit / OnModAssetsLoaded
+    NikkeMod.cs           Init / OnModItemDirectoryInit / OnModAssetsLoaded
                           / OnNewGameStarted / OnGameLoadedLate / OnNightlyServices
-    Kernel\               与游戏解耦：Ids, Log, Loc/Text, JsonLoader(+StringListConverter),
-                          Defs(数据模型), ContentDb(+ContentValidator), Conditions,
-                          Effects, PlayerState, Inventory, Game, ModSettings, Types
+    Kernel\               Ids, Log, Loc/Text, JsonLoader(+StringListConverter), Defs,
+                          ContentDb(+ContentValidator), Conditions, Effects, PlayerState,
+                          Inventory, Game, ModSettings, Types
     Systems\              ItemFactory, MachineFactory, LocationSystem, VisitorFactory,
                           VisitorSystem, QuestSystem(+LootSystem), EventSystem,
-                          UpgradeSystem(+ScenarioSystem+FactionSystem)
+                          UpgradeSystem(+ScenarioSystem+FactionSystem), TooltipSystem
     UI\                   UiKit, UiTheme, DialogueWindow, JournalWindow, ShopWindow,
                           Documents, PanelWindow, Recorder, Toast
-    Debug\DevTools.cs     调试面板按钮（含 dump customer sprites / reset visitors）
-  Content\                ★ 你的内容（当前为空；嵌入 DLL）
-  Templates\              复制起点（items/locations/npcs/visitors/quests/machines/factions/shops）
-  Localization\           界面文本（zh-Hans.csv 只有 ui.*；内容文本随 JSON）
-  Textures\               你的 Items\ 与 Paper\
-  Docs\                   01 架构 / 02 内容 / 03 UI与机器 / 04 Harmony / 05 发布
-                          / 06 路线 / 07 白天访客 / 08 开始你的内容包
-  Tools\                  build / verify / validate / package / archive / gen_art
-                          / gen_backgrounds / ContentProbe（解析校验器，已内置）
+    Debug\                DevTools(调试面板) + ItemIdProbe / ShapeProbe / StockProbe
+  Content\                ★ 你的内容：items\(2) + visitors\(1)，嵌入 DLL
+  Templates\              复制起点：items/locations/npcs/visitors/quests/machines/
+                          factions/shops + visitor-soldier-ow
+  Localization\           zh-Hans.csv（只有 ui.*；部署时生成 zh.csv）
+  Textures\Items\         4 张：2 物品图标 + 2 顾客立绘（Paper\ 为空）
+  Docs\                   01 架构 / 02 内容 / 03 UI与机器 / 04 Harmony与兼容 /
+                          05 构建发布 / 06 路线 / 07 白天访客 / 08 开始你的内容包
+  Tools\                  build / verify / validate / package / archive
+                          / gen_art / gen_backgrounds / make_portrait
+                          + ContentProbe（解析校验器，已内置）
   preview.png             工坊缩略图 512×512
-  dist\                   打包产物
+  dist\                   打包产物（dist\Nikke\ + Nikke-<版本>.zip）
 
-Patches\     可选 Harmony 伴生层（默认不安装，声明 DynamicCode）
-_dev\_research\           我读游戏程序集用的工具与转储（框架不依赖）
+Patches\     可选 Harmony 伴生层：ID nikke_patches，部署到 Mods\nikke_patches
+_dev\_research\           读游戏程序集用的工具与转储（框架不依赖）
 ```
 
 **嵌入路径**：`Content/items/x.json` 的资源名是 `Nikke.Content.items.x.json`；
 `JsonLoader` 以 `.Content.` 为锚点映射成 `items/x.json`。
-若以后需要多内容包，可把资源放在 `<pack>/Content/` 下，同样会映射到 `items/x.json` 并一起注册。
 
 ---
 
@@ -88,9 +113,10 @@ _dev\_research\           我读游戏程序集用的工具与转储（框架不
 1. **不改游戏本体**：只用官方 `IMod` / `ModHook` / `ModHelper` / `CustomUIBuilder`。
 2. **主 DLL 零能力**：内容嵌入 DLL，运行时零文件 IO；Harmony 一律放伴生 DLL。
 3. **失败降级**：每个子系统入口包 `Log.Guard`；一条坏内容只失效自己。
-4. **id 永久**：`lt_` 前缀；发布后不改 id、不改存档键、任务阶段只追加。
+4. **id 永久**：`nk_` 前缀；发布后不改 id、不改存档键、任务阶段只追加。
 5. **数据优先**：能用 JSON + 条件/效果 DSL 表达的，不写 C#。
-6. **本地化惰性**：`Init` 阶段本地化还没加载，任何玩家可见文本必须在闭包里取（`Loc.Or(...)` 放进 lambda）。
+6. **本地化惰性**：`Init` 阶段本地化还没加载，任何玩家可见文本必须在闭包里取
+   （`Loc.Or(...)` 放进 lambda）。
 
 ---
 
@@ -106,15 +132,22 @@ powershell -ExecutionPolicy Bypass -File Nikke_mod\Tools\validate.ps1
 # 用 Mod 自己的加载器解析构建产物，打印各注册表数量
 powershell -ExecutionPolicy Bypass -File Nikke_mod\Tools\verify.ps1
 
-# 打包工坊产物
+# 打包工坊产物（从实际部署的 Mods\Nikke 组装）
 powershell -ExecutionPolicy Bypass -File Nikke_mod\Tools\package.ps1
 
 # 归档当前工作快照（源码+内容+文档）
-powershell -ExecutionPolicy Bypass -File Nikke_mod\Tools\archive.ps1
+powershell -ExecutionPolicy Bypass -File Nikke_mod\Tools\archive.ps1 -Note "..."
+
+# 可选伴生层（会弹 DynamicCode + Files 信任框）
+powershell -ExecutionPolicy Bypass -File Nikke_mod\Patches\build.ps1
 ```
 
-`build.ps1` 已内置 `verify`：内容解析失败 = 构建失败（`-SkipVerify` 可跳过）。
-**本机没有 PowerShell 7**，用 `powershell -ExecutionPolicy Bypass -File ...`。
+`build.ps1` 已内置 `verify`：内容解析失败 = 构建失败（`-SkipVerify` 可跳过）；
+`-NoDeploy` 只编译不碰 `Mods\`。`-NoSample` 是**历史参数**，示例章节已删除，现在是空操作。
+
+**本机只有 Windows PowerShell 5.1**（`pwsh` 也是 5.1），统一用
+`powershell -ExecutionPolicy Bypass -File ...`。注意 5.1 的 `Get-Content` 默认按 ANSI 解码，
+读 UTF-8 的 JSON/Markdown 会显示乱码——用 `-Encoding UTF8` 或编辑器，不代表文件坏了。
 
 游戏内验证：启用 Nikke → 读档 → 看 `Player.log` 里 `[Nikke]` 行。
 日志路径：`%USERPROFILE%\AppData\LocalLow\Questing Goose Studio\Probably Stolen\Player.log`
@@ -123,16 +156,27 @@ powershell -ExecutionPolicy Bypass -File Nikke_mod\Tools\archive.ps1
 
 ## 6. 内容清单
 
-当前 3 条定义：
+当前 **3 条定义**（`verify.ps1` 应输出 `RESULT OK (total 3)`）：
 
 | 类别 | id | 说明 |
 | --- | --- | --- |
-| items | `nk_core_dust` | 芯尘，莱彻零件，价值 200，2×2 |
-| shops | `nk_idoll_shop` | iDoll海的货架，markup 0.1（一折），固定供应芯尘 + `bandage_small` |
-| visitors | `nk_idoll_ocean` | iDoll海，普通顾客/供应商；第 2 天起每 2 天到店；`stock` 把芯尘×3、`bandage_small`×4 以 0.1 倍价摆到外部柜台，走原版议价 |
+| items | `nk_core_dust` | 芯尘，JUNK + RARE，价值 200，2×2，图标 32×32 |
+| items | `nk_broken_core` | 破碎核心，MATERIAL + RARE，价值 120，3×3，图标 48×48 |
+| visitors | `nk_idoll_ocean` | iDoll海，`basedOn: lower`，普通顾客 / `sellNoBuy`；第 1 夜起每 2 夜到店，可请走；`wholesaleDiscount: -90`（一折），`stock` 把芯尘×3、`bandage_item`×4 摆到外部柜台 |
 
-加第一条内容时：从 `Templates/` 复制，id 用 `nk_` 前缀，放 `Content/<类别>/`，
-然后 `Tools\build.ps1`（会做解析校验）→ 重启游戏。
+两个物品都带 `nk_rapture_part` 标签。贴图：
+
+| 文件 | 用途 |
+| --- | --- |
+| `Textures\Items\nk_core_dust.png` | 物品图标（2×2 占格） |
+| `Textures\Items\nk_broken_core.png` | 物品图标（3×3 占格） |
+| `Textures\Items\nk_idoll_ocean_portrait.png` | iDoll海立绘 1024×1024，`scale 0.48` / `pivotY 0.88` |
+| `Textures\Items\nk_soldier_ow_portrait.png` | 士兵 OW 模板立绘（未挂内容，仅模板素材） |
+
+`Content\` 里没有 `shops\`：iDoll海的货架由访客的 `stock` 直接摆到原版柜台，不生成自定义商店定义。
+
+带 `nk_rapture_part` 标签的物品，由 `TooltipSystem` 在提示框末尾追加一行 `[莱彻零件]`
+（0.7 的「类型行」实验已撤销，物品类型仍是 JUNK / MATERIAL）。
 
 ---
 
@@ -159,24 +203,30 @@ visitor.<visitorId>.visits   到访次数
 
 | # | 现象 | 根因 | 正确做法 |
 | --- | --- | --- | --- |
-| 1 | `content: 0 items`，贴图/本地化却正常 | `JsonLoader` 资源名映射多算了 `Content/` 前缀；`Content.items.x.json` 被解析成 `items/x.json` | 文件夹匹配用 `folder + "/"`；资源名所有 `.` 转 `/` 以支持子目录 |
+| 1 | `content: 0 items`，贴图/本地化却正常 | `JsonLoader` 资源名映射多算了 `Content/` 前缀 | 文件夹匹配用 `folder + "/"`；资源名所有 `.` 转 `/` 以支持子目录 |
 | 2 | 整份 NPC 文件消失 | `if` 写成字符串，字段是 `List<string>` → 整文件反序列化失败 | `StringListConverter` 让单字符串/数组等价；并改为**逐条解析** |
-| 3 | 任务阶段乱跳 | 阶段条件与显式 `quest:+1` 同时生效 | 阶段推进**只走一条路**：要么条件（`if`），要么效果（`quest:`），不要混 |
+| 3 | 任务阶段乱跳 | 阶段条件与显式 `quest:+1` 同时生效 | 阶段推进**只走一条路**：要么条件（`if`），要么效果（`quest:`） |
 | 4 | 研究节点全不出现 | `AddNetworkUpgrade` 在 `Init` 阶段抛空引用 | `UpgradeSystem.RegisterOnce()` 在 Init/资源加载/读档多处重试，成功才置位 |
-| 5 | 自定义立绘变随机拾荒者 | `spriteName` 只赋名，没写进 `SpriteDict` | `EnsurePortrait()`：`GetModSprite` → `SpriteDict.spriteDictionary[key]=sprite` → 再赋 `spriteName`；到店时再注册一次 |
-| 6 | 访客不出现 / 一天来两次 | 冷却比较用了 `day`，而默认计数 0 与 day 0 冲突 | 存 `day + 1`，`0` 表示从未；同一天去重 |
-| 7 | 文案显示 key | `Init` 阶段就取本地化（此时还没加载） | 一切文本放进 lambda 惰性取 |
-| 8 | 举报“Mod 没生效”但日志有加载 | 旧游戏进程仍持旧 DLL，日志被旧会话写入 | 测试前确认 `Probably Stolen.exe` 已完全退出 |
+| 5 | 自定义立绘变随机拾荒者 | `spriteName` 只赋名，没写进 `SpriteDict` | `EnsurePortrait()`：`GetModSprite` → `SpriteDict` → 再赋 `spriteName`；到店时再注册一次 |
+| 6 | 访客不出现 / 一天来两次 | 冷却比较用了 `day`，默认计数 0 与 day 0 冲突 | 存 `day + 1`，`0` 表示从未；同一天去重 |
+| 7 | 文案显示 key | `Init` 阶段就取本地化 | 一切文本放进 lambda 惰性取 |
+| 8 | 举报“Mod 没生效”但日志有加载 | 旧游戏进程仍持旧 DLL | 测试前确认 `Probably Stolen.exe` 已完全退出 |
 | 9 | 进入夜间地点纯黑 | `AddAfterhourLocation` 的 `backgroundKey` 传空 | 地点写 `background`，框架转成 `nikke:<key>`；图放 `Textures/Paper/`，1920×1080 |
-| 10 | 对话中文只显示其中一种版本 | 同名变体节点共用 `dlg.<npc>.<node>` 键，CSV 后写覆盖前写 | 变体用 `.v2` / `.v3` 后缀（`DialogueWindow` 已按变体序号生成键） |
-| 11 | UI 文字重叠 | 行高固定，长文本换行挤进下一行 | `UiTheme.Scale` 放大窗口 + `Paragraph()` 按句切段；两者都在 Interface 选项里 |
-| 12 | 部署报 “user-mapped section open” | 游戏运行中，Windows 锁住已加载 DLL | 完全退出游戏再 `build.ps1`；脚本现在会提示并跳过部署，打包不受影响 |
-| 13 | 生成的背景几乎全黑 | 光晕用「向黑色混合」实现，等于整体压暗 | 用加色（additive）光晕；绘制期间不要重新赋值 `image`（`draw` 还指向旧图） |
-| 14 | 中文系统里对话仍是英文 | 游戏语言代码是 `zh`，而文件叫 `zh-Hans.csv`；查不到就回退 `en`，最后退回 JSON 原文 | 构建时由 `zh-Hans.csv` 生成 `zh.csv`；`Loc.ApplyLanguage` 自读覆盖表；Interface → Language 可强制 |
-| 15 | 用了 `-NoSample` 后内容突然全空 | 示例内容不再嵌入，而 `Content/` 还是空的 | 这是预期行为；先按 `Templates/` 放一条内容，或不要 `-NoSample` |
-| 16 | 自己的 id 与示例撞车，后者被丢 | 两个内容根合并注册，duplicate id 只保留第一个 | 自己的前缀不要用 `lt_`；`validate.ps1` 会跨两个根检查重复 id |
-| 17 | 打包报 “deploy was skipped” | 游戏运行中，DLL 被占用，build 跳过了部署，而 package 从部署目录组装 | 完全退出游戏再打包；脚本会比较 bin 与 Mods 的 DLL 哈希 |
-| 18 | PowerShell 传参报 “positional parameter cannot be found” | 用数组 splat 传命名参数（`@('-Dll', $x)`）会被当成位置参数 | 命名参数用哈希表 splat，或直接写 `-Dll $x` |
+| 10 | 对话中文只显示其中一种版本 | 同名变体节点共用 `dlg.<npc>.<node>` 键，CSV 后写覆盖前写 | 变体用 `.v2` / `.v3` 后缀 |
+| 11 | UI 文字重叠 | 行高固定，长文本换行挤进下一行 | `UiTheme.Scale` + `Paragraph()` 按句切段 |
+| 12 | 部署报 “user-mapped section open” | 游戏运行中，Windows 锁住已加载 DLL | 完全退出游戏再 `build.ps1` |
+| 13 | 生成的背景几乎全黑 | 光晕用「向黑色混合」实现 | 用加色（additive）光晕；绘制期间不要重新赋值 `image` |
+| 14 | 中文系统里对话仍是英文 | 游戏语言代码是 `zh`，文件叫 `zh-Hans.csv` | 构建时生成 `zh.csv`；Interface → Language 可强制 |
+| 15 | 去掉示例后内容突然全空 | `-NoSample` + `Content/` 为空 | 现在示例已删除；放一条内容即可，`-NoSample` 是空操作 |
+| 16 | 自己的 id 与示例撞车 | 两个内容根合并注册，duplicate id 只保留第一个 | 前缀统一 `nk_`；`validate.ps1` 跨根检查重复 id |
+| 17 | 打包报 “deploy was skipped” | 游戏运行中，DLL 被占用，build 跳过部署 | 完全退出游戏再打包；脚本会比较 bin 与 Mods 的 DLL 哈希 |
+| 18 | PowerShell 传参报 “positional parameter cannot be found” | 用数组 splat 传命名参数 | 命名参数用哈希表 splat，或直接写 `-Dll $x` |
+| 19 | 物品占格少一格/缺角 | 游戏按**每格中心像素 alpha > 0** 判占格；圆形四角透明 → 少算 | 图标下垫一层 alpha=1 的底（肉眼不可见）；所有格中心 alpha>0 |
+| 20 | 立绘 `scale` 写小值没反应 | `EnsurePortrait` 曾把范围夹在 0.5–2 | 现在 0.05–4；世界高 = 像素高 / 100 × `scale` |
+| 21 | 批发变成加价 | 批发折扣是**负数**百分比，`+90` = 加价 90% | 一折写 `-90`（`Mathf.Clamp(-99,-1)`） |
+| 22 | 柜台人物和对话立绘不一致 | 柜台显示 `spriteName`（本意是上半身），对话用 `portrait` | 两张图分开配；`sprite` 留空默认用 `<id>.png` |
+| 24 | 物品 id 拼错却“看起来存在” | 未知 id 不返回 null，而是生成「未知」占位物品 | 用 F9 → dump vanilla item ids 核对真实 id |
+| 25 | 日志全是 `[Nikke]: [Lantern] ...` | `Log` 自己加前缀，而 `ModLog` 已带 `[Nikke]` | 0.6.18 遗留：`Log._prefix` 仍是 `[Lantern] `；纯观感问题，改它要重新实机验证 |
 
 ---
 
@@ -186,11 +236,12 @@ visitor.<visitorId>.visits   到访次数
 | --- | --- | --- | --- |
 | 物品 | `Content/items/*.json` | `id` `type` | 贴图 `Textures/Items/<id>.png`；CSV `item.<id>.name` |
 | 机器 | `Content/machines/*.json` | `inputs` `outputs` | 输入输出不要同 id；`onCraft` 可跑效果 |
-| 夜间地点 | `Content/locations/*.json` | `id` `name` | `actions` 五选一（shop/dialogue/doc/panel/effects）；`background` 决定舞台图 |
+| 夜间地点 | `Content/locations/*.json` | `id` `name` | `actions` 五选一；`background` 决定舞台图 |
 | **夜间背景** | `Textures/Paper/<key>.jpg` | 1920×1080 | 地点写 `"background": "<key>"`；不写 = 纯黑 |
 | 夜间 NPC | `Content/npcs/*.json` + `location` | `location` `entry` | 同名节点 = 条件变体（按顺序取第一个满足 `if` 的） |
 | **白天访客** | `Content/visitors/*.json` | `basedOn` | 对话 NPC 的 `location` 必须为 `""` |
-| **顾客外观** | `Textures/Items/<id>.png` | 1:2 比例 | 或 `"sprite": "别的文件名"` |
+| **顾客外观** | `Textures/Items/<id>.png` | 1:2 比例 | 或 `"sprite": "别的文件名"`；`scale` / `pivotY` 调大小与头位 |
+| **排期** | 访客 JSON | — | `startNight` + `everyNights`（绝对夜数）与 `minDay` + `cooldownDays`（绝对天数）可并用，都满足才生成 |
 | 势力 | `Content/factions/*.json` | `id` `start` | 用 `rep:` 读写；顾客本体仍挂原版原型 |
 | 任务 | `Content/quests/*.json` | `stages` | 阶段只追加，不重排 |
 | 商店 | `Content/shops/*.json` | `items` | `stock:-1` 无限；`buysTags` 决定收什么 |
@@ -204,11 +255,11 @@ visitor.<visitorId>.visits   到访次数
 
 ```jsonc
 // visitors/day.json
-{ "id": "lt_visitor_x", "basedOn": "lower", "intent": "buy",
-  "dialogue": "lt_x", "firstOfDay": true, "if": "always", "chance": 100, "once": true }
+{ "id": "nk_visitor_x", "basedOn": "lower", "intent": "buy",
+  "dialogue": "nk_x", "firstOfDay": true, "if": "always", "chance": 100, "once": true }
 
 // npcs/day.json   ← location 必须空
-{ "id": "lt_x", "name": "X", "location": "", "entry": "intro",
+{ "id": "nk_x", "name": "X", "location": "", "entry": "intro",
   "nodes": [ { "id": "intro", "text": "...", "choices": [ { "text": "再见", "next": "" } ] } ] }
 ```
 
@@ -216,27 +267,36 @@ visitor.<visitorId>.visits   到访次数
 
 ## 10. 待办与已知限制
 
-1. **研究树未实机确认**：进游戏后搜 `research upgrades registered`，若为 `0 / 4` 需继续排查（候选：`NetworkUpgradeList` 静态容器时机）。
-2. **无任何美术资源**：`Textures/Items` 与 `Textures/Paper` 为空；`Tools/gen_art.py` / `gen_backgrounds.py` 可生成占位图。
-3. **夜间地点背景**：5 张 1920×1080 占位背景；`imageKey`（地图缩略图）仍为空。
-4. **`dialogue` 意图的访客不会自动离开**：需要玩家请走（`dismissable`），后续可接"对话结束即离店"。
-5. **交易结算钩子**：目前没有"成交后加势力关系"；`StoreClient.onDealAccepted` 可用，但未接。
-6. **当前没有任何内容**：`Content/` 为空是预期状态；加内容前游戏里不会出现新地点/NPC。
-7. **动态日替代**：`day` 用 `StoreStation.GetDayCounter()`（绝对天数），不是日历日期；写条件时注意区分 `day:` 条件（日历）与访客 `minDay`（绝对）。
-8. **改名做自己的 Mod**：`ModId` 必须在发布前定好（存档按 ID 隔离）；步骤见 `Docs/08`。
+1. **回退后尚未实机**：下一次启动先看 `[Nikke]` 行版本号是否为 0.6.18、是否还有
+   `0 / 0 research upgrades` 刷屏。
+2. **0.7 已移除**：`_dev\_archive\_removed-0.7\` 只是回退快照，不要当当前代码继续开发。
+3. **伴生层未安装**：`Mods\nikke_patches` 不存在；它只是模板，装上会弹一次 DynamicCode + Files 信任框。
+4. **研究树**：当前 0 个节点，`RegisterOnce` 直接跳过；加 `Content/upgrades/` 后仍需实机确认节点出现。
+5. **无夜间内容**：`Textures/Paper/` 为空，`Content/locations/` 为空，地图缩略图 `image` 未用。
+6. **`intent: dialogue` 的访客不会自动离店**：需要玩家请走（`dismissable`）。
+7. **成交不改势力关系**：`StoreClient.onDealAccepted` 可用但未接。
+8. **内容只有 1 位访客 + 2 个物品**：世界观由用户设计，不要把已删的 Undercroft 示例当需求。
+9. **`day` 语义**：`day:` 条件是日历日；访客 `minDay` / `startNight` 是绝对天数
+   （`StoreStation.GetDayCounter()`），写条件时别混。
+10. **没有 `en.csv`**：`validate.ps1` 会警告（英文回退缺失时退回 JSON 原文）。
+11. **日志前缀**：`Log._prefix` 仍是 `[Lantern] `，行会显示 `[Nikke]: [Lantern] ...`；
+    纯观感问题，改动属于运行时行为，需要重新实机验证。
+12. **遗留清理（低优先）**：`NikkeMod.OnNightlyServices` 仍在推进 `undercroft.pressure` 计数
+    （示例残留）；`Ids.TagContraband = "LANTERN_CONTRABAND"`。
+13. **仓库未推送**：本地领先 origin/main；要备份/协作先 push。
 
 ---
 
 ## 11. 新会话接手清单
 
-1. 读本文件 → `README.md` → 需要写内容时读 `Docs/08`，写系统时读 `Docs/03`。
-2. `powershell -File Tools\verify.ps1` 确认示例内容 64 条、`RESULT OK`；
-   若要确认纯框架，跑 `Tools\build.ps1 -NoSample -NoDeploy`（应输出 framework only）。
-3. `Tools\build.ps1` 确认可编译可部署（会顺带 verify）。
+1. 读本文件 → `README.md` → 写内容读 `Docs/08`，写系统读 `Docs/03`。
+2. `powershell -File Tools\verify.ps1` 应输出 `total 3` / `RESULT OK`（默认路径已修）。
+3. `Tools\build.ps1` 应 0 错误并部署到 `Mods\Nikke`。
 4. 改动前先看第 4 节的设计约束；改完更新本文件第 2、6、8、10 节。
-5. 需要实机验证时，提醒用户**完全退出游戏**再启动，并让他贴 `[Nikke]` 日志行。
+5. 实机验证前提醒用户**完全退出游戏**，再启动，并让他贴 `[Nikke]` 日志行。
 6. 破坏性操作（删内容、改存档键、改 id）必须先向用户确认。
-7. **不要把示例剧情当需求**：用户之后会自己设计世界观；框架改动要与 `lt_` 示例解耦。
+7. **安装伴生层属于会弹信任框的改动**，先问用户，不要默认部署。
+8. 不要把已删除的示例剧情当需求；框架改动要与示例解耦。
 
 ---
 
@@ -244,5 +304,5 @@ visitor.<visitorId>.visits   到访次数
 
 `Tools\archive.ps1` 会把 `Nikke_mod`（Source / Content / Templates /
 Localization / Textures / Docs / Tools / 清单 / 文档）与 `Patches` 一起，
-按 `<版本>-<时间戳>` 打成 zip 放到 `_dev\_archive\`，排除 `bin/obj/dist`。
+按 `<版本>-<时间戳>-<note>` 打成 zip 放到 `_dev\_archive\`，排除 `bin/obj/dist`。
 发布前或大改前跑一次，就有可回滚的快照。

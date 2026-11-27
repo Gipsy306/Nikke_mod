@@ -1,20 +1,19 @@
-﻿<#
+<#
 .SYNOPSIS
-  Build Lantern and install it into the game's Mods folder.
+  Build Nikke and install it into the game's Mods folder.
 
 .DESCRIPTION
-  Lantern is a framework with an optional example chapter. This script assembles
-  both into one deployable mod folder:
+  Compiles the framework, gates the build on a real content parse, then assembles
+  one deployable mod folder:
 
-      your Content/ + Localization/ + Textures/     (always)
-      Samples/Undercroft/...                        (unless -NoSample)
+      your Content/ + Localization/ + Textures/
 
   Build modes
 
-      build.ps1                  framework + example chapter (default, for testing)
-      build.ps1 -NoSample        framework only, zero content: start your own pack
+      build.ps1                  compile + verify + deploy (normal loop)
       build.ps1 -NoDeploy        compile + verify, do not touch Mods\
       build.ps1 -SkipVerify      skip the content parse gate
+      build.ps1 -NoSample        legacy no-op: the bundled sample chapter is gone
 
   Why assembly happens here: the game loads one Localization file per locale and
   overwrites rather than merges, so the two packs' CSVs are concatenated (example

@@ -1,15 +1,16 @@
-﻿<#
+<#
 .SYNOPSIS
-  Build and (optionally) install the Harmony companion for Lantern.
+  Build and (optionally) install the Harmony companion for Nikke.
 
 .DESCRIPTION
-  The companion is OPTIONAL. Install it only when you actually add patches:
+  The companion is OPTIONAL. Install it only when you actually add patches; the
+  two bundled rules are examples (arrival log + selling veto):
 
-      pwsh -File build.ps1              build + install to Mods\Nikke.Patches
-      pwsh -File build.ps1 -NoDeploy    build only
+      powershell -ExecutionPolicy Bypass -File build.ps1              build + install to Mods\nikke_patches
+      powershell -ExecutionPolicy Bypass -File build.ps1 -NoDeploy    build only
 
   Installing it makes the game ask the player to approve DynamicCode + Files.
-  That prompt is the reason this DLL is not part of Lantern.dll.
+  That prompt is the reason this DLL is not part of Nikke.dll.
 #>
 [CmdletBinding()]
 param(
@@ -21,7 +22,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $PSScriptRoot
 $gameRoot = Resolve-Path (Join-Path $here '..')
-$target = Join-Path $gameRoot 'Mods\Nikke.Patches'
+$target = Join-Path $gameRoot 'Mods\nikke_patches'
 
 $mainDll = Join-Path $here 'bin\Release\Nikke.dll'
 if (-not (Test-Path $mainDll)) { throw "build the main mod first: pwsh -File Tools\build.ps1" }

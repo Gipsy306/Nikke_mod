@@ -1,0 +1,13 @@
+[
+  {
+    "id": "nk_broken_core",
+    "name": "破碎核心",
+    "desc": "从作战中获取的破碎的莱彻核心。",
+    "flavor": "裂纹里还能看见一点没熄的光。",
+    "type": "MATERIAL",
+    "extraTypes": ["RARE"],
+    "tags": ["nk_rapture_part", "nk_material"],
+    "value": 120,
+    "stack": 1
+  }
+]

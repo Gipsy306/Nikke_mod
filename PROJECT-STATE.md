@@ -77,8 +77,8 @@ _dev\_research\           我读游戏程序集用的工具与转储（框架不
 ```
 
 **嵌入路径**：`Content/items/x.json` 的资源名是 `Nikke.Content.items.x.json`；
-`JsonLoader` 以 `.Content.` 为锚点映射成 `items/x.json`。若以后重新放入 `Samples/<pack>/Content/`，
-资源名形如 `Nikke.Samples.<pack>.Content.items.x.json`，同样映射到 `items/x.json` 并一起注册。
+`JsonLoader` 以 `.Content.` 为锚点映射成 `items/x.json`。
+若以后需要多内容包，可把资源放在 `<pack>/Content/` 下，同样会映射到 `items/x.json` 并一起注册。
 
 ---
 
@@ -211,11 +211,11 @@ visitor.<visitorId>.visits   到访次数
 ## 10. 待办与已知限制
 
 1. **研究树未实机确认**：进游戏后搜 `research upgrades registered`，若为 `0 / 4` 需继续排查（候选：`NetworkUpgradeList` 静态容器时机）。
-2. **示例美术是占位图**：`Tools/gen_art.py`（物品/立绘）与 `Tools/gen_backgrounds.py`（夜景）；输出目录已指向 `Samples/Undercroft/Textures`。
+2. **无任何美术资源**：`Textures/Items` 与 `Textures/Paper` 为空；`Tools/gen_art.py` / `gen_backgrounds.py` 可生成占位图。
 3. **夜间地点背景**：5 张 1920×1080 占位背景；`imageKey`（地图缩略图）仍为空。
 4. **`dialogue` 意图的访客不会自动离开**：需要玩家请走（`dismissable`），后续可接"对话结束即离店"。
 5. **交易结算钩子**：目前没有"成交后加势力关系"；`StoreClient.onDealAccepted` 可用，但未接。
-6. **示例内容是可删的测试数据**：`Samples/Undercroft` 整体删除后，`Content/` 为空即纯框架；不要把它当成正式剧情。
+6. **当前没有任何内容**：`Content/` 为空是预期状态；加内容前游戏里不会出现新地点/NPC。
 7. **动态日替代**：`day` 用 `StoreStation.GetDayCounter()`（绝对天数），不是日历日期；写条件时注意区分 `day:` 条件（日历）与访客 `minDay`（绝对）。
 8. **改名做自己的 Mod**：`ModId` 必须在发布前定好（存档按 ID 隔离）；步骤见 `Docs/08`。
 
@@ -236,7 +236,7 @@ visitor.<visitorId>.visits   到访次数
 
 ## 12. 归档
 
-`Tools\archive.ps1` 会把 `Nikke_mod`（Source / Content / Samples / Templates /
+`Tools\archive.ps1` 会把 `Nikke_mod`（Source / Content / Templates /
 Localization / Textures / Docs / Tools / 清单 / 文档）与 `Patches` 一起，
 按 `<版本>-<时间戳>` 打成 zip 放到 `_dev\_archive\`，排除 `bin/obj/dist`。
 发布前或大改前跑一次，就有可回滚的快照。

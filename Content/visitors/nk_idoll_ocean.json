@@ -1,4 +1,4 @@
-[
+﻿[
   {
     "id": "nk_idoll_ocean",
     "name": "iDoll海",
@@ -6,8 +6,7 @@
     "intent": "sellNoBuy",
     "kind": "regular",
     "sprite": "nk_idoll_ocean_portrait",
-    "pivot": "bottom",
-    "wholesaleDiscount": 90,
+    "wholesaleDiscount": -90,
     "startNight": 1,
     "everyNights": 2,
     "if": "always",

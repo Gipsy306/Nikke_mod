@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 namespace Nikke
 {
@@ -178,7 +178,7 @@ namespace Nikke
         public int BudgetMax = 200;
 
         /// <summary>
-        /// Wholesale discount in percent off (90 = pay 10%, i.e. 一折). 0 = no
+        /// Wholesale discount as a NEGATIVE percentage (-90 = pay 10%, i.e. 一折). 0 = no
         /// wholesale. This is the vanilla mechanic: the negotiation panel shows
         /// "批发优惠: N%" and an "accept wholesale" button that buys every item the
         /// visitor put on the counter in one go.

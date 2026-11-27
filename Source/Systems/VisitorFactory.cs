@@ -150,12 +150,12 @@ namespace Nikke
             int max = Math.Max(min, def.BudgetMax);
             client.SetClientBudget(min, max - min);
 
-            // Native wholesale: the negotiation panel shows the discount and offers
-            // to buy the whole counter in one go. 90 = pay 10% (一折).
-            if (def.WholesaleDiscount > 0)
+            // Native wholesale. The game computes total + percentage, so a discount
+            // is a NEGATIVE percentage: -90 pays 10% (一折).
+            if (def.WholesaleDiscount != 0)
             {
                 client.isOfferWholesale = true;
-                client.wholesaleDiscount = Mathf.Clamp(def.WholesaleDiscount, 1, 99);
+                client.wholesaleDiscount = Mathf.Clamp(def.WholesaleDiscount, -99, -1);
             }
 
             // A visitor with an explicit filter buys only what the chapter says.

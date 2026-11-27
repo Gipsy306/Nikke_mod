@@ -45,5 +45,5 @@ visitor.nk_idoll_ocean.speech.1,"这里是iDoll海。"
 visitor.nk_idoll_ocean.speech.2,"我是用于测试的量产型妮姬，这是你的测试道具，批量收购折扣为1折测试用。"
 
 item.nk_broken_core.name,"破碎核心"
-item.nk_broken_core.desc,"从作战中获取的破碎的莱彻核心。"
+item.nk_broken_core.desc,"从地面作战中获取的破碎的莱彻核心。"
 item.nk_broken_core.flavor,"裂纹里还能看见一点没熄的光。"

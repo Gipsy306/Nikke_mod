@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using UnityEngine;
 
 namespace Nikke
@@ -209,11 +209,19 @@ namespace Nikke
                         ModHelper.SetItemOwnerShip(item, false);
                         ModHelper.MoveItemToFrontCounter(item);
 
-                        // If the counter grid is full the item never gets a parent;
-                        // drop it instead of leaving an orphan in memory.
+                        // The selling list reads non-owned items from BOTH counters,
+                        // so if the front grid is full the back counter still works.
                         if (item.parentInventory == null)
                         {
-                            Log.Warn("visitor stock " + def.Id + ": counter full at '" + stack.Item + "'");
+                            ModHelper.MoveItemToBackCounter(item);
+                            if (item.parentInventory != null)
+                                Log.Info("visitor stock " + def.Id + ": '" + stack.Item + "' placed on back counter");
+                        }
+
+                        // If neither grid accepted it, drop it instead of leaving an orphan.
+                        if (item.parentInventory == null)
+                        {
+                            Log.Warn("visitor stock " + def.Id + ": no room for '" + stack.Item + "'");
                             item.Destroy();
                             rejected++;
                             break;

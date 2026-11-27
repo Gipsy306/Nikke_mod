@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.13
+
+原版物品上柜台的诊断与后备摆放。
+
+- 源码确认：顾客出售列表 = 前/后柜台上所有「非玩家所有」物品
+  （`EmporiumEntry.GetAllNonOwnedItem`），不限制 Mod 物品，**原版物品可以卖**。
+- `PlaceStock` 增加后备：前柜台放不下时尝试后柜台，并逐项记录成功/失败。
+- 调试面板新增 **test vanilla stock**：把 `bandage_small`、`med_box`、`antitoxin`
+  以非玩家所有摆上柜台，并打印两个柜台的像素尺寸与摆放结果。
+
 ## 0.6.12
 
 新增物品「破碎核心」。

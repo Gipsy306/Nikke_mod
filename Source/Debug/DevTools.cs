@@ -34,6 +34,7 @@ namespace Nikke
             Debug("dump content", DumpContent, tall: true);
             Debug("dump customer sprites", DumpCustomerSprites, tall: true);
             Debug("check item ids", CheckItemIds, tall: true);
+            Debug("test vanilla stock", StockProbe.Run, tall: true);
         }
 
         /// <summary>

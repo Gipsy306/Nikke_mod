@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.14
+
+按官方指南排查原版物品 id。
+
+- 指南确认：未知 id 不会返回 null，而是生成「未知」占位物品——所以错误的 id 看起来像
+  “物品存在但不显示”。
+- 新增调试动作 **dump vanilla item ids**：从 `DirectoryMaster` 列出包含
+  bandage / med / health / stim 等关键词的真实物品 id。
+- **test vanilla stock** 现在会识别占位物品，打印 `WRONG ID` 而不是把它摆上柜台。
+
 ## 0.6.13
 
 原版物品上柜台的诊断与后备摆放。

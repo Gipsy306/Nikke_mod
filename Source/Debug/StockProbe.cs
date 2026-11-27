@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using UnityEngine;
 
 namespace Nikke
@@ -43,6 +43,13 @@ namespace Nikke
                 if (item == null)
                 {
                     sb.AppendLine("  " + id + ": spawn failed");
+                    continue;
+                }
+
+                if (ItemIdProbe.IsPlaceholder(item, id))
+                {
+                    sb.AppendLine("  " + id + ": WRONG ID -> placeholder item");
+                    item.Destroy();
                     continue;
                 }
 

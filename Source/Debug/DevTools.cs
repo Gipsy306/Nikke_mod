@@ -35,6 +35,7 @@ namespace Nikke
             Debug("dump customer sprites", DumpCustomerSprites, tall: true);
             Debug("check item ids", CheckItemIds, tall: true);
             Debug("test vanilla stock", StockProbe.Run, tall: true);
+            Debug("dump vanilla item ids", ItemIdProbe.Dump, tall: true);
         }
 
         /// <summary>

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.9
+
+新增素材：士兵OW 柜台立绘。
+
+- `Textures/Items/nk_soldier_ow_portrait.png`（572×2339，4 倍像素，透明背景）。
+- 该角色比 iDoll海 高，画布按同一头部基准自动加高；配套参数：
+  `scale: 0.215`、`pivotY: 0.767`（世界高约 5.0，头部位置与 iDoll海 一致）。
+- `Templates/visitor-soldier-ow.json` 是可直接复制的访客模板（`if: never`，不会自动出现）。
+
 ## 0.6.8
 
 高清柜台立绘。

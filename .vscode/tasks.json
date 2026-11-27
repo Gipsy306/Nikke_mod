@@ -1,0 +1,55 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Nikke: build & deploy",
+      "detail": "编译 + 内容解析校验 + 部署到 Mods\\Nikke",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy", "Bypass",
+        "-File", "${workspaceFolder}\\Tools\\build.ps1"
+      ],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Nikke: build only (no deploy)",
+      "detail": "游戏开着时用，只编译不覆盖 Mods",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy", "Bypass",
+        "-File", "${workspaceFolder}\\Tools\\build.ps1",
+        "-NoDeploy"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Nikke: validate content",
+      "detail": "JSON / 重复 id / 本地化 / 贴图检查",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy", "Bypass",
+        "-File", "${workspaceFolder}\\Tools\\validate.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Nikke: package workshop zip",
+      "detail": "生成 dist\\Nikke-<version>.zip",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy", "Bypass",
+        "-File", "${workspaceFolder}\\Tools\\package.ps1"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}

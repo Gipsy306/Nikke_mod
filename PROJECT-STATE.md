@@ -3,7 +3,7 @@
 > **这份文件是唯一的「当前事实」。** 新会话接手时先读它，再读 `README.md` 与 `Docs/`。
 > 任何结构性改动（新增系统、改 schema、改存档键）都要回来更新这里。
 >
-> 最后更新：0.6.19 · 2026-11-28 · 状态：**构建/解析通过；待实机复核**（0.6.19 = 0.6.18 + 遗留文本清理）
+> 最后更新：0.6.19 · 2026-11-28 · 状态：**实机已确认**（11-28 07:12 启动：版本号 0.6.19、2 items / 1 visitor、`[Nikke]` 单层前缀）
 
 ---
 
@@ -21,7 +21,7 @@
 
 | 版本 | 内容 | 验证状态 |
 | --- | --- | --- |
-| 0.6.19 | 清理 Lantern / 示例章节遗留文本：日志前缀、研究标签、manifest 描述、`-NoSample` 与 Samples 路径、`undercroft.pressure` 计数；旧美术脚本移到 `_dev\_archive\_removed-sample-tools\` | 构建 + 解析通过；待实机 |
+| 0.6.19 | 清理 Lantern / 示例章节遗留文本：日志前缀、研究标签、manifest 描述、`-NoSample` 与 Samples 路径、`undercroft.pressure` 计数；旧美术脚本移到 `_dev\_archive\_removed-sample-tools\` | 实机确认（11-28 07:12） |
 | 0.6.18 | 图标恢复原始构图 + alpha=1 垫底；占格 3×3 / 2×2 | 构建通过；实机日志见下 |
 | 0.6.12 | 新增破碎核心（3×3 莱彻零件） | 构建通过 |
 | 0.6.11 | 统一 1024×1024 立绘，共享 `scale` / `pivotY` | 构建通过 |
@@ -39,22 +39,32 @@
 
 完整逐版记录在 `CHANGELOG.md`（411 行）；上表只留里程碑。
 
-**最后一次实机日志：0.6.18，11-28 06:11**（`Player.log`）：
+**最后一次实机日志：0.6.19，11-28 07:12**（`Player.log`）：
 
 ```
-content: 2 items, 0 machines, 0 npcs, 1 visitors, ...
-2 items registered / 1 daytime visitors registered
-visitor portrait registered: nk_idoll_ocean_portrait (pivot=center, scale=0.48)
-visitor stock nk_idoll_ocean: nk_core_dust x3 / bandage_item x4 / placed 7
+[Nikke]: Nikke 0.6.19 initializing
+[Nikke]: content: 2 items, 0 machines, 0 npcs, 1 visitors, ...
+[Nikke]: content validation: clean
+[Nikke]: 1 daytime visitors registered
+[Nikke]: tooltip category line registered
+[Nikke]: localization override: zh-Hans (44 entries)
+[Nikke]: save loaded (day 0, night 1)
+[Nikke]: visitor queued: nk_idoll_ocean (day 2)
+[Nikke]: visitor stock nk_idoll_ocean: nk_core_dust x3 / bandage_item x4 / placed 7
 ```
+
+净结果：版本号 0.6.19 正确、`[Nikke]` 不再自带 `[Lantern]` 前缀、内容仍是 `2 items / 1 visitors`。
 
 **未验证清单**（按优先级）：
 
-1. **0.6.19 尚未实机**：0.6.19 只改了文本与死代码（日志前缀、研究标签、manifest 描述、构建脚本），
-   下一次启动先确认 `[Nikke]` 行版本号是 0.6.19、内容仍是 `2 items / 1 visitors`、日志不再重复前缀。
-2. 0.6.16–0.6.18 的图标占格与 alpha 垫底只有源码/反编译依据，建议用 F9 → grid / shape probe 复核。
-3. 研究树：当前 0 个节点，代码在无节点时直接跳过；将来加 `Content/upgrades/` 时仍需实机确认。
-4. 可选伴生层 `nikke_patches` 未安装（`Mods\nikke_patches` 不存在）；它只是模板，不影响主 Mod。
+1. **图标占格没在实机点过**：0.6.16–0.6.18 的 3×3 / 2×2 与 alpha 垫底只有源码/反编译依据，
+   建议 F9 → grid / shape probe 复核一次（芯尘 2×2、破碎核心 3×3）。
+2. **研究日志仍在刷**：0 个节点时 `0 / 0 research upgrades registered` + `not accepted yet; will retry`
+   在 0.6.19 启动中出现 **3 次**（Init / 资源 / 读档各一次）。功能无害，噪音待清（见第 10 节第 1 条）。
+3. **立绘日志不打印 `pivotY`**：日志只有 `(pivot=center, scale=0.48)`，看不出 JSON 的 `pivotY: 0.88`，
+   调头位时容易误判——`VisitorFactory.EnsurePortrait` 实际用的是 `pivotY`，只是没打出来。
+4. 研究树：当前 0 个节点，代码在无节点时直接跳过；将来加 `Content/upgrades/` 时仍需实机确认。
+5. 可选伴生层 `nikke_patches` 未安装（`Mods\nikke_patches` 不存在）；它只是模板，不影响主 Mod。
 
 **0.7 回退记录（2026-11-28）**：0.7.0/0.7.1（可选伴生层把 `RAPTURE_PART` 译成「莱彻零件」类型行）
 从未进过游戏，属于未经验证的实验，已整体撤销：代码回到 0.6.18 提交 `1fedba8`，删除了
@@ -63,7 +73,8 @@ visitor stock nk_idoll_ocean: nk_core_dust x3 / bandage_item x4 / placed 7
 要恢复就解压覆盖回 `Nikke_mod\` 再跑 `Tools\build.ps1`。`dist\` 里的 0.7.0/0.7.1 压缩包已删除。
 
 **仓库**：`main` → `https://github.com/Gipsy306/Nikke_mod.git`。
-本地领先 origin 若干提交（**未推送**）；提交信息用英文单行。
+本地领先 origin/main **25 个提交**（未推送）；工作树干净；提交信息用英文单行。
+推送前先问用户（当前只是本地备份，丢了就没了）。
 
 ---
 
@@ -267,8 +278,9 @@ visitor.<visitorId>.visits   到访次数
 
 ## 10. 待办与已知限制
 
-1. **0.6.19 尚未实机**：下一次启动先看 `[Nikke]` 行版本号是否为 0.6.19、是否还有
-   `0 / 0 research upgrades` 刷屏。
+1. **研究日志去噪**：节点数为 0 时，`UpgradeSystem.RegisterOnce` 在每个钩子都打
+   `0 / 0 research upgrades registered` + `not accepted yet; will retry`。建议节点总数为 0 时只打一行，
+   或把重试日志降到 Verbose。
 2. **0.7 已移除**：`_dev\_archive\_removed-0.7\` 只是回退快照，不要当当前代码继续开发。
 3. **伴生层未安装**：`Mods\nikke_patches` 不存在；它只是模板，装上会弹一次 DynamicCode + Files 信任框。
 4. **研究树**：当前 0 个节点，`RegisterOnce` 直接跳过；加 `Content/upgrades/` 后仍需实机确认节点出现。

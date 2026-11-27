@@ -13,6 +13,7 @@ namespace Nikke
         public const string Tab = "Nikke";
 
         private static bool _registered;
+        private static bool _retryLogged;
 
         /// <summary>
         /// Registers the research nodes once per process, but only counts the
@@ -22,12 +23,37 @@ namespace Nikke
         /// than mod Init, and registering too early throws a NullReferenceException
         /// (the node then silently never appears). Init / assets-loaded / save-loaded
         /// all call this, so whichever point is late enough wins.
+        ///
+        /// Logging stays quiet on purpose: with no Content/upgrades/*.json there is
+        /// nothing to wait for, so the retry loop is pointless and every hook used
+        /// to print "0 / 0 research upgrades registered" plus a warning. The
+        /// failure warning is also printed once, not once per hook.
         /// </summary>
         public static void RegisterOnce()
         {
             if (_registered) return;
-            if (Register()) _registered = true;
-            else Log.Warn("research upgrades not accepted yet; will retry on the next hook");
+
+            if (ContentDb.Upgrades.Count == 0)
+            {
+                Log.Debug("no research upgrades in content; research registration skipped");
+                _registered = true;
+                return;
+            }
+
+            if (Register())
+            {
+                _registered = true;
+                return;
+            }
+
+            if (_retryLogged)
+            {
+                Log.Debug("research upgrades still not accepted; retrying on the next hook");
+                return;
+            }
+
+            _retryLogged = true;
+            Log.Warn("research upgrades not accepted yet; will retry on the next hook");
         }
 
         /// <summary>Returns true when at least one node registered successfully.</summary>
@@ -77,7 +103,9 @@ namespace Nikke
                 }
             }
 
-            Log.Info(accepted + " / " + ContentDb.Upgrades.Count + " research upgrades registered");
+            string summary = accepted + " / " + ContentDb.Upgrades.Count + " research upgrades registered";
+            if (accepted > 0) Log.Info(summary);
+            else Log.Debug(summary);
             return accepted > 0;
         }
 

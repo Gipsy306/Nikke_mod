@@ -301,6 +301,12 @@ namespace Nikke
                 bool customPivot = pivotY >= 0f && pivotY <= 1f;
                 float clampedScale = Mathf.Clamp(scale <= 0f ? 1f : scale, 0.05f, 4f);
 
+                // Log the pivot that actually won: "center" alone hides a custom
+                // pivotY, which made portrait tuning guesswork.
+                string pivotLabel = customPivot
+                    ? Mathf.Clamp01(pivotY).ToString("0.00")
+                    : wantsBottom ? "bottom" : "center";
+
                 if (customPivot || wantsBottom || !Mathf.Approximately(clampedScale, 1f))
                 {
                     Vector2 pivotNorm = customPivot
@@ -321,7 +327,7 @@ namespace Nikke
                 dict.spriteDictionary[key] = sprite;
                 client.spriteName = key;
                 Log.Info("visitor portrait registered: " + key
-                         + " (pivot=" + (pivot ?? "center")
+                         + " (pivot=" + pivotLabel
                          + ", scale=" + clampedScale.ToString("0.00") + ")");
                 return true;
             }

@@ -3,6 +3,19 @@
 > 0.7.0 / 0.7.1 的「莱彻零件」类型行实验已整体撤销（从未实机验证），当前发布线是 **0.6.19**。
 > 回退经过与快照位置见 `PROJECT-STATE.md` 第 2 节「0.7 回退记录」。
 
+## 0.6.20
+
+只改日志噪音与验证记录，不改内容、不改存档键、不改任何 id。
+
+- 研究树：`Content/upgrades/` 为空时不再在 Init / 资源加载 / 读档三个钩子上重复打印
+  `0 / 0 research upgrades registered` 和 `not accepted yet; will retry`——没有节点就直接跳过注册尝试，
+  只留一条 Debug 行（`VerboseLog` 打开时才可见）。
+- 研究注册失败的警告只打印一次，之后的重试降到 Debug。
+- 立绘注册日志打印**真正生效的 pivot**：自定义 `pivotY` 显示 `pivot=0.88`，另有 `pivot=bottom` / `pivot=center`；
+  以前无论怎么调都显示 `pivot=center`，调头位只能靠猜。
+- 把 0.6.19 的实机验证结果补进 `PROJECT-STATE.md`：版本号、`2 items / 1 visitors`、单层 `[Nikke]` 前缀，
+  以及物品占格 2×2 / 3×3、图标观感、iDoll海 立绘位置与大小、一折批发价、提示框「莱彻零件」行全部确认。
+
 ## 0.6.19
 
 清掉旧名字留下的文本，不改内容、不改存档键。

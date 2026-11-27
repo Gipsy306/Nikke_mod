@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -299,7 +299,7 @@ namespace Nikke
                 // no second art asset needed for "make it a bit larger".
                 bool wantsBottom = !string.IsNullOrEmpty(pivot) && pivot.Equals("bottom", StringComparison.OrdinalIgnoreCase);
                 bool customPivot = pivotY >= 0f && pivotY <= 1f;
-                float clampedScale = Mathf.Clamp(scale <= 0f ? 1f : scale, 0.5f, 3f);
+                float clampedScale = Mathf.Clamp(scale <= 0f ? 1f : scale, 0.05f, 4f);
 
                 if (customPivot || wantsBottom || !Mathf.Approximately(clampedScale, 1f))
                 {

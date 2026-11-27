@@ -1,4 +1,4 @@
-"""
+﻿"""
 Build a counter portrait from a transparent full-body render.
 
 The counter shows the client's sprite at the walking root, with a CENTRE pivot.
@@ -37,6 +37,10 @@ def main() -> int:
     parser.add_argument("--source", required=True, help="transparent PNG of the character")
     parser.add_argument("--out", default=DEFAULT_OUT)
     parser.add_argument("--width", type=int, default=143, help="canvas width in px (143 = walker width)")
+    parser.add_argument("--base-scale", type=float, default=1.0,
+                        help="the scale you use at 1x; high-res scale = base-scale / mult")
+    parser.add_argument("--mult", type=int, default=1,
+                        help="pixel multiplier for high-res art; also prints the scale to use in JSON")
     parser.add_argument("--canvas", type=int, default=419, help="canvas height in px; bigger = feet lower")
     parser.add_argument("--head", type=int, default=None,
                         help="head top in px from the canvas top; default keeps the head in place")
@@ -49,20 +53,27 @@ def main() -> int:
     if bbox:
         image = image.crop(bbox)
 
+    mult = max(1, args.mult)
+    width = args.width * mult
+    canvas_h = args.canvas * mult
+    head_arg = None if args.head is None else args.head * mult
+
     body = image.resize(
-        (args.width, max(1, int(image.height * args.width / image.width))),
+        (width, max(1, int(image.height * width / image.width))),
         Image.LANCZOS,
     )
 
-    head = args.head if args.head is not None else int(round(args.canvas / 2 - HEAD_OFFSET))
-    canvas = Image.new("RGBA", (args.width, args.canvas), (0, 0, 0, 0))
+    head = head_arg if head_arg is not None else int(round(canvas_h / 2 - HEAD_OFFSET * mult))
+    canvas = Image.new("RGBA", (width, canvas_h), (0, 0, 0, 0))
     canvas.paste(body, (0, head))
 
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     canvas.save(args.out)
 
-    print(f"canvas {args.width}x{args.canvas}, body {body.width}x{body.height}, head_y {head}")
-    print(f"feet are {(args.canvas - head - body.height)}px above the canvas bottom (clipped if negative)")
+    print(f"canvas {width}x{canvas_h}, body {body.width}x{body.height}, head_y {head}")
+    if mult > 1:
+        print(f'high-res: set "scale": {args.base_scale / mult:.2f} in the visitor JSON (pivotY stays the same)')
+    print(f"feet are {(canvas_h - head - body.height)}px above the canvas bottom (clipped if negative)")
     print(f"saved {args.out}")
     return 0
 

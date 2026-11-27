@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace Nikke
@@ -27,6 +27,11 @@ namespace Nikke
 
             item.SetGameItemType(Types.Get(def.Type));
             foreach (string extra in def.ExtraTypes) item.SetGameItemType(Types.Get(extra));
+
+            // Chapter-specific categories: the tag below is not a vanilla TypeHelper
+            // constant, so the type is registered in the Mechanic table by TypeRegistry.
+            if (def.Tags.Contains("nk_rapture_part"))
+                item.SetGameItemType(TypeRegistry.RapturePart);
 
             if (def.NotForResale) item.SetGameItemType(TypeHelper.NOT_FOR_RESALE);
             if (def.Important) item.EnableTag(GeneralHelper.IMPORTANT_TAG);

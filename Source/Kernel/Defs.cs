@@ -152,6 +152,14 @@ namespace Nikke
         public string Pivot = "center";
         public bool FirstOfDay;             // jump the queue and arrive before anyone else
 
+        /// <summary>
+        /// Upper-body portrait shown in the counter dialogue. Defaults to
+        /// "&lt;id&gt;_portrait"; the walking sprite stays the full-body &lt;id&gt;.png.
+        /// Vanilla clients use a dialogue portrait, which is why a full-body walk
+        /// sprite looks wrong at the counter.
+        /// </summary>
+        public string Portrait;
+
         public string If;                   // spawn condition
         public int Chance = 100;            // percent, rolled once per day
         public int MinDay;                  // earliest absolute day (StoreStation.GetDayCounter)

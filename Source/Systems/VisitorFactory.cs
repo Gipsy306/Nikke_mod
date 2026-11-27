@@ -195,6 +195,7 @@ namespace Nikke
         {
             Dialogue first = null;
             Dialogue cursor = null;
+            Sprite portrait = LoadCounterPortrait(def);
 
             foreach (string raw in def.Speech)
             {
@@ -205,12 +206,14 @@ namespace Nikke
                 {
                     first = new Dialogue();
                     first.SetText(speaker, Text.Expand(line));
+                    if (portrait != null) first.SetPortrait(portrait);
                     cursor = first;
                 }
                 else
                 {
                     cursor = cursor.NextDialogue();
                     cursor.SetText(speaker, Text.Expand(line));
+                    if (portrait != null) cursor.SetPortrait(portrait);
                 }
             }
 
@@ -223,6 +226,30 @@ namespace Nikke
                 });
             }
             return first;
+        }
+
+        /// <summary>
+        /// The counter shows a dialogo portrait, not the walking sprite. Vanilla
+        /// clients set one on mainDialogue; ours must too, otherwise the game falls
+        /// back to the full-body walk sprite and the character towers over the counter.
+        /// Convention: Textures/Items/&lt;visitor id&gt;_portrait.png.
+        /// </summary>
+        private static Sprite LoadCounterPortrait(VisitorDef def)
+        {
+            string key = string.IsNullOrEmpty(def.Portrait) ? def.Id + "_portrait" : def.Portrait;
+
+            try
+            {
+                if (CustomUIManager.Instance == null) return null;
+                Sprite sprite = CustomUIManager.Instance.GetModSprite(Ids.ModId, key, true);
+                if (sprite == null) Log.Warn("visitor portrait '" + key + "' not found");
+                return sprite;
+            }
+            catch (Exception ex)
+            {
+                Log.Warn("visitor portrait " + key + ": " + ex.Message);
+                return null;
+            }
         }
 
         /// <summary>

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using UnityEngine;
 
 namespace Nikke
@@ -184,26 +184,27 @@ namespace Nikke
                 {
                     if (stack == null || string.IsNullOrEmpty(stack.Item)) continue;
 
-                    int count = Math.Max(0, stack.Count);
-                    for (int i = 0; i < count; i++)
+                    int count = Math.Max(1, stack.Count);
+                    GameItem item = ModHelper.SpawnItem(stack.Item);
+                    if (item == null)
                     {
-                        GameItem item = ModHelper.SpawnItem(stack.Item);
-                        if (item == null)
-                        {
-                            Log.Warn("visitor stock " + def.Id + ": unknown item '" + stack.Item + "'");
-                            break;
-                        }
-
-                        if (!Mathf.Approximately(stack.PriceFactor, 1f))
-                        {
-                            long value = (long)Math.Round(item.unitValue * Mathf.Max(0f, stack.PriceFactor));
-                            item.unitValue = value;
-                        }
-
-                        ModHelper.SetItemOwnerShip(item, false);
-                        ModHelper.MoveItemToFrontCounter(item);
-                        placed++;
+                        Log.Warn("visitor stock " + def.Id + ": unknown item '" + stack.Item + "'");
+                        continue;
                     }
+
+                    // One stack per entry. SpawnItem returns a FULL stack for
+                    // stackable items, which is why "3 core dust" used to place 15.
+                    item.SetUnitCount(count);
+
+                    if (!Mathf.Approximately(stack.PriceFactor, 1f))
+                    {
+                        long value = (long)Math.Round(item.unitValue * Mathf.Max(0f, stack.PriceFactor));
+                        item.unitValue = value;
+                    }
+
+                    ModHelper.SetItemOwnerShip(item, false);
+                    ModHelper.MoveItemToFrontCounter(item);
+                    placed += count;
                 }
 
                 Log.Info("visitor stock " + def.Id + ": placed " + placed

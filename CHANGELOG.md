@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.2
+
+柜台立绘、货量、物品分类三处修正。
+
+- **柜台上半身立绘**：原版柜台显示的是对话立绘（`Dialogue.SetPortrait`），不是走路用的
+  全身 Sprite。新增 `portrait`（默认 `<id>_portrait`），iDoll海配上 512×512 上半身图；
+  全身图继续用于走进店里。
+- **货量修正**：`SpawnItem` 对可堆叠物品返回的是**整叠**（芯尘 stack=5），之前按次生成
+  导致 3 次变成 15 个。现在每个 `stock` 条目只生成一叠并 `SetUnitCount(count)`。
+- **物品分类**：新增 `TypeRegistry`，在运行时向原版 `Mechanic` 本地化表注入
+  `type_rapture_part = 莱彻零件`，并把带 `nk_rapture_part` 标签的物品注册为
+  `RAPTURE_PART` 类型，提示栏会多出 `[莱彻零件]`。
+
 ## 0.6.1
 
 iDoll海改用**原版柜台交易**，不再使用自定义商店窗口。

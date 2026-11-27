@@ -150,6 +150,16 @@ namespace Nikke
         /// "dump customer sprites" prints the real pivot.
         /// </summary>
         public string Pivot = "center";
+
+        /// <summary>World-size multiplier for the counter sprite (1 = as authored).</summary>
+        public float Scale = 1f;
+
+        /// <summary>
+        /// Normalised pivot Y (0 = bottom, 1 = top); -1 = use Pivot instead.
+        /// Put it on the head row to enlarge downward while the head stays put:
+        /// pivotY = (canvasHeight - headY) / canvasHeight.
+        /// </summary>
+        public float PivotY = -1f;
         public bool FirstOfDay;             // jump the queue and arrive before anyone else
 
         /// <summary>

@@ -13,7 +13,7 @@
   <ID>nikke</ID>
   <Name>Nikke</Name>
   <Author>Nikke Team</Author>
-  <ModVersion>0.6.6</ModVersion>
+  <ModVersion>0.6.7</ModVersion>
   <Description>A data-driven content framework for Probably Stolen, with an optional sample chapter (the Undercroft). Night locations, daytime visitors, machines, items, story, custom UI - all defined in JSON.</Description>
   <GameVersions>
     <Version>0.46</Version>

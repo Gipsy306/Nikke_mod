@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -142,7 +142,7 @@ namespace Nikke
             // the mod's own Sprites. Registration must happen for BOTH cases - a bare
             // spriteName is unknown to SpriteDict and the game swaps in a scavenger.
             string portraitKey = string.IsNullOrEmpty(def.Sprite) ? def.Id : def.Sprite;
-            EnsurePortrait(client, portraitKey, def.Pivot);
+            EnsurePortrait(client, portraitKey, def.Pivot, def.Scale, def.PivotY);
 
             client.clientIntent = ParseIntent(def.Intent);
 
@@ -273,7 +273,7 @@ namespace Nikke
         /// Textures/Items into a Sprite keyed by filename, and GetModSprite hands it
         /// back. No file IO, no extra capability.
         /// </summary>
-        internal static bool EnsurePortrait(StoreClient client, string key, string pivot = "center")
+        internal static bool EnsurePortrait(StoreClient client, string key, string pivot = "center", float scale = 1f, float pivotY = -1f)
         {
             if (string.IsNullOrEmpty(key)) return false;
 
@@ -294,13 +294,21 @@ namespace Nikke
                     return false;
                 }
 
-                // The mod loader always builds sprites with a centre pivot. A full-body
-                // character usually wants its feet on the ground, so re-slice the same
-                // texture with a bottom pivot when the content asks for it.
-                if (!string.IsNullOrEmpty(pivot) && pivot.Equals("bottom", StringComparison.OrdinalIgnoreCase))
+                // Re-slice the same texture to change pivot and/or world size.
+                // World size = pixels / PPU, so a 1.25x bigger sprite is PPU/1.25:
+                // no second art asset needed for "make it a bit larger".
+                bool wantsBottom = !string.IsNullOrEmpty(pivot) && pivot.Equals("bottom", StringComparison.OrdinalIgnoreCase);
+                bool customPivot = pivotY >= 0f && pivotY <= 1f;
+                float clampedScale = Mathf.Clamp(scale <= 0f ? 1f : scale, 0.5f, 3f);
+
+                if (customPivot || wantsBottom || !Mathf.Approximately(clampedScale, 1f))
                 {
-                    Sprite bottom = Sprite.Create(sprite.texture, sprite.rect, new Vector2(0.5f, 0f), sprite.pixelsPerUnit);
-                    if (bottom != null) sprite = bottom;
+                    Vector2 pivotNorm = customPivot
+                        ? new Vector2(0.5f, Mathf.Clamp01(pivotY))
+                        : wantsBottom ? new Vector2(0.5f, 0f) : new Vector2(0.5f, 0.5f);
+                    Sprite resliced = Sprite.Create(sprite.texture, sprite.rect, pivotNorm,
+                        sprite.pixelsPerUnit / clampedScale);
+                    if (resliced != null) sprite = resliced;
                 }
 
                 SpriteDict dict = SpriteDict.Instance;
@@ -312,7 +320,9 @@ namespace Nikke
 
                 dict.spriteDictionary[key] = sprite;
                 client.spriteName = key;
-                Log.Info("visitor portrait registered: " + key + " (pivot=" + (pivot ?? "center") + ")");
+                Log.Info("visitor portrait registered: " + key
+                         + " (pivot=" + (pivot ?? "center")
+                         + ", scale=" + clampedScale.ToString("0.00") + ")");
                 return true;
             }
             catch (Exception ex)

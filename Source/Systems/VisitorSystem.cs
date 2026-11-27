@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 
 namespace Nikke
@@ -131,7 +131,7 @@ namespace Nikke
                 // Re-register right before the game displays the client: if SpriteDict
                 // was rebuilt between queueing and arrival, this restores the portrait.
                 VisitorFactory.EnsurePortrait(client,
-                    string.IsNullOrEmpty(def.Sprite) ? def.Id : def.Sprite, def.Pivot);
+                    string.IsNullOrEmpty(def.Sprite) ? def.Id : def.Sprite, def.Pivot, def.Scale, def.PivotY);
 
                 PlayerState.SetFlag(MetKey(def.Id), true);
                 PlayerState.SetCounter("visitor." + def.Id + ".visits",

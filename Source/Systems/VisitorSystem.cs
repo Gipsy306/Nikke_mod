@@ -143,10 +143,36 @@ namespace Nikke
 
                 Effects.Run(def.OnArrive);
 
-                // Only special customers get the branching window. A regular shopper
-                // has already had its one-way speech started by StoreUIManager.
+                // Special customers get a branching conversation. By default it runs
+                // through the game's own bubble UI: the customer's line appears in
+                // their speech bubble and the choices sit underneath it, so the
+                // portrait and the counters stay visible. "ui": "window" keeps the
+                // old centered window for content that wants a full-page read.
                 if (VisitorFactory.IsSpecial(def) && !string.IsNullOrEmpty(def.Dialogue))
-                    DialogueWindow.Open(def.Dialogue, null, recordToRecorder: true);
+                {
+                    if (VisitorFactory.UsesBubbleDialogue(def))
+                    {
+                        NpcDef npc = ContentDb.Npc(def.Dialogue);
+                        Dialogue dialogue = BubbleDialogue.Build(npc, null, VisitorFactory.CounterPortrait(def));
+                        if (dialogue != null)
+                        {
+                            // StoreUIManager starts mainDialogue 0.25s after OnArrival,
+                            // so assigning it here is in time and needs no direct call
+                            // into the dialogue manager.
+                            client.mainDialogue = dialogue;
+                            Log.Info("visitor dialogue (bubbles): " + def.Id + " -> " + def.Dialogue);
+                        }
+                        else
+                        {
+                            Log.Warn("visitor dialogue (bubbles): " + def.Dialogue
+                                     + " has no applicable entry node for " + def.Id);
+                        }
+                    }
+                    else
+                    {
+                        DialogueWindow.Open(def.Dialogue, null, recordToRecorder: true);
+                    }
+                }
 
                 QuestSystem.Tick();
             });

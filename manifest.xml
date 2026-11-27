@@ -13,7 +13,7 @@
   <ID>nikke</ID>
   <Name>Nikke</Name>
   <Author>Nikke Team</Author>
-  <ModVersion>0.6.20</ModVersion>
+  <ModVersion>0.6.21</ModVersion>
   <Description>A data-driven content framework for Probably Stolen: items, machines, night locations, daytime visitors, story and custom UI, all defined in JSON. No game files are modified; loads silently with no capabilities.</Description>
   <GameVersions>
     <Version>0.46</Version>

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -58,6 +58,23 @@ namespace Nikke
 
         public static bool IsKnownKind(string value) =>
             string.IsNullOrEmpty(value) || Kinds.Contains(value.Trim());
+
+        /// <summary>
+        /// True when a special visitor's tree should run through the game's bubble
+        /// UI instead of the mod window. Bubbles are the default because the
+        /// customer is physically standing at the counter; "window" restores the
+        /// old centered window for content that wants a full-page read.
+        /// </summary>
+        public static bool UsesBubbleDialogue(VisitorDef def)
+        {
+            if (def == null || string.IsNullOrEmpty(def.Dialogue)) return false;
+
+            string ui = (def.Ui ?? "").Trim();
+            return !ui.Equals("window", StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>The upper-body portrait the counter should show for this visitor.</summary>
+        internal static Sprite CounterPortrait(VisitorDef def) => LoadCounterPortrait(def);
 
         public static StoreClient Build(VisitorDef def)
         {

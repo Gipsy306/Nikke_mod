@@ -47,3 +47,7 @@ visitor.nk_idoll_ocean.speech.2,"我是用于测试的量产型妮姬，这是�
 item.nk_broken_core.name,"破碎核心"
 item.nk_broken_core.desc,"从地面作战中获取的破碎的莱彻核心。"
 item.nk_broken_core.flavor,"裂纹里还能看见一点没熄的光。"
+
+visitor.nk_soldier_ow.name,"士兵OW"
+npc.nk_soldier_ow.name,"士兵OW"
+npc.nk_soldier_ow.title,"量产型妮姬"

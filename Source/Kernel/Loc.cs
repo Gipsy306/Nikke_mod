@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace Nikke
@@ -198,6 +198,7 @@ namespace Nikke
     /// <summary>
     /// {token} expansion for authored strings:
     ///   {player} {store} {cash} {day} {night} {heat} {rep:faction} {item:nk_item}
+    ///   {text:name}  string stored by an effect ("text:name,value")
     /// Unknown tokens are left as-is so a typo is visible, never a crash.
     /// </summary>
     internal static class Text
@@ -240,6 +241,9 @@ namespace Nikke
 
                 if (token.StartsWith("rep:", StringComparison.OrdinalIgnoreCase))
                     return PlayerState.Rep(token.Substring(4)).ToString();
+
+                if (token.StartsWith("text:", StringComparison.OrdinalIgnoreCase))
+                    return PlayerState.Text(token.Substring(5));
 
                 switch (token.ToLowerInvariant())
                 {

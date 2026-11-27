@@ -3,7 +3,7 @@
 > **这份文件是唯一的「当前事实」。** 新会话接手时先读它，再读 `README.md` 与 `Docs/`。
 > 任何结构性改动（新增系统、改 schema、改存档键）都要回来更新这里。
 >
-> 最后更新：0.6.20 · 2026-11-28 · 状态：**0.6.19 实机全部通过；0.6.20 只改日志，待实机**
+> 最后更新：0.6.21 · 2026-11-28 · 状态：**特殊顾客改原生气泡对话，构建/解析通过；待实机**
 
 ---
 
@@ -11,8 +11,8 @@
 
 一个给《Probably Stolen》用的**内容框架**（内核 + 系统 + 纯 JSON 内容 + 自定义 UI + 工具链），
 外加**第一批真实内容**：两个莱彻素材物品（芯尘、破碎核心）和一位白天供应商 iDoll海。
-线上版本 **0.6.20**：0.6.19 的实机确认内容 + 日志去噪（研究树为空时不再刷屏、立绘日志带真实 pivot）；
-0.7 的类型行实验已整体撤销。
+线上版本 **0.6.21**：特殊顾客不再开大窗口，改用游戏原生的「顾客气泡 + 下方选项气泡」；
+新增士兵 OW 示例（A/B 选择 → 免费破碎核心 → 次日回顾 + 预算收购）。0.7 的类型行实验已整体撤销。
 
 不改游戏本体；主 DLL 不声明任何能力（不弹信任框）；可上创意工坊。
 
@@ -22,6 +22,7 @@
 
 | 版本 | 内容 | 验证状态 |
 | --- | --- | --- |
+| 0.6.21 | 特殊顾客气泡对话（`ui: "bubbles"` 默认）+ `place:` / `text:` / `{text:...}` + 士兵 OW 内容 | 构建 + 解析通过；待实机 |
 | 0.6.20 | 日志去噪：0 个研究节点时跳过注册尝试（不再 `0 / 0` 刷屏）、失败警告只打一次、立绘日志打印真实 pivot；补记 0.6.19 实机结果 | 构建 + 解析通过；待实机 |
 | 0.6.19 | 清理 Lantern / 示例章节遗留文本：日志前缀、研究标签、manifest 描述、`-NoSample` 与 Samples 路径、`undercroft.pressure` 计数；旧美术脚本移到 `_dev\_archive\_removed-sample-tools\` | 实机确认（11-28 07:12） |
 | 0.6.18 | 图标恢复原始构图 + alpha=1 垫底；占格 3×3 / 2×2 | 实机确认（2×2 / 3×3、观感正常） |
@@ -67,7 +68,9 @@
 
 **未验证清单**（按优先级）：
 
-1. **0.6.20 待实机**：只改日志，启动后应看不到 `0 / 0 research upgrades ...`，
+1. **0.6.21 气泡对话待实机**：士兵 OW 第一次到店应出现「测试：请选择A还是B。」+ 下方两个选项气泡；
+   选 A 后柜台上多一件**玩家所有**的破碎核心；第二天再来应复述「你昨天选择了 A」并按预算收购。
+   同时顺带确认 0.6.20 的日志去噪（不应再有 `0 / 0 research upgrades`），
    立绘那行应变成 `visitor portrait registered: nk_idoll_ocean_portrait (pivot=0.88, scale=0.48)`。
 2. 研究树接入仍未验证：加第一个 `Content/upgrades/*.json` 后要确认节点真的出现在研究页。
 3. 可选伴生层 `nikke_patches` 未安装（`Mods\nikke_patches` 不存在）；它只是模板，不影响主 Mod。
@@ -80,7 +83,7 @@
 
 **仓库**：`main` → `https://github.com/Gipsy306/Nikke_mod.git`。
 `origin/main` 已到 `72f7a83`（0.6.19 + 交接文档更新，2026-11-28 07:26 由用户推送）；
-本地只差 0.6.20 一个提交未推。**沙箱内推不了**：本机 hosts 把 GitHub 全域名指向 127.0.0.1，
+本地还差 0.6.20 / 0.6.21 两个提交未推。**沙箱内推不了**：本机 hosts 把 GitHub 全域名指向 127.0.0.1，
 且 schannel 取不到 TLS 凭据——推送要在用户自己的终端里做（挂代理后 `git push origin main`）。
 
 ---
@@ -100,12 +103,13 @@ Nikke_mod\
                           ContentDb(+ContentValidator), Conditions, Effects, PlayerState,
                           Inventory, Game, ModSettings, Types
     Systems\              ItemFactory, MachineFactory, LocationSystem, VisitorFactory,
-                          VisitorSystem, QuestSystem(+LootSystem), EventSystem,
+                          VisitorSystem, BubbleDialogue(白天顾客气泡对话),
+                          QuestSystem(+LootSystem), EventSystem,
                           UpgradeSystem(+ScenarioSystem+FactionSystem), TooltipSystem
     UI\                   UiKit, UiTheme, DialogueWindow, JournalWindow, ShopWindow,
                           Documents, PanelWindow, Recorder, Toast
     Debug\                DevTools(调试面板) + ItemIdProbe / ShapeProbe / StockProbe
-  Content\                ★ 你的内容：items\(2) + visitors\(1)，嵌入 DLL
+  Content\                ★ 你的内容：items(2) + visitors(2) + npcs(1)，嵌入 DLL
   Templates\              复制起点：items/locations/npcs/visitors/quests/machines/
                           factions/shops + visitor-soldier-ow
   Localization\           zh-Hans.csv（只有 ui.*；部署时生成 zh.csv）
@@ -174,13 +178,24 @@ powershell -ExecutionPolicy Bypass -File Nikke_mod\Patches\build.ps1
 
 ## 6. 内容清单
 
-当前 **3 条定义**（`verify.ps1` 应输出 `RESULT OK (total 3)`）：
+当前 **5 条定义**（`verify.ps1` 应输出 `RESULT OK (total 5)`）：
 
 | 类别 | id | 说明 |
 | --- | --- | --- |
 | items | `nk_core_dust` | 芯尘，JUNK + RARE，价值 200，2×2，图标 32×32 |
 | items | `nk_broken_core` | 破碎核心，MATERIAL + RARE，价值 120，3×3，图标 48×48 |
 | visitors | `nk_idoll_ocean` | iDoll海，`basedOn: lower`，普通顾客 / `sellNoBuy`；第 1 夜起每 2 夜到店，可请走；`wholesaleDiscount: -90`（一折），`stock` 把芯尘×3、`bandage_item`×4 摆到外部柜台 |
+| visitors | `nk_soldier_ow` | 士兵 OW，特殊顾客 / `intent: buy` / **`ui: "bubbles"`**；`firstOfDay`，每天可来，预算 300–600；对话树见下 |
+| npcs | `nk_soldier_ow` | 白天专用对话（`location: ""`），入口 `intro` 三个变体：首次 A/B 提问、选 A 后次日回顾、选 B 后次日回顾 |
+
+士兵 OW 的流程（0.6.21 的气泡对话样板）：
+
+1. 第一次到店：顾客气泡「测试：请选择A还是B。」，下方两个选项气泡；
+2. 选「我选择A」→ 玩家气泡复述 → 顾客气泡「你将免费获得一个破碎核心。」
+   + `place:nk_broken_core` 把一件**玩家所有**的破碎核心摆上前台柜台（直接拿，不花钱）；
+3. 选「我选择B」→ 「很遗憾，你什么都不会获得。」；
+4. 第二天再来（同 id 变体 `if: flag:nk_ow_picked_a/b`）：「你昨天选择了{text:ow_last}……今天带了预算」，
+   然后按 300–600 预算正常收购玩家的货。
 
 两个物品都带 `nk_rapture_part` 标签。贴图：
 
@@ -245,6 +260,8 @@ visitor.<visitorId>.visits   到访次数
 | 22 | 柜台人物和对话立绘不一致 | 柜台显示 `spriteName`（本意是上半身），对话用 `portrait` | 两张图分开配；`sprite` 留空默认用 `<id>.png` |
 | 24 | 物品 id 拼错却“看起来存在” | 未知 id 不返回 null，而是生成「未知」占位物品 | 用 F9 → dump vanilla item ids 核对真实 id |
 | 25 | 日志全是 `[Nikke]: [Lantern] ...` | `Log` 自己加前缀，而 `ModLog` 已带 `[Nikke]` | 0.6.19 起 `Log` 不再加前缀；不要再加 |
+| 26 | 选项气泡的文字点完又作为「玩家台词」出现一次 | 原版 `DisplayChoice` 拿**下一个节点**的文本当气泡文字，`SelectChoice` 又切到那个节点播放 | 这不是 bug：选项文本就写玩家要说的那句（「我选择A」），`next` 写顾客的回应；不想复述就让 `next` 为空 |
+| 27 | 装了气泡对话却还是弹出大窗口 | 访客写了 `"ui": "window"`，或 `kind` 不是 `special` | 留空 `ui` 即气泡；`kind` 省略时只要写了 `dialogue` 就是 special |
 
 ---
 
@@ -258,6 +275,10 @@ visitor.<visitorId>.visits   到访次数
 | **夜间背景** | `Textures/Paper/<key>.jpg` | 1920×1080 | 地点写 `"background": "<key>"`；不写 = 纯黑 |
 | 夜间 NPC | `Content/npcs/*.json` + `location` | `location` `entry` | 同名节点 = 条件变体（按顺序取第一个满足 `if` 的） |
 | **白天访客** | `Content/visitors/*.json` | `basedOn` | 对话 NPC 的 `location` 必须为 `""` |
+| **特殊顾客对话** | `Content/npcs/*.json` + `"dialogue"` | `kind: special` | 默认 `ui: "bubbles"`：顾客气泡 + 下方选项气泡；`"ui": "window"` 回退大窗口 |
+| **选项写法** | 上者 `choices` | `text` `next` | 选项文本 = 点下去玩家自己说的那句；`next` 是顾客的回应节点；`if` 不成立/`once` 已选就不出现 |
+| **免费给货** | 对话节点 | `onEnter: ["place:nk_broken_core"]` | 物品按「玩家所有」摆上柜台，直接拿不用买 |
+| **记住选择** | 选项 `effects` | `text:ow_last,A` | 台词里用 `{text:ow_last}` 复述（0.6.21 起） |
 | **顾客外观** | `Textures/Items/<id>.png` | 1:2 比例 | 或 `"sprite": "别的文件名"`；`scale` / `pivotY` 调大小与头位 |
 | **排期** | 访客 JSON | — | `startNight` + `everyNights`（绝对夜数）与 `minDay` + `cooldownDays`（绝对天数）可并用，都满足才生成 |
 | 势力 | `Content/factions/*.json` | `id` `start` | 用 `rep:` 读写；顾客本体仍挂原版原型 |
@@ -293,19 +314,22 @@ visitor.<visitorId>.visits   到访次数
 5. **无夜间内容**：`Textures/Paper/` 为空，`Content/locations/` 为空，地图缩略图 `image` 未用。
 6. **`intent: dialogue` 的访客不会自动离店**：需要玩家请走（`dismissable`）。
 7. **成交不改势力关系**：`StoreClient.onDealAccepted` 可用但未接。
-8. **内容只有 1 位访客 + 2 个物品**：世界观由用户设计，不要把已删的旧示例当需求。
-9. **`day` 语义**：`day:` 条件是日历日；访客 `minDay` / `startNight` 是绝对天数
-   （`StoreStation.GetDayCounter()`），写条件时别混。
-10. **没有 `en.csv`**：`validate.ps1` 会警告（英文回退缺失时退回 JSON 原文）。
-11. **Patches 示例规则**：`nk_boilerroom` 只是示例键，没有对应地点；真正写补丁时换成自己的。
-12. **仓库未推送**：本地领先 origin/main；要备份/协作先 push。
+8. **内容只有 2 位访客 + 1 位白天 NPC + 2 个物品**：世界观由用户设计，不要把已删的旧示例当需求；
+   士兵 OW 的台词仍带「测试」字样，等世界观定稿再替换。
+9. **气泡对话待实机**（0.6.21）：编译通过，但「选项气泡出现的位置、点选后的玩家气泡、次日变体」
+   都只在反编译层面确认过，需要一次实机验证。
+10. **`day` 语义**：`day:` 条件是日历日；访客 `minDay` / `startNight` 是绝对天数
+    （`StoreStation.GetDayCounter()`），写条件时别混。
+11. **没有 `en.csv`**：`validate.ps1` 会警告（英文回退缺失时退回 JSON 原文）。
+12. **Patches 示例规则**：`nk_boilerroom` 只是示例键，没有对应地点；真正写补丁时换成自己的。
+13. **仓库未推送**：本地领先 origin/main；要备份/协作先 push。
 
 ---
 
 ## 11. 新会话接手清单
 
 1. 读本文件 → `README.md` → 写内容读 `Docs/08`，写系统读 `Docs/03`。
-2. `powershell -File Tools\verify.ps1` 应输出 `total 3` / `RESULT OK`（默认路径已修）。
+2. `powershell -File Tools\verify.ps1` 应输出 `total 5` / `RESULT OK`（默认路径已修）。
 3. `Tools\build.ps1` 应 0 错误并部署到 `Mods\Nikke`。
 4. 改动前先看第 4 节的设计约束；改完更新本文件第 2、6、8、10 节。
 5. 实机验证前提醒用户**完全退出游戏**，再启动，并让他贴 `[Nikke]` 日志行。

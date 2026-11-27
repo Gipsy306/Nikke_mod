@@ -14,6 +14,8 @@ namespace Nikke
     ///   night:+1                    advance the mod counter of survived nights
     ///   give:nk_item,3              spawn items into the inventory
     ///   take:nk_item,3              remove items (silently does nothing if short)
+    ///   place:nk_item,1             spawn items the player OWNS onto the counter
+    ///   text:ow_last,A              store a string, readable as {text:ow_last}
     ///   loot:nk_loot           spawn one weighted roll of a loot table
     ///   quest:the_sink,+1           advance a quest         (quest:x=2 sets stage)
     ///   start:the_sink              start a quest at stage 0
@@ -134,6 +136,30 @@ namespace Nikke
                         break;
                     }
 
+                    case "place":
+                    {
+                        // Spawn items the PLAYER already owns onto the counter: the
+                        // reward you can simply pick up, no purchase involved.
+                        string[] parts = Args(rest);
+                        if (parts.Length == 0) break;
+                        int count = Math.Max(1, parts.Length > 1 ? ParseInt(parts[1], 1) : 1);
+                        for (int i = 0; i < count; i++) PlaceOwnedOnCounter(parts[0].Trim());
+                        break;
+                    }
+
+                    case "text":
+                    {
+                        // String state, readable from content with {text:<name>}.
+                        int comma = rest.IndexOf(',');
+                        if (comma <= 0)
+                        {
+                            Log.Warn("effect: text needs <name>,<value> in \"" + effect + "\"");
+                            break;
+                        }
+                        PlayerState.SetText(rest.Substring(0, comma).Trim(), rest.Substring(comma + 1).Trim());
+                        break;
+                    }
+
                     case "loot":
                         LootSystem.Spawn(rest);
                         break;
@@ -228,6 +254,45 @@ namespace Nikke
 
         private static string[] Args(string text) =>
             string.IsNullOrEmpty(text) ? Array.Empty<string>() : text.Split(',');
+
+        /// <summary>
+        /// Spawns an item marked as the player's own and puts it on the counter.
+        /// Owned items on the counter are yours: picking one up costs nothing, which
+        /// is how a dialogue hands out a reward in place instead of silently dropping
+        /// it into the inventory. Falls back to the back counter when the front grid
+        /// is full, and is destroyed rather than orphaned when neither accepts it.
+        /// </summary>
+        private static void PlaceOwnedOnCounter(string itemId)
+        {
+            if (string.IsNullOrEmpty(itemId)) return;
+
+            GameItem item = ModHelper.SpawnItem(itemId);
+            if (item == null)
+            {
+                Log.Warn("effect place: unknown item '" + itemId + "'");
+                return;
+            }
+
+            item.SetUnitCount(1);
+            ModHelper.SetItemOwnerShip(item, true);
+            ModHelper.MoveItemToFrontCounter(item);
+
+            if (item.parentInventory == null)
+            {
+                ModHelper.MoveItemToBackCounter(item);
+                if (item.parentInventory != null)
+                {
+                    Log.Info("effect place: '" + itemId + "' went to the back counter");
+                    return;
+                }
+            }
+
+            if (item.parentInventory == null)
+            {
+                Log.Warn("effect place: no room on either counter for '" + itemId + "'");
+                item.Destroy();
+            }
+        }
 
         private static void SplitAssign(string text, out string name, out string op, out int value)
         {

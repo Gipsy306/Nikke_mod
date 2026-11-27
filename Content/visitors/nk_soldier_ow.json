@@ -1,0 +1,22 @@
+[
+  {
+    "id": "nk_soldier_ow",
+    "name": "士兵OW",
+    "basedOn": "lower",
+    "intent": "buy",
+    "kind": "special",
+    "ui": "bubbles",
+    "dialogue": "nk_soldier_ow",
+    "sprite": "nk_soldier_ow_portrait",
+    "scale": 0.491,
+    "pivotY": 0.146,
+    "firstOfDay": true,
+    "minDay": 0,
+    "if": "always",
+    "chance": 100,
+    "cooldownDays": 0,
+    "budgetMin": 300,
+    "budgetMax": 600,
+    "dismissable": true
+  }
+]

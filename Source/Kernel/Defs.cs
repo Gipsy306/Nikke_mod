@@ -137,6 +137,16 @@ namespace Nikke
         public string Dialogue;             // special: NpcDef id opened on arrival
 
         /// <summary>
+        /// How a special visitor's dialogue is drawn:
+        ///   "bubbles" (default) = the game's own speech bubbles, choices underneath
+        ///                         the customer's bubble - keeps the portrait and
+        ///                         both counters visible.
+        ///   "window"            = the framework's 720x600 window (night-NPC look).
+        /// Regular visitors ignore this; their one-way lines are always bubbles.
+        /// </summary>
+        public string Ui;
+
+        /// <summary>
         /// regular: optional custom one-way lines (localization keys or plain text).
         /// Empty = keep the archetype's own speech, which already introduces goods.
         /// </summary>

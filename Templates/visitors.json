@@ -5,6 +5,7 @@
     "basedOn": "lower",
     "intent": "buy",
     "kind": "special",
+    "ui": "bubbles",
     "dialogue": "xx_day_npc",
     "sprite": "xx_visitor_special",
     "firstOfDay": true,

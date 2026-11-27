@@ -141,3 +141,7 @@ crashlytics-build.properties
 /dist/
 /Patches/bin/
 /Patches/obj/
+
+# Build output of the bundled content probe
+/Tools/ContentProbe/bin/
+/Tools/ContentProbe/obj/

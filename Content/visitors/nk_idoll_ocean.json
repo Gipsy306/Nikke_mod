@@ -22,7 +22,7 @@
     ],
     "stock": [
       { "item": "nk_core_dust", "count": 3 },
-      { "item": "bandage_small", "count": 4 }
+      { "item": "bandage_item", "count": 4 }
     ]
   }
 ]

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.15
+
+新增格子/形状探针。
+
+- 调试动作 **grid / shape probe**：打印运行时 `UISettings.current.gridSize`，
+  以及 `nk_broken_core`、`nk_core_dust` 的实际 `shape`（宽×高）和 spritePath。
+- 用途：物品占格由「不透明像素 / gridSize」推导，指南示例（64）与构造默认（16）
+  都不一定是运行时值，必须实测后再决定贴图尺寸。
+
 ## 0.6.14
 
 按官方指南排查原版物品 id。

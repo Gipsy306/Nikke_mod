@@ -39,7 +39,7 @@ ui.loc.people,"人物"
 # ---------------------------------------------------------------- 内容
 item.nk_core_dust.name,"芯尘"
 item.nk_core_dust.desc,"从莱彻核心中提取的极少量的未知物质。"
-item.nk_core_dust.flavor,"装在小瓶里，像一小撮不会落地的灰。"
+item.nk_core_dust.flavor,"这东西好像对妮姬来说有特殊的作用。"
 visitor.nk_idoll_ocean.name,"iDoll海"
 visitor.nk_idoll_ocean.speech.1,"这里是iDoll海。"
 visitor.nk_idoll_ocean.speech.2,"我是用于测试的量产型妮姬，这是你的测试道具，批量收购折扣为1折测试用。"

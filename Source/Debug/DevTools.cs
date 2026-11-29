@@ -31,12 +31,40 @@ namespace Nikke
                 FactionSystem.InitRun();
                 Toast.Show("Nikke state reset");
             });
+            Debug("spawn readable items", SpawnReadables);
+            Debug("reset served today", () =>
+            {
+                DayStats.SetServedToday(0);
+                Toast.Show("served today = 0");
+            });
+            Debug("simulate 7 customers today", () =>
+            {
+                DayStats.SetServedToday(7);
+                Toast.Show("served today = 7");
+            });
             Debug("dump content", DumpContent, tall: true);
             Debug("dump customer sprites", DumpCustomerSprites, tall: true);
             Debug("check item ids", CheckItemIds, tall: true);
             Debug("test vanilla stock", StockProbe.Run, tall: true);
             Debug("dump vanilla item ids", ItemIdProbe.Dump, tall: true);
             Debug("grid / shape probe", ShapeProbe.Run, tall: true);
+        }
+
+        /// <summary>
+        /// Drops one of every readable item (Content/items/*.json with "read") into
+        /// the inventory, so testing a document does not require a shop or a drop.
+        /// </summary>
+        private static void SpawnReadables()
+        {
+            int count = 0;
+            foreach (ItemDef item in ContentDb.Items)
+            {
+                if (string.IsNullOrEmpty(item.Read)) continue;
+                Inventory.Give(item.Id, 1);
+                count++;
+            }
+
+            Toast.Show(count + " readable item(s) added");
         }
 
         /// <summary>

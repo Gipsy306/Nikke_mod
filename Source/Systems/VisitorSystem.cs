@@ -141,6 +141,11 @@ namespace Nikke
                 // game opens the vanilla negotiation UI.
                 PlaceStock(def);
 
+                // Selling/refusal rules: a visitor can refuse specific goods (the
+                // item it just gave you, for example) and block the trade until the
+                // player takes them back.
+                SaleRefusal.Attach(client, def);
+
                 Effects.Run(def.OnArrive);
 
                 // Special customers get a branching conversation. By default it runs
@@ -153,7 +158,8 @@ namespace Nikke
                     if (VisitorFactory.UsesBubbleDialogue(def))
                     {
                         NpcDef npc = ContentDb.Npc(def.Dialogue);
-                        Dialogue dialogue = BubbleDialogue.Build(npc, null, VisitorFactory.CounterPortrait(def));
+                        Dialogue dialogue = BubbleDialogue.Build(npc, null, VisitorFactory.CounterPortrait(def),
+                            () => LeaveAfterLine(def, client));
                         if (dialogue != null)
                         {
                             // StoreUIManager starts mainDialogue 0.25s after OnArrival,
@@ -185,6 +191,27 @@ namespace Nikke
             {
                 Effects.Run(def.OnLeave);
                 QuestSystem.Tick();
+            });
+        }
+
+        /// <summary>
+        /// Sends a visitor away from their own last line (dialogue node "leave": true).
+        /// Vanilla story dialogues dismiss the client from their final endAction, and
+        /// dismissing through PlayerStore runs the same path as the bell: the leave
+        /// animation, OnDismiss, and the non-owned goods cleanup.
+        /// </summary>
+        private static void LeaveAfterLine(VisitorDef def, StoreClient client)
+        {
+            Log.Guard("visitor auto leave " + def.Id, () =>
+            {
+                PlayerStore store = PlayerStore.Instance;
+                if (store == null || store.currentClientInstance == null) return;
+
+                // The store may have moved on (next customer called, day ended).
+                if (!ReferenceEquals(store.currentClientInstance.GetClientBlueprint(), client)) return;
+
+                Log.Info("visitor leaves after dialogue: " + def.Id);
+                store.DismissCurrentClient(false, true, true);
             });
         }
 

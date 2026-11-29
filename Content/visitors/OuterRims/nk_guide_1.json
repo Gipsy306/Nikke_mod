@@ -1,0 +1,21 @@
+[
+  {
+    "id": "nk_guide_1",
+    "name": "外缘区引导者",
+    "basedOn": "lower",
+    "intent": "dialogue",
+    "kind": "special",
+    "ui": "bubbles",
+    "dialogue": "nk_guide_1",
+    "sprite": "nk_guide_1_portrait",
+    "scale": 0.48,
+    "pivotY": 0.88,
+    "firstOfDay": true,
+    "minDay": 0,
+    "if": "always",
+    "chance": 100,
+    "once": true,
+    "dismissable": true,
+    "onLeave": ["place:nk_notebook"]
+  }
+]

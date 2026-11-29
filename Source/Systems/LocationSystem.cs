@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -16,6 +16,10 @@ namespace Nikke
     {
         private static readonly Dictionary<string, string> Messages =
             new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>Locations entered while their EnterIf failed (shutter closed).</summary>
+        private static readonly Dictionary<string, bool> Blocked =
+            new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
 
         private static readonly Dictionary<string, CustomUIBuilder> Builders =
             new Dictionary<string, CustomUIBuilder>(StringComparer.OrdinalIgnoreCase);
@@ -91,6 +95,21 @@ namespace Nikke
         {
             Log.Guard("arrive " + def.Id, () =>
             {
+                bool allowed = Conditions.Ok(def.EnterIf);
+                Blocked[def.Id] = !allowed;
+
+                if (!allowed)
+                {
+                    // "You are too late": stay at the door, show the reason, and let
+                    // the game's Return button take the player back.
+                    string reason = Loc.Or("loc." + def.Id + ".blocked", def.EnterBlockedText);
+                    Message(def.Id, string.IsNullOrEmpty(reason)
+                        ? Loc.Ui("loc.blocked", "You cannot enter right now.")
+                        : reason);
+                    Log.Info("location " + def.Id + ": entry blocked");
+                    return;
+                }
+
                 Message(def.Id, null);
                 PlayerState.AddLocationVisit(def.Id);
                 Effects.Run(def.OnArrive);
@@ -247,6 +266,11 @@ namespace Nikke
                 Log.Warn("location panel size: " + ex.Message);
             }
 
+            // The after-hours panel must not be closable: closing it leaves the
+            // player at the location with no panel and no way back to the store.
+            // The game's own Return button (appended after BuildPanel) stays.
+            UiKit.HideCloseButton(builder, def.Id);
+
             string name = Loc.LocationName(def.Id, def.Name);
             string title = Loc.Or("loc." + def.Id + ".header", def.Header ?? name);
             string desc = Loc.LocationDesc(def.Id, def.Desc);
@@ -254,6 +278,17 @@ namespace Nikke
             builder.AddHeader(title, "loc_header");
             if (!string.IsNullOrEmpty(desc)) builder.Paragraph(Text.Expand(desc), "loc_desc");
             builder.AddSeparator("loc_sep", 6);
+
+            // Blocked entry: only the reason and the game's Return button.
+            bool blocked;
+            if (Blocked.TryGetValue(def.Id, out blocked) && blocked)
+            {
+                string reason = Message(def.Id, null);
+                if (!string.IsNullOrEmpty(reason))
+                    builder.AddWarning(Text.Expand(reason), "loc_blocked");
+                UiKit.ApplyFontScale(builder);
+                return;
+            }
 
             builder.AddLabel(Loc.Ui("common.credits", "Credits") + ": " + Game.Cash(), "loc_credits");
             builder.AddLabel(Loc.Ui("status.night", "Nights") + ": " + PlayerState.Night
@@ -307,9 +342,14 @@ namespace Nikke
             builder.End();
 
             // ---- chapter-wide navigation -------------------------------------
-            builder.BeginRow(6f, UnityEngine.TextAnchor.MiddleCenter);
-            builder.AddButton(Loc.Ui("journal.open", "Journal"), () => JournalWindow.Open(), "loc_journal");
-            builder.End();
+            // A destination that has neither people nor actions is a place you only
+            // look at for now: keep the panel to the game's Return button.
+            if (npcs.Count > 0 || actions > 0)
+            {
+                builder.BeginRow(6f, UnityEngine.TextAnchor.MiddleCenter);
+                builder.AddButton(Loc.Ui("journal.open", "Journal"), () => JournalWindow.Open(), "loc_journal");
+                builder.End();
+            }
 
             // The location panel is shown by the game, not by us, so the font pass
             // happens here rather than in a Show helper.

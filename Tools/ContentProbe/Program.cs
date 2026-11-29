@@ -61,7 +61,7 @@ class Program
         foreach (string fieldName in new[]
                  {
                      "Items", "Machines", "Npcs", "Visitors", "Locations", "Events", "Quests", "Codex",
-                     "Docs", "Loot", "Shops", "Panels", "Upgrades", "Scenarios", "Perks", "Factions"
+                     "Docs", "Loot", "Shops", "Panels", "Upgrades", "Scenarios", "Perks", "Factions", "Archetypes"
                  })
         {
             var field = db.GetField(fieldName, BindingFlags.Public | BindingFlags.Static);

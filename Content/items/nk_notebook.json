@@ -1,0 +1,13 @@
+[
+  {
+    "id": "nk_notebook",
+    "name": "笔记本",
+    "desc": "一本被油渍浸透的线圈笔记本，封面磨得发亮。",
+    "flavor": "谁记的东西，翻过才知道。",
+    "type": "DOCUMENT",
+    "tags": ["nk_readable"],
+    "value": 60,
+    "stack": 1,
+    "read": "nk_notebook"
+  }
+]

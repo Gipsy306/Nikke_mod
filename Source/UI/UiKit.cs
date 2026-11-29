@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using UnityEngine;
 
 namespace Nikke
@@ -55,6 +55,36 @@ namespace Nikke
             if (!Available || string.IsNullOrEmpty(id)) return false;
             try { return CustomUIManager.Instance.IsOpen(id); }
             catch { return false; }
+        }
+
+        /// <summary>
+        /// Removes the window's own X (and Escape) so the only way out is a button the
+        /// content provides. The after-hours location panel needs this: closing it
+        /// leaves the player standing at the location with no way back to the store.
+        /// </summary>
+        public static void HideCloseButton(CustomUIBuilder builder, string id = null)
+        {
+            if (builder == null) return;
+
+            try
+            {
+                builder.SetCloseOnEscape(false);
+
+                if (builder.Handle == null) return;
+                UnityEngine.RectTransform root = builder.Handle.Rect;
+                if (root == null) return;
+
+                CustomUIWindowFrame frame = root.GetComponent<CustomUIWindowFrame>();
+                if (frame == null) frame = root.GetComponentInChildren<CustomUIWindowFrame>(true);
+                if (frame == null || frame.closeButton == null) return;
+
+                frame.closeButton.gameObject.SetActive(false);
+                Log.Debug("window close button hidden" + (string.IsNullOrEmpty(id) ? "" : ": " + id));
+            }
+            catch (Exception ex)
+            {
+                Log.Warn("hide close button: " + ex.Message);
+            }
         }
 
         /// <summary>Clear and rebuild a window in place (after a purchase, a dialogue step, ...).</summary>

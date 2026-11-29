@@ -1,0 +1,41 @@
+[
+  {
+    "id": "nk_soldier_ow",
+    "name": "士兵OW",
+    "title": "量产型妮姬",
+    "location": "",
+    "entry": "intro",
+    "nodes": [
+      {
+        "id": "intro",
+        "if": ["not:any:flag:nk_ow_picked_a;flag:nk_ow_picked_b"],
+        "text": "测试：请选择A还是B。",
+        "choices": [
+          { "text": "我选择A", "next": "a_reply", "effects": ["flag:nk_ow_picked_a"] },
+          { "text": "我选择B", "next": "b_reply", "effects": ["flag:nk_ow_picked_b"] }
+        ]
+      },
+      {
+        "id": "intro",
+        "if": ["flag:nk_ow_picked_a"],
+        "text": "你昨天选择了A，那个破碎核心已经放在你柜台上了。今天我带了预算，把你柜台上的货拿给我看看。"
+      },
+      {
+        "id": "intro",
+        "if": ["flag:nk_ow_picked_b"],
+        "text": "你昨天选择了B。什么也没拿到，也是选择。今天我带了预算，让我看看你的货。"
+      },
+      {
+        "id": "a_reply",
+        "text": "你将免费获得一个破碎核心。",
+        "onEnter": ["place:nk_broken_core"],
+        "leave": true
+      },
+      {
+        "id": "b_reply",
+        "text": "很遗憾，你什么都不会获得。",
+        "leave": true
+      }
+    ]
+  }
+]

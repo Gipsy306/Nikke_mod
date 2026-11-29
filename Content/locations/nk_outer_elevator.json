@@ -1,0 +1,12 @@
+[
+  {
+    "id": "nk_outer_elevator",
+    "name": "外缘区电梯",
+    "header": "外缘区电梯 · 通往地面",
+    "desc": "一扇锈死的电梯门，楼层指示灯还亮着，缆绳在井道里发出低沉的嗡鸣。",
+    "background": "nk_elevator_bg",
+    "image": "nk_thumb_elevator",
+    "enterIf": "servedtoday<=6",
+    "enterBlockedText": "loc.nk_outer_elevator.blocked"
+  }
+]

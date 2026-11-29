@@ -48,7 +48,7 @@ namespace Nikke
         /// node does not apply right now (its If fails), in which case the visitor
         /// simply walks in without a conversation.
         /// </summary>
-        public static Dialogue Build(NpcDef npc, string nodeId, Sprite portrait)
+        public static Dialogue Build(NpcDef npc, string nodeId, Sprite portrait, Action onLeave = null)
         {
             if (npc == null)
             {
@@ -61,7 +61,7 @@ namespace Nikke
             if (node == null || !Conditions.All(node.If)) return null;
 
             var cache = new Dictionary<string, Dialogue>(StringComparer.OrdinalIgnoreCase);
-            return Node(npc, node, variant, portrait, cache, 0);
+            return Node(npc, node, variant, portrait, cache, 0, onLeave);
         }
 
         // ------------------------------------------------------------------
@@ -72,7 +72,8 @@ namespace Nikke
             int variant,
             Sprite portrait,
             Dictionary<string, Dialogue> cache,
-            int depth)
+            int depth,
+            Action onLeave)
         {
             string key = npc.Id + "/" + node.Id + "#" + variant;
             if (cache.TryGetValue(key, out Dialogue cached)) return cached;
@@ -131,7 +132,7 @@ namespace Nikke
                     DialogueNodeDef next = Select(npc, choice.Next, out int nextVariant);
                     if (next != null && Conditions.All(next.If))
                     {
-                        Dialogue reply = Node(npc, next, nextVariant, portrait, cache, depth + 1);
+                        Dialogue reply = Node(npc, next, nextVariant, portrait, cache, depth + 1, onLeave);
                         if (reply != null) echo.SetNextDialogue(reply);
                     }
                     else
@@ -157,6 +158,19 @@ namespace Nikke
                     new ValueTuple<GameItem, Dialogue, Action>(null, echo,
                         () => Pick(npc, node, capturedChoice, captured)));
                 shown++;
+            }
+
+            // A terminal node with "leave": true sends the customer out right after the
+            // line. Vanilla story dialogues do exactly this from their last line's
+            // endAction (DismissCurrentClient(false, true, true)), so this is the
+            // data-driven version of that pattern.
+            if (node.Leave && shown == 0)
+            {
+                dialogue.endActionDelay = 2f;
+                dialogue.SetEndAction(() =>
+                {
+                    if (onLeave != null) onLeave();
+                });
             }
 
             return dialogue;

@@ -1,0 +1,11 @@
+[
+  {
+    "id": "nk_nikke",
+    "name": "妮姬",
+    "basedOn": "lower",
+    "faction": "FACTION_NIKKE",
+    "tags": ["NIKKE", "SPEAKS_INFORMAL"],
+    "buyTags": ["FOOD", "BASIC_MATERIAL", "nk_rapture_part"],
+    "buyPriceModifier": 0
+  }
+]

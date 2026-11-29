@@ -1,8 +1,8 @@
-﻿[
+[
   {
     "id": "nk_idoll_ocean",
     "name": "iDoll海",
-    "basedOn": "lower",
+    "basedOn": "nk_nikke",
     "intent": "sellNoBuy",
     "kind": "regular",
     "sprite": "nk_idoll_ocean_portrait",

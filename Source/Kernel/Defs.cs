@@ -40,6 +40,14 @@ namespace Nikke
 
         /// <summary>Effects run when the item is activated in the inventory slot.</summary>
         public List<string> OnUse = new List<string>();
+
+        /// <summary>
+        /// Document id (Content/docs/*.json) opened when the item is activated -
+        /// double-clicking it in a slot. A readable item is NOT consumed, so the
+        /// same notebook can be read again and again. OnUse effects still run, but
+        /// their usual "destroy after use" behaviour is skipped.
+        /// </summary>
+        public string Read;
     }
 
     // ---------------------------------------------------------------------
@@ -108,6 +116,59 @@ namespace Nikke
     // ---------------------------------------------------------------------
     // daytime visitors
     // ---------------------------------------------------------------------
+
+    /// <summary>
+    /// A custom customer identity ("阵营身份"): Nikke troops, a faction of your own,
+    /// a guild of couriers. The game only ships ten hard-coded archetypes
+    /// (StoreClientFactionSetup.Init*), so this lets content describe a new one
+    /// without C#: pick a vanilla archetype as the engine baseline, then override
+    /// the faction string, tags, buying rules, price modifiers and bubble colour.
+    ///
+    /// Visitors point at it with "basedOn": "&lt;archetype id&gt;".
+    /// </summary>
+    internal sealed class ArchetypeDef
+    {
+        public string Id;
+
+        /// <summary>Human label, used by logs/tooling (not shown in game).</summary>
+        public string Name;
+
+        /// <summary>
+        /// Vanilla archetype to build on: scav|worker|lower|upper|security|tourist|
+        /// rev|blackmarket|church|cartel. Keeps faction tags and engine expectations
+        /// sane while the overrides below take over the parts that matter.
+        /// </summary>
+        public string BasedOn = "lower";
+
+        /// <summary>
+        /// Engine faction id. Empty = keep the baseline's (FACTION_LOWER_LEVEL for
+        /// "lower"). A custom id (FACTION_NIKKE) is safe: the vanilla reputation
+        /// tracker simply ignores factions it does not know.
+        /// </summary>
+        public string Faction;
+
+        /// <summary>Extra tags, e.g. NIKKE, SPEAKS_INFORMAL, SPEAKS_FORMAL.</summary>
+        public List<string> Tags = new List<string>();
+
+        /// <summary>Default buying filter; a visitor's own buyTags/buyIds still win.</summary>
+        public List<string> BuyTags = new List<string>();
+        public List<string> BuyIds = new List<string>();
+
+        /// <summary>
+        /// Value of the vanilla "discount" item feature attached to whatever this
+        /// client is buying (0 = no change). The base game only reads this one; the
+        /// sign and magnitude are the feature's own convention, so test with small values.
+        /// </summary>
+        public int BuyPriceModifier;
+        /// <summary>
+        /// Reserved: the base game declares this field but has no reader for it
+        /// (verified against the assembly), so it currently changes nothing.
+        /// </summary>
+        public int SellPriceModifier;
+
+        /// <summary>Optional bubble tint, e.g. "#7fd4ff".</summary>
+        public string BubbleColor;
+    }
 
     /// <summary>
     /// A customer who walks into the store during business hours. Unlike an
@@ -227,6 +288,27 @@ namespace Nikke
 
         public bool Dismissable = true;
 
+        /// <summary>
+        /// Item ids this visitor refuses to buy when the player puts them on the
+        /// selling counter (e.g. the customer will not buy back a gift). While such
+        /// an item stays on the counter the trade stays blocked and the visitor says
+        /// <see cref="RefuseSaleText"/>; putting the item back unblocks it.
+        /// </summary>
+        public List<string> RefuseSaleIds = new List<string>();
+
+        /// <summary>Same rule, matched against item tags instead of ids.</summary>
+        public List<string> RefuseSaleTags = new List<string>();
+
+        /// <summary>Localization key (or raw text) shown when a refused item is offered.</summary>
+        public string RefuseSaleText;
+
+        /// <summary>
+        /// Optional condition for the refusal: it only applies while this is true.
+        /// Use it when the customer should refuse only after a specific event, e.g.
+        /// "flag:nk_ow_picked_a" - nothing was handed over on the other branch.
+        /// </summary>
+        public string RefuseSaleIf;
+
         public List<string> OnArrive = new List<string>();
         public List<string> OnLeave = new List<string>();
     }
@@ -238,6 +320,13 @@ namespace Nikke
         public List<string> If = new List<string>();
         public List<string> OnEnter = new List<string>();
         public List<DialogueChoiceDef> Choices = new List<DialogueChoiceDef>();
+
+        /// <summary>
+        /// Bubble mode only: when this is a terminal node (no choices), the visitor
+        /// walks out right after the line instead of waiting to be dismissed. Use it
+        /// on the last line of a "they came, said their piece, left" visit.
+        /// </summary>
+        public bool Leave;
     }
 
     internal sealed class DialogueChoiceDef
@@ -268,6 +357,16 @@ namespace Nikke
         public List<string> AvailableIf = new List<string>();
         public List<string> OnArrive = new List<string>();
         public List<string> OnLeave = new List<string>();
+
+        /// <summary>
+        /// Condition for actually getting inside. When it fails, arriving still shows
+        /// the location panel, but with <see cref="EnterBlockedText"/> and nothing else
+        /// (only the game's Return button). Empty = always allowed.
+        /// </summary>
+        public string EnterIf;
+
+        /// <summary>Localization key (or raw text) shown when <see cref="EnterIf"/> fails.</summary>
+        public string EnterBlockedText;
 
         public string Ambience;             // optional Sounds/ key
 

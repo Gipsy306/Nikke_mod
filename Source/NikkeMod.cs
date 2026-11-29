@@ -45,6 +45,7 @@ namespace Nikke
                 ModHook.OnNewGameStarted += OnNewGameStarted;
                 ModHook.OnGameLoadedLate += OnGameLoadedLate;
                 ModHook.OnHandlingNightlyServicesLate += OnNightlyServices;
+                ModHook.OnShutterOpenedLate += OnShutterOpened;
 
                 Log.Guard("locations", LocationSystem.Register);
                 Log.Guard("events", EventSystem.Register);
@@ -92,8 +93,10 @@ namespace Nikke
             // LocalizationSettings only exists once assets are up, so "auto" language
             // detection has to run again here (it may have been a no-op during Init).
             Log.Guard("language", () => Loc.ApplyLanguage(ModSettings.Language));
+            Log.Guard("custom types", Types.RegisterDisplayTypes);
 
 
+            Log.Guard("day stats", DayStats.SyncAfterLoad);
             Log.Guard("upgrades (assets loaded)", UpgradeSystem.RegisterOnce);
         }
 
@@ -115,11 +118,18 @@ namespace Nikke
             Log.Guard("game loaded", () =>
             {
                 FactionSystem.InitRun();
+                Log.Guard("day stats", DayStats.SyncAfterLoad);
                 Log.Guard("upgrades", UpgradeSystem.RegisterOnce);
                 
                 QuestSystem.Tick();
                 Log.Info("save loaded (day " + PlayerState.Day + ", night " + PlayerState.Night + ")");
             });
+        }
+
+        /// <summary>Each store opening starts a new day: rebase the day counters.</summary>
+        private static void OnShutterOpened()
+        {
+            Log.Guard("day stats", DayStats.OnDayOpened);
         }
 
         private static void OnNightlyServices()

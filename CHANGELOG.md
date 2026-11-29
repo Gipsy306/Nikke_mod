@@ -3,6 +3,43 @@
 > 0.7.0 / 0.7.1 的「莱彻零件」类型行实验已整体撤销（从未实机验证），当前发布线是 **0.6.19**。
 > 回退经过与快照位置见 `PROJECT-STATE.md` 第 2 节「0.7 回退记录」。
 
+## 0.6.25
+
+- 外缘区电梯配上美术：`Textures/Paper/nk_elevator_bg.png`（1920×1080，进入后的舞台背景）
+  与 `nk_thumb_elevator.png`（480×270，夜间地图「前往」卡片缩略图）。
+- 夜间场所面板**隐藏右上角关闭按钮并禁用 Esc**（`UiKit.HideCloseButton`）：
+  以前关掉面板会卡在场所里，既不能操作也不能回店；现在只能通过游戏自带的返回键离开。
+- 该改动对所有 `Content/locations` 生效，不只电梯。
+
+## 0.6.24## 0.6.24
+
+- 修「队列里超过 6 人就进不了电梯」：`servedtoday` 不再用 `RunStats.customersServed` 做差
+  （那个数字在客人被叫到柜台前就已经加了），改由伴生层在 `PlayerStore.DismissCurrentClient`
+  前统计：只有**交易过或对话过之后离开**的客人才 +1，队列长度不再影响判定。
+- 计数存在主 Mod 的存档键里（`state.counter.served_today` / `served_day`），开店时清零；
+  未安装伴生层时计数保持 0，带 `servedtoday` 判定的地点会放行。
+- 伴生层升到 0.1.3（第三个补丁：离店计数）。
+
+## 0.6.23## 0.6.23
+
+- 第一个夜间场所 `nk_outer_elevator`（外缘区电梯，通往地面）：`enterIf: "servedtoday<=6"`。
+  接待顾客数超过 6 时仍会到门口，但面板只显示「你来的太迟了，错过了最后一班前往地面的电梯。」
+  和返回键；判定通过时只保留标题/描述与返回（没有动作和 NPC）。
+- 新增 `servedtoday` 条件与 `DayStats`：用 `RunStats.customersServed` 在开店时的基线做差，
+  每天开店自动清零，不依赖伴生层。
+- `LocationDef` 新增 `enterIf` / `enterBlockedText`；进门失败不跑 `onArrive`、不记到访。
+- 修笔记本误触：去掉 `activateDefault = true`，单击/拖动不再打开；改用游戏自带的右键菜单「打开」，
+  关掉「单击激活」选项时双击仍可打开。
+- 空场所（无 NPC、无动作）不再显示日志按钮，面板只留返回。
+
+## 0.6.22## 0.6.22
+
+- 新增一次性引导者 `nk_guide_1`（外缘区）：`firstOfDay` + `once`，五段气泡对话，
+  最后一段 `leave: true` 自动离店，`onLeave` 把一本**玩家所有**的笔记本放到柜台上。
+- `Content/` 支持子目录分类（加载器本来就是递归匹配）：现有内容按阵营整理为
+  `visitors/Nikke|OuterRims`、`npcs/Nikke|OuterRims`；id 不变，存档不受影响。
+- 新增 `Docs/09-内容组织.md`：子目录规则、阵营分类、剧情 NPC 的切分方式。
+- 清理 `zh-Hans.csv` 里被编辑器插入的成片空行。
 ## 0.6.21
 
 特殊顾客改用**游戏原生的气泡对话**；新增士兵 OW 的完整示例（选择 → 奖励 → 次日回顾 + 预算采购）。
@@ -19,6 +56,44 @@
   第二天复述「你昨天选择了 A/B」，并以预算正常收购玩家的货。
 - 气泡模式下节点变体（同 id 多节点 + `if`）照常工作；选项 `if` 不成立或已 `once` 时气泡**不出现**，
   `price` 买不起时气泡**变灰不可点**。
+- 士兵 OW 第三次起转成「日常补给」班次：新定义 `nk_soldier_ow_supply`（`if: counter:visitor.nk_soldier_ow.visits>=2`，
+  `minDay 3` + `cooldownDays 2`，即第 3、5、7… 天来一次），只说「我又来补给了。」，不再复述选择或昨天的事；
+  前两次仍是 A/B 提问与次日回顾。立绘参数按用户调整后的 `scale 0.48` / `pivotY 0.88` 为准。
+- 新增访客字段 `refuseSaleIds` / `refuseSaleTags` / `refuseSaleText`：玩家把指定物品放上售卖柜台时，
+  顾客在气泡里拒绝（士兵 OW 拒绝买回自己送出的破碎核心），并**锁住整笔交易**——顾客的收购清单被暂时清空、
+  `isRegularSellDisable` 置位，什么都卖不出去；把物品拿回柜子后自动恢复。
+  检测走游戏的 `StoreClient.onItemAddedToCounters` / `onItemRemovedToCounters`，只在「玩家所有 + 售卖台」时生效。
+- 拒收只在 `refuseSaleIf` 成立时触发（OW 是 `flag:nk_ow_picked_a`）：选 B 不会拒收，日常补给班次也完全不拒收。
+- 拒收台词改为**强制**开始的对话（`StartDialogue(..., true)`）：议价时若有别的气泡正等着玩家点击，
+  旧写法会被优先级挡掉，导致「确实拒收了但没说出原因」。
+- 第二天/第三天的回顾节点去掉了选项，改成一句台词后自动结束：以前留一个「好。」选项，
+  点完还要再点一次玩家气泡才能关掉，看起来像卡住；现在不会再出现 `{text:ow_last}` 这类占位符。
+- `{token}` 解析失败时会在日志里说明原因，同时占位符仍原样显示（方便发现写错）。
+- 对话节点新增 `"leave": true`：终点节点（没有 `choices`）的台词念完后，顾客自己离开，
+  不用玩家按铃请走。走的是原版剧情对话的收尾（`DismissCurrentClient(false, true, true)`），
+  离店动画、`onLeave`、非玩家所有物品清理都照常；士兵 OW 第一次见面给完东西后即用此离店。
+- 新增 `Content/archetypes/*.json`：不用 C# 就能写自己的顾客身份。字段 `basedOn`（原版基线）、
+  `faction`（可自造，如 `FACTION_NIKKE`）、`tags`、`buyTags`/`buyIds`、价格修正、气泡色；
+  访客用 `"basedOn": "<archetype id>"` 引用。
+- 第一个身份「妮姬」（`nk_nikke`）：基线 `lower`，`FACTION_NIKKE`，标签 `NIKKE` + `SPEAKS_INFORMAL`；
+  士兵 OW 与 iDoll海 都改用它。自定义阵营会让原版物品检视规则落到「通用」，框架已把基线的规则补回。
+- 新增势力 `nk_nikke`（「妮姬」）：日志 → 状态页会显示这条关系，用 `rep:nk_nikke` 读写，
+  与引擎阵营 `FACTION_NIKKE` 分开。
+
+- 自定义类别进入原版「感兴趣的商品」：议价面板只显示 `TypeHelper.ALL_TYPES_LIST` 里的标签，文字取 Mechanic 表
+  `type_<tag>`。主 Mod 现在把 CSV 里所有 `type_*` 键注册进该列表；伴生层 `nikke_patches` 0.1.1（只有一个补丁：
+  `LocHelper.Get` 后置，缺键时回落到主 Mod 的 CSV）负责显示「莱彻零件」。**不写共享本地化表**。
+  已部署 `Mods\nikke_patches`：能力只声明 `dynamic-code`，首次加载会弹一次信任框。
+- 修 `nikke_patches` 不被加载：manifest 里写的是 `DynamicCode`，而加载器只认 `dynamic-code`
+  （小写连字符），未知能力会**整包跳过**——MODS 列表里看不到它，控制台只有一行 skipping。
+- 修「双击物品没反应」：`CanActivateSlotItem()` 要求 `may` / `can` / `on` 三个回调都有值，
+  之前只设了 may + on，can 链为空使门槛恒为 false；同时可阅读物品补 `activateDefault = true`，
+  避免「单击激活」选项把双击当成普通选中。实机已验证（11-28 21:05 弹出阅读窗口、物品不消耗）。- 新增可阅读物品 `nk_notebook`（笔记本）：`ItemDef` 增加 `read` 字段，双击物品打开
+  `Content/docs/<id>.json` 的阅读窗口，且**不消耗物品**（`onUse` 仍执行但不再删除）。
+  内容文件：`Content/items/nk_notebook.json` + `Content/docs/nk_notebook.json`，图标用 `Textures/Items/nk_notebook.png`（2×2）。- 分类显示统一：伴生层新增 `CommonTooltipHelper.CreateItemTypeTooltip` Prefix，把 `nk_rapture_part`
+  临时作为类型词条渲染，提示框变成 `[材料] [稀有] [莱彻零件]`（物品持久类型不变，带递归保护）。
+  主 Mod 检测到 `nikke_patches` 在跑就不再追加末尾那行，避免重复；没装伴生层时仍走旧的一行。- 修类别标签显示成 `Translation Error 'type_...' in Mechanic`：Unity 缺词条时不一定返回 key，
+  也可能返回这句错误文本；补丁现在只要主 Mod 的 CSV 有该键就覆盖。
 
 ## 0.6.20
 

@@ -12,4 +12,17 @@ Textures/
 - 地点背景在 JSON 里写 `"background": "<key>"`，文件为 `<key>.jpg`；
   缩略图写 `"image": "nk_thumb_<key>"`。
 
-当前 `Items/` 有 4 张图（2 个物品图标 + 2 张顾客立绘），`Paper/` 还是空的，做夜间地点时再放背景。
+当前 `Items/` 有 9 张图：3 个物品图标（芯尘 32×32、破碎核心 48×48、笔记本 32×32）
++ 顾客立绘（iDoll海、士兵OW、引导者 `nk_guide_1`、游荡者 `nk_wanderer`，后两位各有一张行走图副本）；
+`Paper/` 现有 2 张：`nk_elevator_bg.png`（1920×1080，电梯舞台）与 `nk_thumb_elevator.png`（480×270，夜间地图卡片）。
+
+## 新增素材（仅美术，还没有内容定义）
+
+| 文件 | 规格 | 用途 |
+| --- | --- | --- |
+| `Items/nk_wanderer_portrait.png` | 1024×1024 RGBA | 新顾客「游荡者」的柜台立绘 |
+| `Items/nk_wanderer.png` | 同上（同一张图） | 同一角色的行走图回退，访客 id 用 `nk_wanderer` 时自动命中 |
+| `Items/nk_notebook.png` | 32×32 RGBA（alpha=1 垫底） | 笔记本物品图标，占格 2×2 |
+
+> 笔记本已经挂上内容（`items/nk_notebook.json` + `docs/nk_notebook.json`）；
+> 游荡者的两张图仍未挂内容，改名时文件名与内容 id 要一起改。

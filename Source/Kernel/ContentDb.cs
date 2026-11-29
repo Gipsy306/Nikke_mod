@@ -31,6 +31,7 @@ namespace Nikke
         public static readonly List<ScenarioDef> Scenarios = new List<ScenarioDef>();
         public static readonly List<PerkDef> Perks = new List<PerkDef>();
         public static readonly List<FactionDef> Factions = new List<FactionDef>();
+        public static readonly List<ArchetypeDef> Archetypes = new List<ArchetypeDef>();
 
         private static readonly Dictionary<string, ItemDef> ItemIndex = Index<ItemDef>();
         private static readonly Dictionary<string, MachineDef> MachineIndex = Index<MachineDef>();
@@ -43,6 +44,7 @@ namespace Nikke
         private static readonly Dictionary<string, PanelDef> PanelIndex = Index<PanelDef>();
         private static readonly Dictionary<string, DocDef> DocIndex = Index<DocDef>();
         private static readonly Dictionary<string, FactionDef> FactionIndex = Index<FactionDef>();
+        private static readonly Dictionary<string, ArchetypeDef> ArchetypeIndex = Index<ArchetypeDef>();
 
         public static bool Loaded { get; private set; }
 
@@ -70,6 +72,7 @@ namespace Nikke
             LoadInto("panels", Panels, PanelIndex, d => d.Id, "id");
             LoadInto("docs", Docs, DocIndex, d => d.Id, "id");
             LoadInto("factions", Factions, FactionIndex, d => d.Id, "id");
+            LoadInto("archetypes", Archetypes, ArchetypeIndex, d => d.Id, "id");
 
             LoadList("events", Events);
             LoadList("codex", Codex);
@@ -94,7 +97,8 @@ namespace Nikke
         {
             int total = Items.Count + Machines.Count + Npcs.Count + Visitors.Count + Locations.Count + Quests.Count
                         + Events.Count + Codex.Count + Docs.Count + Loot.Count + Shops.Count
-                        + Panels.Count + Upgrades.Count + Scenarios.Count + Perks.Count + Factions.Count;
+                        + Panels.Count + Upgrades.Count + Scenarios.Count + Perks.Count + Factions.Count
+                        + Archetypes.Count;
 
             if (total > 0) return;
 
@@ -156,6 +160,7 @@ namespace Nikke
             Panels.Clear(); PanelIndex.Clear();
             Docs.Clear(); DocIndex.Clear();
             Factions.Clear(); FactionIndex.Clear();
+            Archetypes.Clear(); ArchetypeIndex.Clear();
 
             Events.Clear(); Codex.Clear(); Upgrades.Clear(); Scenarios.Clear(); Perks.Clear();
         }
@@ -175,6 +180,7 @@ namespace Nikke
         public static PanelDef Panel(string id) => Get(PanelIndex, id);
         public static DocDef Doc(string id) => Get(DocIndex, id);
         public static FactionDef Faction(string id) => Get(FactionIndex, id);
+        public static ArchetypeDef Archetype(string id) => Get(ArchetypeIndex, id);
 
         public static bool HasItem(string id) => Item(id) != null;
         public static bool HasMachine(string id) => Machine(id) != null;
@@ -227,7 +233,8 @@ namespace Nikke
                    + Upgrades.Count + " upgrades, "
                    + Scenarios.Count + " scenarios, "
                    + Perks.Count + " perks, "
-                   + Factions.Count + " factions";
+                   + Factions.Count + " factions, "
+                   + Archetypes.Count + " archetypes";
         }
     }
 
@@ -262,6 +269,7 @@ namespace Nikke
             ValidateMachines();
             ValidateNpcs();
             ValidateVisitors();
+            ValidateArchetypes();
             ValidateLocations();
             ValidateQuests();
             ValidateShops();
@@ -386,6 +394,28 @@ namespace Nikke
 
                 if (string.IsNullOrEmpty(visitor.Dialogue) && string.IsNullOrEmpty(visitor.Name))
                     Warn("visitor " + visitor.Id + ": no name and no dialogue, it will look generic");
+            }
+        }
+
+        private static void ValidateArchetypes()
+        {
+            foreach (ArchetypeDef archetype in ContentDb.Archetypes)
+            {
+                if (string.IsNullOrEmpty(archetype.Id))
+                {
+                    Error("archetype without 'id'");
+                    continue;
+                }
+
+                if (VisitorFactory.IsVanillaArchetype(archetype.Id))
+                    Warn("archetype " + archetype.Id + ": shadows the vanilla archetype of the same name");
+
+                if (!VisitorFactory.IsVanillaArchetype(archetype.BasedOn))
+                    Error("archetype " + archetype.Id + ": basedOn must be a vanilla archetype, got '"
+                          + archetype.BasedOn + "'");
+
+                if (archetype.BuyTags.Count == 0 && archetype.BuyIds.Count == 0)
+                    Warn("archetype " + archetype.Id + ": no buyTags/buyIds, the baseline's buying rules apply");
             }
         }
 

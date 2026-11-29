@@ -37,14 +37,19 @@
 
 常见能力：
 
-| 能力 | 触发 | 后果 |
+| 能力 id | 触发 | 后果 |
 | --- | --- | --- |
-| `DynamicCode` | 引用/调用 Harmony | 信任确认 |
-| `Files` | `System.IO` 读写 | 信任确认 |
-| `Network` | `System.Net` | 信任确认 |
-| `Threads` | `System.Threading` | 信任确认 |
-| `ReflectionExternal` | 反射进游戏/引擎程序集内部 | 信任确认，部分构建直接拒绝 |
-| `Steam` / `SteamAuth` | Steamworks 调用 | 信任确认 |
+| `dynamic-code` | 引用/调用 Harmony | 信任确认 |
+| `files` | `System.IO` 读写 | 信任确认 |
+| `network` | `System.Net` | 信任确认 |
+| `threads` | `System.Threading` | 信任确认 |
+| `reflection-external` | 反射进游戏/引擎程序集内部 | 信任确认，部分构建直接拒绝 |
+| `process` / `native` | 起子进程 / 原生库 | 信任确认（部分构建直接拒绝） |
+| `steam` / `steam-auth` | Steamworks 调用 | 信任确认 |
+
+> **id 必须小写、连字符**。写成 `DynamicCode` 会被判成未知能力，加载器会跳过整个
+> Mod 文件夹——控制台只有一行 `declares an unknown capability 'dynamiccode' ... skipping`，
+> MODS 列表里根本看不到这个 Mod。
 
 Nikke 主 DLL 的 `<Capabilities />` 是**空的**：它只读自己的嵌入资源（`Assembly.GetManifestResourceStream`），不碰文件、网络、线程、进程、原生库。
 
@@ -61,16 +66,23 @@ Mods\
   Nikke\                  ← 主 Mod，无能力，静默加载
     Nikke.dll
     manifest.xml
-  nikke_patches\          ← 可选的补丁层，声明 DynamicCode + Files
+  nikke_patches\          ← 可选的补丁层，声明 dynamic-code
     Nikke.Patches.dll
     manifest.xml
 ```
 
-`Patches` 就是可编译的模板（ID `nikke_patches`，构建脚本部署到 `Mods\nikke_patches`），包含：
+`Patches` 就是可编译的伴生层（ID `nikke_patches`，构建脚本部署到 `Mods\nikke_patches`），
+目前包含三个补丁：
 
-1. **Postfix 观察者**：`AfterhourLocation.Arrive` 之后把到访写进 `ModData\nikke_patches\visits.log`。
-2. **Prefix 否决器**：`PlayerStore.TryAddDirectSellingItemToTable` 在水价飙升时拒绝把 `nk_` 物品放进原版售卖台。
-3. **文件日志**：演示 `Files` 能力的正确用法（写在 `ModData\<modId>\` 下）。
+- **`LocHelper.Get` Postfix**：当原版 `Mechanic` 表里缺 `type_*` 键时，从主 Mod 自己的 CSV 取文本，
+  让议价面板「感兴趣的商品」和提示框能显示自定义类别（如「莱彻零件」）。不写共享本地化表。
+- **`PlayerStore.DismissCurrentClient` Prefix**：顾客离店时，如果这场接待有过交易或对话
+  （`isBusinessComplete` / `isMainDialogueStarted` / `isIntroduced` / `acceptDealDialoguePlayed`），
+  把主 Mod 存档里的 `served_today` 计数 +1，供 `servedtoday` 条件与夜间地点进门判定使用。- **`CommonTooltipHelper.CreateItemTypeTooltip` Prefix**：物品带 `nk_rapture_part` 标签时，把标签临时
+  加进 `GameItem.GetGameItemType()` 的列表、调用原版渲染、再移除——于是提示框类型行变成
+  `[材料] [稀有] [莱彻零件]`，物品的持久类型没有被改。带递归保护（`_renderingTypeRow`）。
+
+它只声明 `dynamic-code`；不读写文件，所以**不会**要 `files` 权限。
 
 ### 伴生清单要点
 
@@ -84,8 +96,7 @@ Mods\
     <Assembly>Nikke.Patches.dll</Assembly>
   </Assemblies>
   <Capabilities>
-    <Capability>DynamicCode</Capability>
-    <Capability>Files</Capability>
+    <Capability>dynamic-code</Capability>
   </Capabilities>
 </Manifest>
 ```

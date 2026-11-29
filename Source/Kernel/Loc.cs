@@ -127,6 +127,28 @@ namespace Nikke
             return count;
         }
 
+        /// <summary>
+        /// Suffixes of every "type_&lt;tag&gt;" entry in the loaded override table.
+        /// The companion Harmony layer turns these into the vanilla Mechanic labels;
+        /// the main mod uses them to expose the tags to the negotiation UI.
+        /// </summary>
+        public static List<string> TypeTags()
+        {
+            var tags = new List<string>();
+            if (ActiveOverride == null) return tags;
+
+            foreach (KeyValuePair<string, string> pair in Override)
+            {
+                if (string.IsNullOrEmpty(pair.Value)) continue;
+                if (!pair.Key.StartsWith("type_", StringComparison.OrdinalIgnoreCase)) continue;
+                if (pair.Key.Length <= 5) continue;
+                if (pair.Value == pair.Key) continue;
+                tags.Add(pair.Key.Substring(5));
+            }
+
+            return tags;
+        }
+
         public static string Get(string key)
         {
             if (string.IsNullOrEmpty(key)) return "";
@@ -256,8 +278,11 @@ namespace Nikke
                     default: return "{" + token + "}";
                 }
             }
-            catch
+            catch (Exception ex)
             {
+                // Returning the braces keeps a typo visible in game; the log line
+                // says why the token could not be resolved.
+                Log.Warn("text token {" + token + "}: " + ex.Message);
                 return "{" + token + "}";
             }
         }

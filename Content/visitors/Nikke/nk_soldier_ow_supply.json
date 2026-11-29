@@ -1,0 +1,26 @@
+[
+  {
+    "id": "nk_soldier_ow_supply",
+    "name": "士兵OW",
+    "basedOn": "nk_nikke",
+    "intent": "buy",
+    "kind": "regular",
+    "sprite": "nk_soldier_ow_portrait",
+    "scale": 0.48,
+    "pivotY": 0.84,
+    "firstOfDay": true,
+    "minDay": 3,
+    "if": "counter:visitor.nk_soldier_ow.visits>=2",
+    "chance": 100,
+    "cooldownDays": 2,
+    "budgetMin": 300,
+    "budgetMax": 600,
+    "buyTags": ["FOOD", "BASIC_MATERIAL", "nk_rapture_part"],
+    
+    
+    "dismissable": true,
+    "speech": [
+      "visitor.nk_soldier_ow_supply.speech.1"
+    ]
+  }
+]

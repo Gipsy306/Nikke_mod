@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Reflection;
 using HarmonyLib;
 using UnityEngine;
@@ -8,41 +7,41 @@ using UnityEngine;
 namespace Nikke.Patches
 {
     /// <summary>
-    /// The companion mod's IMod entry point. It lives in a SEPARATE assembly on
-    /// purpose: Harmony requires the DynamicCode capability, and a capability
-    /// means a trust prompt. Keeping the patches out of Nikke.dll is what lets
-    /// the content framework load silently for every player.
+    /// Minimal Harmony companion for Nikke.
     ///
-    /// Patches are applied MANUALLY (not via [HarmonyPatch] attributes) so a
-    /// vanilla update that renames one method only disables that one patch
-    /// instead of failing the whole assembly. That is the single most important
-    /// robustness decision in this file.
+    /// Its only job: give the content mod's custom item categories a readable label
+    /// in the vanilla UI. The negotiation tablet shows a customer's "interesting
+    /// goods" by calling TypeHelper.GetTypeDisplayName(tag), which resolves
+    /// "type_&lt;tag&gt;" through the game's Mechanic localization table. A mod tag
+    /// such as nk_rapture_part has no entry there, so the lookup falls back to the
+    /// raw key and the tag would either show as "type_nk_rapture_part" or be dropped.
     ///
-    /// Build with build.ps1 next to this file, or:
-    ///   dotnet build Nikke.Patches.csproj -c Release
+    /// This patch only fills the gap: when a Mechanic lookup for a "type_" key comes
+    /// back untranslated, it asks the main mod's own CSV (ModHelper.GetLocalized)
+    /// for the text. It never writes into the shared localization table - that path
+    /// was reverted in 0.6.3 after being suspected of corrupting global text.
+    ///
+    /// The patch is applied MANUALLY rather than with [HarmonyPatch] so a vanilla
+    /// update that renames one method disables that patch instead of the assembly.
     /// </summary>
     public class NikkePatchesMod : IMod
     {
         private const string HarmonyId = "nikke.patches";
 
         private static Harmony _harmony;
-        private static string _logPath;
 
         public void Init(ModManifest manifest)
         {
             try
             {
-                string dataFolder = ModHelper.GetModDataFolder(manifest.ID);
-                System.IO.Directory.CreateDirectory(dataFolder);
-                _logPath = Path.Combine(dataFolder, "visits.log");
-
                 _harmony = new Harmony(HarmonyId);
 
                 int applied = 0;
-                applied += TryPatchArrive();
-                applied += TryPatchSelling();
+                applied += TryPatchTypeLabels();
+                applied += TryPatchInlineTypeChip();
+                applied += TryPatchServedCounter();
 
-                Log("companion loaded, " + applied + " patch(es) applied");
+                Debug.Log("[Nikke.Patches] companion loaded, " + applied + " patch(es) applied");
             }
             catch (Exception ex)
             {
@@ -50,7 +49,7 @@ namespace Nikke.Patches
             }
         }
 
-        public void OnEnable() => Log("enabled");
+        public void OnEnable() => Debug.Log("[Nikke.Patches] enabled");
 
         public void OnDisable()
         {
@@ -58,7 +57,7 @@ namespace Nikke.Patches
             {
                 _harmony?.UnpatchAll(HarmonyId);
                 _harmony = null;
-                Log("disabled, patches removed");
+                Debug.Log("[Nikke.Patches] disabled, patches removed");
             }
             catch (Exception ex)
             {
@@ -67,117 +66,236 @@ namespace Nikke.Patches
         }
 
         // ------------------------------------------------------------------
-        // patch registration
-        // ------------------------------------------------------------------
 
-        /// <summary>Observer: record every after-hours arrival.</summary>
-        private int TryPatchArrive()
+        /// <summary>
+        /// Patch LocHelper.Get rather than TypeHelper.GetTypeDisplayName: the latter
+        /// is a three-instruction wrapper that the JIT is free to inline, which would
+        /// bypass the patch at most call sites. Get is the real lookup and is big
+        /// enough to stay a call.
+        /// </summary>
+        private int TryPatchTypeLabels()
         {
             try
             {
-                MethodInfo target = AccessTools.Method(typeof(AfterhourLocation), nameof(AfterhourLocation.Arrive));
+                MethodInfo target = AccessTools.Method(
+                    typeof(LocHelper),
+                    "Get",
+                    new[] { typeof(string), typeof(string), typeof(object[]) });
+
                 if (target == null)
                 {
-                    Log("skip: AfterhourLocation.Arrive not found in this game build");
+                    Debug.LogWarning("[Nikke.Patches] skip: LocHelper.Get(string,string,object[]) not found");
                     return 0;
                 }
 
-                MethodInfo postfix = AccessTools.Method(typeof(CompanionPatches), nameof(CompanionPatches.ArrivePostfix));
+                MethodInfo postfix = AccessTools.Method(
+                    typeof(CompanionPatches), nameof(CompanionPatches.LocalizationGetPostfix));
+
                 _harmony.Patch(target, postfix: new HarmonyMethod(postfix));
                 return 1;
             }
             catch (Exception ex)
             {
-                Log("arrive patch failed: " + ex.Message);
+                Debug.LogWarning("[Nikke.Patches] type label patch failed: " + ex.Message);
                 return 0;
             }
         }
 
-        /// <summary>Veto: refuse to put Nikke items on the vanilla selling table during a surge.</summary>
-        private int TryPatchSelling()
+        /// <summary>
+        /// Count a customer as "served today" when they leave the counter after a
+        /// deal or a conversation. The content mod reads this counter in its
+        /// `servedtoday` condition; writing it from the patch keeps the number tied
+        /// to real departures instead of the day's queue length.
+        /// </summary>
+        private int TryPatchServedCounter()
         {
             try
             {
-                // Explicit signature: this method has several overloads, and matching
-                // the wrong one silently changes behaviour.
                 MethodInfo target = AccessTools.Method(
                     typeof(PlayerStore),
-                    nameof(PlayerStore.TryAddDirectSellingItemToTable),
-                    new[] { typeof(string), typeof(bool), typeof(bool), typeof(bool), typeof(int) });
+                    "DismissCurrentClient",
+                    new[] { typeof(bool), typeof(bool), typeof(bool) });
 
                 if (target == null)
                 {
-                    Log("skip: TryAddDirectSellingItemToTable(string,...) not found in this game build");
+                    Debug.LogWarning("[Nikke.Patches] skip: PlayerStore.DismissCurrentClient not found");
                     return 0;
                 }
 
-                MethodInfo prefix = AccessTools.Method(typeof(CompanionPatches), nameof(CompanionPatches.SellingPrefix));
+                MethodInfo prefix = AccessTools.Method(
+                    typeof(CompanionPatches), nameof(CompanionPatches.DismissPrefix));
+
                 _harmony.Patch(target, prefix: new HarmonyMethod(prefix));
                 return 1;
             }
             catch (Exception ex)
             {
-                Log("selling patch failed: " + ex.Message);
+                Debug.LogWarning("[Nikke.Patches] served counter patch failed: " + ex.Message);
                 return 0;
             }
         }
 
-        // ------------------------------------------------------------------
-
-        internal static void Log(string message)
+        /// <summary>
+        /// Draw the content tag as one more type chip on the item's type row, e.g.
+        /// "[材料] [稀有] [莱彻零件]" instead of a separate line at the bottom.
+        ///
+        /// The vanilla builder loops over GameItem.GetGameItemType() and appends one
+        /// " [name]" chip per entry, then closes the line. So the patch temporarily
+        /// appends the tag to that list, calls the original method, and removes it
+        /// again - the persistent item data is never changed.
+        /// </summary>
+        private int TryPatchInlineTypeChip()
         {
             try
             {
-                if (!string.IsNullOrEmpty(_logPath))
-                    File.AppendAllText(_logPath, DateTime.Now.ToString("s") + "  " + message + Environment.NewLine);
+                MethodInfo target = AccessTools.Method(
+                    typeof(CommonTooltipHelper),
+                    "CreateItemTypeTooltip",
+                    new[] { typeof(RichTextBuilder), typeof(GameItem) });
+
+                if (target == null)
+                {
+                    Debug.LogWarning("[Nikke.Patches] skip: CommonTooltipHelper.CreateItemTypeTooltip not found");
+                    return 0;
+                }
+
+                MethodInfo prefix = AccessTools.Method(
+                    typeof(CompanionPatches), nameof(CompanionPatches.ItemTypeTooltipPrefix));
+
+                _harmony.Patch(target, prefix: new HarmonyMethod(prefix));
+                return 1;
             }
-            catch
+            catch (Exception ex)
             {
-                // A logging failure must never break gameplay.
+                Debug.LogWarning("[Nikke.Patches] inline type chip patch failed: " + ex.Message);
+                return 0;
             }
         }
     }
 
     /// <summary>
-    /// Patch bodies. Keep the try/catch shape: a patch that throws on a vanilla
-    /// update is how a mod takes the whole store down.
+    /// Patch body. Every patch keeps its own try/catch: a patch that throws on a
+    /// vanilla update is how a mod takes the whole store down.
     /// </summary>
     internal static class CompanionPatches
     {
-        internal static void ArrivePostfix(AfterhourLocation __instance)
+        private const string MechanicTable = "Mechanic";
+        private const string TypePrefix = "type_";
+        private const string CustomTypePrefix = "type_nk_";
+        private const string ModId = "nikke";
+        private const string TooltipTag = "nk_rapture_part";
+        private const string ServedCountKey = "state.counter.served_today";
+        private const string ServedDayKey = "state.counter.served_day";
+
+        /// <summary>Guards the recursive call we make into the patched method.</summary>
+        private static bool _renderingTypeRow;
+
+        internal static void LocalizationGetPostfix(string __0, string __1, ref string __result)
         {
             try
             {
-                if (__instance == null) return;
-                NikkePatchesMod.Log("arrive " + __instance.Id);
+                if (!string.Equals(__0, MechanicTable, StringComparison.OrdinalIgnoreCase)) return;
+                if (string.IsNullOrEmpty(__1)) return;
+                // Only this mod's own namespace: asking ModHelper about vanilla keys
+                // (type_document, type_food, ...) logs a "localization key not found"
+                // warning for every tooltip and must not happen.
+                if (!__1.StartsWith(CustomTypePrefix, StringComparison.OrdinalIgnoreCase)) return;
+
+                // If the MAIN mod's own CSV defines this key, that text is what we
+                // want, whatever the vanilla table returned. Depending on the Unity
+                // localization version the miss comes back as the key itself, an
+                // empty string, or "Translation Error 'type_...' in Mechanic".
+                string label = ModHelper.GetLocalized(ModId, __1, null);
+                if (string.IsNullOrEmpty(label)) return;
+                if (string.Equals(label, __1, StringComparison.Ordinal)) return;
+                if (string.Equals(label, __result, StringComparison.Ordinal)) return;
+
+                __result = label;
             }
             catch (Exception ex)
             {
-                Debug.LogWarning("[Nikke.Patches] arrive patch: " + ex.Message);
+                Debug.LogWarning("[Nikke.Patches] localization patch: " + ex.Message);
             }
         }
 
-        internal static bool SellingPrefix(ref string identifier)
+        /// <summary>
+        /// A customer counts as "served today" when they leave the counter after a
+        /// deal or a conversation. Runs before DismissCurrentClient clears the
+        /// current client, so the flags are still readable.
+        /// </summary>
+        internal static void DismissPrefix()
         {
             try
             {
-                if (string.IsNullOrEmpty(identifier)) return true;
+                PlayerStore store = PlayerStore.Instance;
+                if (store == null) return;
 
-                // Example rule: refuse to put a Nikke item on the vanilla selling
-                // table while your chapter's price modifier is surging.
-                if (identifier.StartsWith("nk_", StringComparison.OrdinalIgnoreCase)
-                    && ModHelper.GetAfterhourModifier("nk_boilerroom", "price") > 1.2f)
-                {
-                    NikkePatchesMod.Log("veto selling " + identifier + " during a surge");
-                    return false;
-                }
+                StoreClientInstance instance = store.currentClientInstance;
+                if (instance == null) return;
+
+                StoreClient client = instance.GetClientBlueprint();
+                if (client == null) return;
+
+                bool served = client.isBusinessComplete
+                              || client.isMainDialogueStarted
+                              || client.isIntroduced
+                              || client.acceptDealDialoguePlayed;
+                if (!served) return;
+
+                int day = StoreStation.GetDayCounter();
+                int storedDay = ModHelper.GetModDataInt(ModId, ServedDayKey, -1);
+                int count = storedDay == day ? ModHelper.GetModDataInt(ModId, ServedCountKey, 0) : 0;
+
+                ModHelper.SetModDataInt(ModId, ServedDayKey, day);
+                ModHelper.SetModDataInt(ModId, ServedCountKey, count + 1);
             }
             catch (Exception ex)
             {
-                Debug.LogWarning("[Nikke.Patches] selling patch: " + ex.Message);
+                Debug.LogWarning("[Nikke.Patches] served counter: " + ex.Message);
             }
+        }
 
-            return true;
+        /// <summary>
+        /// Renders the type row ourselves for items carrying the content tag: the
+        /// tag is appended to the item's type list for the duration of the vanilla
+        /// call, so the chip lands inside "[材料] [稀有] ..." with the normal type
+        /// colour, and the list is restored immediately afterwards.
+        /// </summary>
+        internal static bool ItemTypeTooltipPrefix(RichTextBuilder builder, GameItem item)
+        {
+            // Our own nested call: let the vanilla body run and render the row.
+            if (_renderingTypeRow) return true;
+
+            try
+            {
+                if (builder == null || item == null) return true;
+                if (!item.IsTag(TooltipTag)) return true;
+
+                List<string> types = item.GetGameItemType();
+                if (types == null || types.Contains(TooltipTag)) return true;
+
+                _renderingTypeRow = true;
+                types.Add(TooltipTag);
+                try
+                {
+                    CommonTooltipHelper.CreateItemTypeTooltip(builder, item);
+                }
+                finally
+                {
+                    types.Remove(TooltipTag);
+                }
+
+                return false;   // the row is already built, skip the original call
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("[Nikke.Patches] inline type chip: " + ex.Message);
+                return true;
+            }
+            finally
+            {
+                _renderingTypeRow = false;
+            }
         }
     }
 }

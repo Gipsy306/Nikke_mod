@@ -2,20 +2,19 @@
 <!--
   Companion manifest for the optional Harmony layer.
 
-  DynamicCode is required because this assembly runs Harmony patches.
-  Files is required because the example writes ModData/nikke_patches/visits.log.
-  Declaring them means the player sees a one-time trust prompt for this mod -
-  which is exactly why the content framework is kept in its own, prompt-free DLL.
+  dynamic-code is required because this assembly runs a Harmony patch (the loader id is lowercase-hyphen; "DynamicCode" is rejected as an unknown capability).
+  Files is NOT requested: the companion only reads the main mod's localization
+  table and has no business touching the disk.
 
-  Prerequisites makes the loader order Nikke first, so ModHelper and the
-  content database exist before the patches run.
+  Prerequisites makes the loader order Nikke first, so ModHelper and the mod's
+  CSV localization exist before the patch can be asked for a label.
 -->
 <Manifest>
   <ID>nikke_patches</ID>
   <Name>Nikke - Harmony Companion</Name>
   <Author>Nikke Team</Author>
-  <ModVersion>0.1.0</ModVersion>
-  <Description>Optional Harmony layer for Nikke. Demonstrates a postfix observer, an argument-vetoing prefix, and safe file logging. Kept separate so the main content mod needs no capabilities.</Description>
+  <ModVersion>0.1.3</ModVersion>
+  <Description>Optional Harmony layer for Nikke: gives content-defined item categories (e.g. 莱彻零件) their localized names in vanilla UI, draws them inline on the item type row, and counts served customers for the content mod.</Description>
   <GameVersions>
     <Version>0.46</Version>
   </GameVersions>
@@ -26,7 +25,6 @@
     <Assembly>Nikke.Patches.dll</Assembly>
   </Assemblies>
   <Capabilities>
-    <Capability>DynamicCode</Capability>
-    <Capability>Files</Capability>
+    <Capability>dynamic-code</Capability>
   </Capabilities>
 </Manifest>

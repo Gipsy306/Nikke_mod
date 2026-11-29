@@ -29,14 +29,29 @@ namespace Nikke
                 "tourist", "rev", "blackmarket", "church", "cartel",
             };
 
+        private static readonly HashSet<string> LoggedArchetypes =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
         private static readonly HashSet<string> Intents =
             new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             {
                 "buy", "sell", "sellNoBuy", "dialogue", "barter", "wholesale",
             };
 
-        public static bool IsKnownArchetype(string value) =>
+        /// <summary>True for the ten archetypes the game itself ships.</summary>
+        public static bool IsVanillaArchetype(string value) =>
             !string.IsNullOrEmpty(value) && Archetypes.Contains(value.Trim());
+
+        /// <summary>
+        /// True for a vanilla archetype or a content-defined one
+        /// (Content/archetypes/*.json, referenced as "basedOn": "&lt;id&gt;").
+        /// </summary>
+        public static bool IsKnownArchetype(string value)
+        {
+            if (string.IsNullOrEmpty(value)) return false;
+            string key = value.Trim();
+            return Archetypes.Contains(key) || ContentDb.Archetype(key) != null;
+        }
 
         public static bool IsKnownIntent(string value) =>
             !string.IsNullOrEmpty(value) && Intents.Contains(value.Trim());
@@ -81,18 +96,65 @@ namespace Nikke
             if (def == null) return null;
 
             var client = new StoreClient();
-            ApplyArchetype(client, def.BasedOn);
+            ArchetypeDef custom = ApplyArchetype(client, def.BasedOn);
             ApplyOverrides(client, def);
 
             client.AddBasicDialog();
             client.CompleteClientCreation(false);
+
+            // CompleteClientCreation picks the item-exposure rule from clientFaction.
+            // A custom faction is unknown to it, so it lands on the basic rule; put
+            // the baseline's rule back so a Nikke inspects goods like a citizen does.
+            if (custom != null && !string.IsNullOrEmpty(custom.Faction))
+                client.canClientExposeFeature = ExposureFunc(custom.BasedOn);
+
             ModHelper.SetClientSource(client, Ids.ModId);
             return client;
         }
 
         // ------------------------------------------------------------------
 
-        private static void ApplyArchetype(StoreClient client, string basedOn)
+        /// <summary>
+        /// Resolves "basedOn": a content archetype (Content/archetypes/*.json) is
+        /// applied on top of its vanilla baseline, anything else is a vanilla
+        /// archetype name.
+        /// </summary>
+        private static ArchetypeDef ApplyArchetype(StoreClient client, string basedOn)
+        {
+            string key = (basedOn ?? "lower").Trim();
+            ArchetypeDef custom = ContentDb.Archetype(key);
+            if (custom != null)
+            {
+                ApplyVanillaArchetype(client,
+                    string.IsNullOrEmpty(custom.BasedOn) ? "lower" : custom.BasedOn);
+                ApplyCustomArchetype(client, custom);
+                return custom;
+            }
+
+            ApplyVanillaArchetype(client, key);
+            return null;
+        }
+
+        /// <summary>
+        /// The item-exposure rule each vanilla archetype gets inside
+        /// StoreClient.CompleteClientCreation, keyed by the baseline name.
+        /// </summary>
+        private static Func<ItemFeature, StoreClient, bool> ExposureFunc(string basedOn)
+        {
+            switch ((basedOn ?? "").Trim().ToLowerInvariant())
+            {
+                case "scav": return ClientCanExposeFunc.ScavClientExposeCapacity;
+                case "lower":
+                case "blackmarket": return ClientCanExposeFunc.LLClientExposeCapacity;
+                case "security": return ClientCanExposeFunc.SecClientExposeCapacity;
+                case "tourist": return ClientCanExposeFunc.TouristClientExposeCapacity;
+                case "upper": return ClientCanExposeFunc.ULClientExposeCapacity;
+                case "rev": return ClientCanExposeFunc.RevClientExposeCapacity;
+                default: return ClientCanExposeFunc.BasicClientExposeCapacity;
+            }
+        }
+
+        private static void ApplyVanillaArchetype(StoreClient client, string basedOn)
         {
             switch ((basedOn ?? "lower").Trim().ToLowerInvariant())
             {
@@ -146,6 +208,43 @@ namespace Nikke
                     client.spriteName = SpriteDict.GetRandomLowerLevelSpriteName();
                     break;
             }
+        }
+
+        /// <summary>
+        /// Applies the content-defined parts of a custom identity on top of the
+        /// vanilla baseline chosen by its "basedOn".
+        /// </summary>
+        private static void ApplyCustomArchetype(StoreClient client, ArchetypeDef archetype)
+        {
+            if (!string.IsNullOrEmpty(archetype.Faction))
+                client.clientFaction = archetype.Faction.Trim();
+
+            foreach (string tag in archetype.Tags)
+                if (!string.IsNullOrEmpty(tag)) client.AddTag(tag.Trim());
+
+            if (archetype.BuyPriceModifier != 0) client.buyPriceModifier = archetype.BuyPriceModifier;
+            if (archetype.SellPriceModifier != 0) client.sellPriceModifier = archetype.SellPriceModifier;
+
+            if (!string.IsNullOrEmpty(archetype.BubbleColor))
+                client.bubbleColor = archetype.BubbleColor.Trim();
+
+            if (archetype.BuyTags.Count > 0)
+            {
+                client.clientBuyingTagList.Clear();
+                foreach (string tag in archetype.BuyTags)
+                    if (!string.IsNullOrEmpty(tag)) client.clientBuyingTagList.Add(tag.Trim());
+            }
+
+            if (archetype.BuyIds.Count > 0)
+            {
+                client.clientBuyingIdList.Clear();
+                foreach (string id in archetype.BuyIds)
+                    if (!string.IsNullOrEmpty(id)) client.clientBuyingIdList.Add(id.Trim());
+            }
+
+            if (LoggedArchetypes.Add(archetype.Id))
+                Log.Info("visitor archetype: " + archetype.Id + " (based on " + archetype.BasedOn
+                         + ", faction " + (string.IsNullOrEmpty(archetype.Faction) ? "inherit" : archetype.Faction) + ")");
         }
 
         private static void ApplyOverrides(StoreClient client, VisitorDef def)
@@ -209,7 +308,11 @@ namespace Nikke
             }
 
             client.OnArrival = () => VisitorSystem.Arrive(def, client);
-            client.OnDismiss = () => VisitorSystem.Leave(def);
+            client.OnDismiss = () =>
+            {
+                SaleRefusal.Detach(client);
+                VisitorSystem.Leave(def);
+            };
         }
 
         /// <summary>

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace Nikke
@@ -59,6 +59,45 @@ namespace Nikke
             };
 
         private static readonly HashSet<string> Warned = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// Exposes the mod's custom categories to the vanilla UI.
+        ///
+        /// The negotiation tablet lists "interesting goods" by taking the client's
+        /// buying tags and keeping only the ones in TypeHelper.ALL_TYPES_LIST; the
+        /// label then comes from TypeHelper.GetTypeDisplayName("type_" + tag), which
+        /// reads the vanilla Mechanic table. A content tag such as nk_rapture_part is
+        /// therefore invisible until it is in that list. The label itself is supplied
+        /// by the optional companion layer (it looks the key up in this mod's CSV),
+        /// so this method only touches the list - never the shared localization table.
+        /// </summary>
+        public static void RegisterDisplayTypes()
+        {
+            try
+            {
+                List<string> tags = Loc.TypeTags();
+                if (tags.Count == 0) return;
+
+                if (TypeHelper.ALL_TYPES_LIST == null)
+                {
+                    Log.Warn("custom types: TypeHelper.ALL_TYPES_LIST is null");
+                    return;
+                }
+
+                foreach (string tag in tags)
+                {
+                    if (string.IsNullOrEmpty(tag)) continue;
+                    if (TypeHelper.ALL_TYPES_LIST.Contains(tag)) continue;
+
+                    TypeHelper.ALL_TYPES_LIST.Add(tag);
+                    Log.Info("custom type registered: " + tag);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Warn("custom types: " + ex.Message);
+            }
+        }
 
         public static bool Exists(string name) => !string.IsNullOrEmpty(name) && Map.ContainsKey(name);
 

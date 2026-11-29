@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace Nikke
@@ -50,17 +50,41 @@ namespace Nikke
         {
             bool healing = def.Healing;
             List<string> effects = def.OnUse;
-            if (!healing && (effects == null || effects.Count == 0)) return;
+            string readable = def.Read;
+            bool hasRead = !string.IsNullOrEmpty(readable);
 
-            item.mayActivateSlotItemFunc = (it, _, _) =>
+            if (!healing && !hasRead && (effects == null || effects.Count == 0)) return;
+
+            // Readable items are opened on purpose: the game's own right-click menu
+        // (activated because may/can are set) or a double-click when the
+        // "single click activate" option is off. activateDefault stays false so a
+        // single click or a drag never opens the document.
+
+        item.mayActivateSlotItemFunc = (it, _, _) =>
             {
                 if (!GeneralHelper.IsItemOwned(it)) return false;
                 if (healing && !Game.Wounded()) return false;
                 return true;
             };
 
+            // CanActivateSlotItem() ANDs the may/can chains and returns false when
+            // the "can" chain is empty, so an item that only sets may + on can never
+            // be activated. Vanilla item directories always set all three.
+            item.canActivateSlotItemFunc = (it, _, _) => GeneralHelper.IsItemOwned(it);
+
             item.onActivateSlotItemFunc = (it, _, _) =>
             {
+                // Readable items open their document and stay in the inventory:
+                // a notebook is something you can pick up and read again.
+                if (hasRead)
+                {
+                    Log.Debug("readable item activated: " + (it == null ? "?" : it.identifier)
+                              + " -> doc " + readable);
+                    Documents.Open(readable);
+                    if (effects != null && effects.Count > 0) Effects.Run(effects);
+                    return;
+                }
+
                 if (healing)
                 {
                     Game.Heal();

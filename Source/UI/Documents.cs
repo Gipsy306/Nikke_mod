@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace Nikke
 {
@@ -26,7 +26,13 @@ namespace Nikke
             string footer = Loc.Or("doc." + id + ".footer", doc.Footer);
 
             CustomUIBuilder builder = UiKit.Open(Ids.WindowDocument, title, 700f, 620f);
-            if (builder == null) return;
+            if (builder == null)
+            {
+                Log.Warn("document '" + id + "': no CustomUIManager, window not created");
+                return;
+            }
+
+            Log.Debug("document opened: " + id);
 
             builder.AddHeader(title, "doc_title");
             if (!string.IsNullOrEmpty(subtitle))

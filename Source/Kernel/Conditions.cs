@@ -134,6 +134,11 @@ namespace Nikke
                     actual = PlayerState.Day;
                     break;
 
+                case "servedtoday":
+                    // Customers received today (resets when the shutter opens).
+                    actual = DayStats.ServedToday;
+                    break;
+
                 case "quest":
                     actual = PlayerState.QuestStage(name);
                     break;

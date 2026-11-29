@@ -15,6 +15,7 @@ namespace Nikke
     {
         private const string RapturePartTag = "nk_rapture_part";
         private const string CategoryKey = "ui.tooltip.rapture_part";
+        private const string CompanionId = "nikke_patches";
 
         public static void Register()
         {
@@ -29,6 +30,11 @@ namespace Nikke
             try
             {
                 if (!item.IsTag(RapturePartTag)) return;
+
+                // With the companion layer installed the category is drawn as one
+                // more chip on the type row ("[材料] [稀有] [莱彻零件]"); adding the
+                // separate line as well would show it twice.
+                if (ModHelper.IsModRunning(CompanionId)) return;
 
                 string label = Loc.Or(CategoryKey, "莱彻零件");
                 builder.AddLine("[" + label + "]",

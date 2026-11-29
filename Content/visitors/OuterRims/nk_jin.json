@@ -1,0 +1,20 @@
+[
+  {
+    "id": "nk_jin",
+    "name": "金",
+    "basedOn": "lower",
+    "intent": "dialogue",
+    "kind": "special",
+    "ui": "bubbles",
+    "dialogue": "nk_jin",
+    "sprite": "nk_jin_portrait",
+    "scale": 0.48,
+    "pivotY": 0.88,
+    "firstOfDay": true,
+    "minDay": 2,
+    "if": "always",
+    "chance": 100,
+    "once": true,
+    "dismissable": true
+  }
+]

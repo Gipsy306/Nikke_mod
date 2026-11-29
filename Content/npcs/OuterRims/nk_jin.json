@@ -1,0 +1,31 @@
+[
+  {
+    "id": "nk_jin",
+    "name": "金",
+    "title": "外缘区中间人",
+    "location": "",
+    "entry": "intro",
+    "nodes": [
+      {
+        "id": "intro",
+        "text": "你就是在这一带新来的收货的人？",
+        "choices": [
+          { "text": "你是？", "next": "name" }
+        ]
+      },
+      {
+        "id": "name",
+        "text": "金。以后你大概会需要我。",
+        "choices": [
+          { "text": "需要你什么？", "next": "card" }
+        ]
+      },
+      {
+        "id": "card",
+        "text": "先拿着这个。上面有我们在外缘区办事处的号码——想清楚了就打。",
+        "onEnter": ["place:nk_jin_card,1", "phone:nk_jin", "flag:nk_jin_card"],
+        "leave": true
+      }
+    ]
+  }
+]

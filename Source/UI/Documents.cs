@@ -49,8 +49,9 @@ namespace Nikke
                 builder.AddLabel(footer, "doc_footer");
             }
 
-            builder.AddSeparator("doc_sep3", 4);
-            builder.AddCloseButton(() => UiKit.Close(Ids.WindowDocument), "doc_close");
+            // The frame's X (top right) is the only way out; no bottom-left button.
+            // Escape closes the document too.
+            builder.SetCloseOnEscape(true);
             builder.ShowScaled();
         }
 

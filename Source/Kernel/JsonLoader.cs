@@ -118,6 +118,27 @@ namespace Nikke
             }
         }
 
+        /// <summary>
+        /// Reads any embedded content file by its content-relative path, e.g.
+        /// "docs/nk_notebook.md". Used by doc BodyFile; JSON uses LoadFolder instead.
+        /// </summary>
+        public static string ReadContentText(string relativePath)
+        {
+            if (string.IsNullOrEmpty(relativePath)) return null;
+
+            string wanted = relativePath.Replace('\\', '/').TrimStart('/');
+            string dotted = ("Content." + wanted).Replace('/', '.');
+
+            foreach (string resource in Assembly.GetManifestResourceNames())
+            {
+                if (!resource.EndsWith(dotted, StringComparison.OrdinalIgnoreCase)) continue;
+                string text = ReadResource(resource);
+                if (!string.IsNullOrEmpty(text)) return text;
+            }
+
+            return null;
+        }
+
         private static string ReadResource(string resource)
         {
             try

@@ -1,0 +1,29 @@
+[
+  {
+    "id": "nk_jin_phone",
+    "name": "金",
+    "title": "电话",
+    "location": "",
+    "entry": "intro",
+    "nodes": [
+      {
+        "id": "intro",
+        "text": "……这里是金。",
+        "choices": [
+          { "text": "名片上的号码是你？", "next": "tech" }
+        ]
+      },
+      {
+        "id": "tech",
+        "text": "看来你打过电话了。既然找上门，就看看我手里的东西。",
+        "choices": [
+          {
+            "text": "进入科技页面",
+            "next": "",
+            "effects": ["open:panel,nk_tech"]
+          }
+        ]
+      }
+    ]
+  }
+]

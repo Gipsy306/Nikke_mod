@@ -48,6 +48,9 @@ namespace Nikke
                     // defaults (bag allowed, no store counters) are what a custom
                     // destination wants. If you need counters, subclass
                     // AfterhourLocation instead and pass it to the other overload.
+                    if (captured.Scavenge != null)
+                        Log.Info("scavenge location " + captured.Id + ": " + captured.Scavenge.Destinations.Count
+                                 + " destination(s), " + captured.Scavenge.Attempts + " searches/day");
                     if (location == null) Log.Warn("location " + captured.Id + ": registration returned null");
                 }
                 catch (Exception ex)
@@ -87,6 +90,44 @@ namespace Nikke
 
         private static bool IsDiscovered(LocationDef def) =>
             PlayerState.Flag("discovered." + def.Id) || Conditions.All(def.DiscoverIf);
+
+        /// <summary>Window id the game uses for the after-hours location panel.</summary>
+        private const string PanelWindowId = "afterhour_location";
+
+        /// <summary>
+        /// Hides the game's location panel while a child UI (the surface search
+        /// window) is open. Hide/Show keeps the panel's own Return button intact -
+        /// closing it would destroy the only way back to the store.
+        /// </summary>
+        internal static void HidePanel()
+        {
+            try
+            {
+                CustomUIManager ui = CustomUIManager.Instance;
+                if (ui == null) return;
+                CustomUIWindow window = ui.GetWindow(PanelWindowId);
+                if (window != null) window.Hide();
+            }
+            catch (Exception ex)
+            {
+                Log.Warn("hide location panel: " + ex.Message);
+            }
+        }
+
+        internal static void ShowPanel()
+        {
+            try
+            {
+                CustomUIManager ui = CustomUIManager.Instance;
+                if (ui == null) return;
+                CustomUIWindow window = ui.GetWindow(PanelWindowId);
+                if (window != null) window.Show();
+            }
+            catch (Exception ex)
+            {
+                Log.Warn("show location panel: " + ex.Message);
+            }
+        }
 
         private static bool IsAvailable(LocationDef def) =>
             PlayerState.Flag("discovered." + def.Id) || Conditions.All(def.AvailableIf);
@@ -149,24 +190,63 @@ namespace Nikke
             {
                 SpriteRenderer stage = FindStage();
                 if (stage == null || stage.sprite == null) return;
-
-                Camera camera = FindCamera(stage);
-                if (camera == null) return;
-
-                Bounds bounds = stage.sprite.bounds;
-                if (bounds.size.x <= 0f || bounds.size.y <= 0f) return;
-
-                float viewHeight = camera.orthographicSize * 2f;
-                float viewWidth = viewHeight * camera.aspect;
-                float scale = Mathf.Min(viewWidth / bounds.size.x, viewHeight / bounds.size.y);
-
-                stage.transform.localScale = new Vector3(scale, scale, 1f);
-                stage.transform.position = new Vector3(camera.transform.position.x, camera.transform.position.y, 0f);
-
-                Log.Info("stage fit " + def.Id + ": view=" + viewWidth.ToString("0.0") + "x" + viewHeight.ToString("0.0")
-                          + " sprite=" + bounds.size.x.ToString("0.0") + "x" + bounds.size.y.ToString("0.0")
-                          + " scale=" + scale.ToString("0.000"));
+                FitStageSprite(stage, def.Id);
             });
+        }
+
+        /// <summary>
+        /// Swaps the stage sprite at runtime (surface destinations) and re-fits it into
+        /// the camera view. The sprite may live in Textures/Paper, which GetModSprite
+        /// resolves through the mod's PaperSprites dictionary.
+        /// </summary>
+        internal static void SetStageSprite(string key)
+        {
+            if (string.IsNullOrEmpty(key)) return;
+
+            Log.Guard("stage sprite " + key, () =>
+            {
+                CustomUIManager ui = CustomUIManager.Instance;
+                if (ui == null) return;
+
+                Sprite sprite = ui.GetModSprite(Ids.ModId, key, false);
+                if (sprite == null)
+                {
+                    Log.Warn("stage sprite '" + key + "' not found under Textures/Paper/");
+                    return;
+                }
+
+                SpriteRenderer stage = FindStage();
+                if (stage == null)
+                {
+                    Log.Warn("stage sprite '" + key + "': AfterhourStage not found");
+                    return;
+                }
+
+                stage.sprite = sprite;
+                FitStageSprite(stage, key);
+            });
+        }
+
+        private static void FitStageSprite(SpriteRenderer stage, string label)
+        {
+            if (stage == null || stage.sprite == null) return;
+
+            Camera camera = FindCamera(stage);
+            if (camera == null) return;
+
+            Bounds bounds = stage.sprite.bounds;
+            if (bounds.size.x <= 0f || bounds.size.y <= 0f) return;
+
+            float viewHeight = camera.orthographicSize * 2f;
+            float viewWidth = viewHeight * camera.aspect;
+            float scale = Mathf.Min(viewWidth / bounds.size.x, viewHeight / bounds.size.y);
+
+            stage.transform.localScale = new Vector3(scale, scale, 1f);
+            stage.transform.position = new Vector3(camera.transform.position.x, camera.transform.position.y, 0f);
+
+            Log.Debug("stage fit " + label + ": view=" + viewWidth.ToString("0.0") + "x" + viewHeight.ToString("0.0")
+                      + " sprite=" + bounds.size.x.ToString("0.0") + "x" + bounds.size.y.ToString("0.0")
+                      + " scale=" + scale.ToString("0.000"));
         }
 
         /// <summary>
@@ -260,6 +340,7 @@ namespace Nikke
             try
             {
                 builder.SetSize(UiTheme.W(640f), UiTheme.H(640f));
+                builder.Center();
             }
             catch (Exception ex)
             {
@@ -287,6 +368,7 @@ namespace Nikke
                 if (!string.IsNullOrEmpty(reason))
                     builder.AddWarning(Text.Expand(reason), "loc_blocked");
                 UiKit.ApplyFontScale(builder);
+                ScheduleDockReturn(def.Id);
                 return;
             }
 
@@ -297,6 +379,57 @@ namespace Nikke
             string message = Message(def.Id, null);
             if (!string.IsNullOrEmpty(message))
                 builder.AddWarning(Text.Expand(message), "loc_message");
+
+            // Scavenging hubs only hand out destinations; the search UI is a window
+            // of our own (SurfaceWindow), so this panel is never rebuilt and the
+            // game's Return button survives.
+            if (def.Scavenge != null)
+            {
+                builder.AddSeparator("loc_sep2", 6);
+
+                if (SurfaceScavenging.ElevatorUsedToday)
+                {
+                    builder.AddWarning("今晚电梯已经送你去过地面了。剩下的时间只够守在店里。",
+                        "loc_elevator_used");
+                    UiKit.ApplyFontScale(builder);
+                    ScheduleDockReturn(def.Id);
+                    return;
+                }
+
+                builder.AddLabel("选择目的地：", "loc_scav_prompt");
+
+                foreach (ScavengeDestinationDef destination in def.Scavenge.Destinations)
+                {
+                    if (destination == null || string.IsNullOrEmpty(destination.Id)) continue;
+
+                    ScavengeDestinationDef captured = destination;
+                    bool locked = SurfaceScavenging.IsLocked(captured);
+                    string label = Loc.Or("scav.dest." + captured.Id, captured.Label ?? captured.Id);
+                    string tooltip = string.IsNullOrEmpty(captured.Desc) ? "" : captured.Desc;
+                    if (locked) tooltip = string.IsNullOrEmpty(tooltip) ? "尚未解锁。" : tooltip + "\n（尚未解锁）";
+
+                    builder.BeginRow(8f, TextAnchor.MiddleCenter);
+
+                    Sprite thumb = Thumbnail(captured.Thumb);
+                    if (thumb != null)
+                    {
+                        builder.AddImage(thumb, 120f, 68f, "loc_thumb_" + captured.Id);
+                        if (!string.IsNullOrEmpty(tooltip)) builder.WithTooltip(tooltip);
+                    }
+
+                    builder.AddButton(
+                        locked ? label + "（未解锁）" : label,
+                        () => OpenDestination(def, captured, locked),
+                        "loc_scav_go_" + captured.Id);
+                    if (!string.IsNullOrEmpty(tooltip)) builder.WithTooltip(tooltip);
+
+                    builder.End();
+                }
+
+                UiKit.ApplyFontScale(builder);
+                ScheduleDockReturn(def.Id);
+                return;
+            }
 
             builder.AddSeparator("loc_sep2", 6);
 
@@ -354,6 +487,7 @@ namespace Nikke
             // The location panel is shown by the game, not by us, so the font pass
             // happens here rather than in a Show helper.
             UiKit.ApplyFontScale(builder);
+            ScheduleDockReturn(def.Id);
         }
 
         private static void RunAction(LocationDef location, LocationActionDef action)
@@ -362,8 +496,9 @@ namespace Nikke
             {
                 if (action.Price > 0 && !Game.Spend(action.Price))
                 {
-                    Message(location.Id, Loc.Ui("common.no_credits", "Not enough credits."));
-                    Rebuild(location);
+                    // No panel rebuild: rebuilding the game's after-hours panel would
+                    // delete its Return button and strand the player.
+                    Toast.Show(Loc.Ui("common.no_credits", "Not enough credits."));
                     return;
                 }
 
@@ -374,8 +509,90 @@ namespace Nikke
 
                 Effects.Run(action.Effects);
                 QuestSystem.Tick();
-                Rebuild(location);
             });
+        }
+
+        private static Sprite Thumbnail(string key)
+        {
+            if (string.IsNullOrEmpty(key)) return null;
+            try
+            {
+                CustomUIManager ui = CustomUIManager.Instance;
+                return ui == null ? null : ui.GetModSprite(Ids.ModId, key, true);
+            }
+            catch (Exception ex)
+            {
+                Log.Debug("location thumbnail " + key + ": " + ex.Message);
+                return null;
+            }
+        }
+
+        private static void OpenDestination(LocationDef def, ScavengeDestinationDef destination, bool locked)
+        {
+            if (locked)
+            {
+                Toast.Show("这个地点还没有解锁。");
+                return;
+            }
+
+            // One elevator trip per night: remember it before the panel goes away.
+            SurfaceScavenging.MarkElevatorUsed();
+            SurfaceWindow.Open(def, destination);
+        }
+
+        /// <summary>The game appends its Return button after BuildPanel; dock it bottom-right.</summary>
+        private static void ScheduleDockReturn(string locationId)
+        {
+            ModHelper.Delay(Ids.ModId, 0.1f, () => DockReturnButton(locationId));
+        }
+
+        private static void DockReturnButton(string locationId)
+        {
+            try
+            {
+                CustomUIManager ui = CustomUIManager.Instance;
+                if (ui == null) return;
+
+                CustomUIWindow window = ui.GetWindow(PanelWindowId);
+                if (window == null) return;
+
+                RectTransform root = window.Rect;
+                if (root == null) return;
+
+                string label = null;
+                try { label = LocHelper.GetLocalizedUI("afterhour_return_action", System.Array.Empty<object>()); }
+                catch { }
+
+                Transform target = null;
+                foreach (UnityEngine.UI.Button button in root.GetComponentsInChildren<UnityEngine.UI.Button>(true))
+                {
+                    if (button == null) continue;
+                    TMPro.TextMeshProUGUI text = button.GetComponentInChildren<TMPro.TextMeshProUGUI>(true);
+                    if (text == null || string.IsNullOrEmpty(text.text)) continue;
+                    if (!string.IsNullOrEmpty(label) && text.text.Trim() != label.Trim()) continue;
+                    target = button.transform;
+                    break;
+                }
+
+                if (target == null && window.ContentRoot != null && window.ContentRoot.childCount > 0)
+                    target = window.ContentRoot.GetChild(window.ContentRoot.childCount - 1);
+
+                RectTransform rect = target as RectTransform;
+                if (rect == null) return;
+
+                rect.SetParent(root, false);
+                rect.anchorMin = new Vector2(1f, 0f);
+                rect.anchorMax = new Vector2(1f, 0f);
+                rect.pivot = new Vector2(1f, 0f);
+                rect.anchoredPosition = new Vector2(-16f, 16f);
+                rect.SetAsLastSibling();
+
+                Log.Info("location " + locationId + ": return button docked bottom-right");
+            }
+            catch (Exception ex)
+            {
+                Log.Warn("dock return button: " + ex.Message);
+            }
         }
 
         private static void Rebuild(LocationDef def)

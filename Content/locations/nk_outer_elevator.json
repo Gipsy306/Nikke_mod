@@ -7,6 +7,75 @@
     "background": "nk_elevator_bg",
     "image": "nk_thumb_elevator",
     "enterIf": "servedtoday<=6",
-    "enterBlockedText": "loc.nk_outer_elevator.blocked"
+    "enterBlockedText": "loc.nk_outer_elevator.blocked",
+    "scavenge": {
+      "attempts": 6,
+      "injuryChance": 10,
+      "injuryChancePerUse": 7,
+      "majorInjuryShare": 20,
+      "destinations": [
+        {
+          "id": "desert",
+          "label": "荒漠",
+          "background": "nk_desert_bg",
+          "thumb": "nk_thumb_desert",
+          "desc": "沙丘与废弃钻井。金属、线材和少量补给。",
+          "findText": "在荒漠发现了{item}×{count}",
+          "nothingText": "风卷着沙，什么也没有找到。",
+          "nothingChance": 30,
+          "loot": [
+            { "item": "scrap_metal", "weight": 20, "min": 1, "max": 2 },
+            { "item": "nuts_metal", "weight": 16, "min": 1, "max": 2 },
+            { "item": "wire", "weight": 12, "min": 1, "max": 2 },
+            { "item": "bandage_item", "weight": 8, "min": 1, "max": 1 },
+            { "item": "nk_core_dust", "weight": 5, "min": 1, "max": 1 },
+            { "item": "nk_broken_core", "weight": 3, "min": 1, "max": 1 }
+          ]
+        },
+        {
+          "id": "industry",
+          "label": "废弃工业区",
+          "background": "nk_industry_bg",
+          "thumb": "nk_thumb_industry",
+          "desc": "锈蚀的厂房与管线。工具和可拆的零件更多。",
+          "findText": "在废弃工业区发现了{item}×{count}",
+          "nothingText": "锈蚀的机器间什么也没有。",
+          "nothingChance": 25,
+          "loot": [
+            { "item": "scrap_metal", "weight": 18, "min": 1, "max": 3 },
+            { "item": "screwdriver", "weight": 10, "min": 1, "max": 1 },
+            { "item": "mouse_trap", "weight": 8, "min": 1, "max": 2 },
+            { "item": "wire_cutter", "weight": 5, "min": 1, "max": 1 },
+            { "item": "welder", "weight": 3, "min": 1, "max": 1 },
+            { "item": "nk_broken_core", "weight": 5, "min": 1, "max": 1 },
+            { "item": "nk_core_dust", "weight": 3, "min": 1, "max": 1 }
+          ]
+        },
+        {
+          "id": "coast",
+          "label": "海边",
+          "background": "nk_coast_bg",
+          "thumb": "nk_thumb_coast",
+          "desc": "月光下的海岸，浪声很静。还没有找到安全的路线。",
+          "locked": true,
+          "findText": "在海边发现了{item}×{count}",
+          "nothingText": "潮水退去，什么也没有留下。",
+          "nothingChance": 30,
+          "loot": []
+        },
+        {
+          "id": "lava",
+          "label": "岩浆地带",
+          "background": "nk_lava_bg",
+          "thumb": "nk_thumb_lava",
+          "desc": "熔岩与断裂的残骸，热浪逼人，暂时无法靠近。",
+          "locked": true,
+          "findText": "在岩浆地带发现了{item}×{count}",
+          "nothingText": "热浪让人无法久留。",
+          "nothingChance": 35,
+          "loot": []
+        }
+      ]
+    }
   }
 ]

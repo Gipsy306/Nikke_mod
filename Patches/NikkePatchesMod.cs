@@ -40,6 +40,7 @@ namespace Nikke.Patches
                 applied += TryPatchTypeLabels();
                 applied += TryPatchInlineTypeChip();
                 applied += TryPatchServedCounter();
+                applied += TryPatchDoubleClickOnly();
 
                 Debug.Log("[Nikke.Patches] companion loaded, " + applied + " patch(es) applied");
             }
@@ -97,6 +98,37 @@ namespace Nikke.Patches
             catch (Exception ex)
             {
                 Debug.LogWarning("[Nikke.Patches] type label patch failed: " + ex.Message);
+                return 0;
+            }
+        }
+
+        /// <summary>
+        /// Doc/image items must open on a double click only. activateDefault keeps the
+        /// double-click path alive, but it also feeds two single-click handlers
+        /// (ItemDefaultActivateHandler and OnEventRelease -> ClickAction). This prefix
+        /// rejects those callers for items tagged nk_double_activate; the context menu
+        /// and real double clicks are unaffected.
+        /// </summary>
+        private int TryPatchDoubleClickOnly()
+        {
+            try
+            {
+                MethodInfo target = AccessTools.Method(typeof(GameItem), "ActivateSlotItem", Type.EmptyTypes);
+                if (target == null)
+                {
+                    Debug.LogWarning("[Nikke.Patches] skip: GameItem.ActivateSlotItem not found");
+                    return 0;
+                }
+
+                MethodInfo prefix = AccessTools.Method(
+                    typeof(CompanionPatches), nameof(CompanionPatches.ActivateDoubleClickPrefix));
+
+                _harmony.Patch(target, prefix: new HarmonyMethod(prefix));
+                return 1;
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("[Nikke.Patches] double-click gate failed: " + ex.Message);
                 return 0;
             }
         }
@@ -182,6 +214,11 @@ namespace Nikke.Patches
         private const string MechanicTable = "Mechanic";
         private const string TypePrefix = "type_";
         private const string CustomTypePrefix = "type_nk_";
+        private const string ClientNameTable = "ClientName";
+        private const string ClientNamePrefix = "nk_";
+        private const string DoubleClickTag = "nk_double_activate";
+        private static float _lastActivateTime;
+        private static string _lastActivateId = "";
         private const string ModId = "nikke";
         private const string TooltipTag = "nk_rapture_part";
         private const string ServedCountKey = "state.counter.served_today";
@@ -194,20 +231,27 @@ namespace Nikke.Patches
         {
             try
             {
-                if (!string.Equals(__0, MechanicTable, StringComparison.OrdinalIgnoreCase)) return;
                 if (string.IsNullOrEmpty(__1)) return;
-                // Only this mod's own namespace: asking ModHelper about vanilla keys
-                // (type_document, type_food, ...) logs a "localization key not found"
-                // warning for every tooltip and must not happen.
-                if (!__1.StartsWith(CustomTypePrefix, StringComparison.OrdinalIgnoreCase)) return;
 
-                // If the MAIN mod's own CSV defines this key, that text is what we
-                // want, whatever the vanilla table returned. Depending on the Unity
-                // localization version the miss comes back as the key itself, an
-                // empty string, or "Translation Error 'type_...' in Mechanic".
-                string label = ModHelper.GetLocalized(ModId, __1, null);
+                // Mechanic: our custom item categories (type_nk_*).
+                // ClientName: phone-book / customer names (nk_client_*).
+                // Asking ModHelper about vanilla keys would log a missing-key warning
+                // for every lookup, so only this mod's namespace is considered.
+                string csvKey = null;
+                if (string.Equals(__0, MechanicTable, StringComparison.OrdinalIgnoreCase))
+                {
+                    if (__1.StartsWith(CustomTypePrefix, StringComparison.OrdinalIgnoreCase)) csvKey = __1;
+                }
+                else if (string.Equals(__0, ClientNameTable, StringComparison.OrdinalIgnoreCase))
+                {
+                    if (__1.StartsWith(ClientNamePrefix, StringComparison.OrdinalIgnoreCase)) csvKey = "client." + __1;
+                }
+
+                if (csvKey == null) return;
+
+                string label = ModHelper.GetLocalized(ModId, csvKey, null);
                 if (string.IsNullOrEmpty(label)) return;
-                if (string.Equals(label, __1, StringComparison.Ordinal)) return;
+                if (string.Equals(label, csvKey, StringComparison.Ordinal)) return;
                 if (string.Equals(label, __result, StringComparison.Ordinal)) return;
 
                 __result = label;
@@ -295,6 +339,60 @@ namespace Nikke.Patches
             finally
             {
                 _renderingTypeRow = false;
+            }
+        }
+
+        /// <summary>
+        /// Blocks ActivateSlotItem when it comes from a single-click handler and the
+        /// item opted into double-click-only activation.
+        /// </summary>
+        internal static bool ActivateDoubleClickPrefix(GameItem __instance)
+        {
+            try
+            {
+                if (__instance == null) return true;
+                if (!__instance.IsTag(DoubleClickTag)) return true;
+
+                var stack = new System.Diagnostics.StackTrace();
+                bool doubleClick = false;
+                bool singleClick = false;
+
+                for (int i = 0; i < stack.FrameCount; i++)
+                {
+                    string name = stack.GetFrame(i)?.GetMethod()?.Name;
+                    if (string.IsNullOrEmpty(name)) continue;
+
+                    if (name == "DoubleClickAction") doubleClick = true;
+                    else if (name == "OnEventRelease" || name == "OnEventPress") singleClick = true;
+                }
+
+                bool allow;
+                if (doubleClick) allow = true;
+                else if (singleClick)
+                {
+                    // Some grids (the counters) never call DoubleClickAction: every
+                    // click arrives through a single-click handler. Treat two quick
+                    // clicks on the same item as a double click so those grids work.
+                    string id = __instance.identifier ?? "";
+                    float now = Time.unscaledTime;
+                    bool second = now - _lastActivateTime <= 0.35f
+                                  && string.Equals(id, _lastActivateId, StringComparison.Ordinal);
+
+                    _lastActivateTime = now;
+                    _lastActivateId = id;
+                    allow = second;
+                }
+                else allow = true;
+
+                // Visible in Player.log so a "nothing happens" report can be diagnosed.
+                Debug.Log("[Nikke.Patches] activate gate " + __instance.identifier
+                          + " dbl=" + doubleClick + " sgl=" + singleClick + " allow=" + allow);
+                return allow;
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("[Nikke.Patches] activate gate: " + ex.Message);
+                return true;
             }
         }
     }

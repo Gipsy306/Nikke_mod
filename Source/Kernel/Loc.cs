@@ -205,6 +205,31 @@ namespace Nikke
 
         // ---- naming conventions used by the content pipeline ------------------
         public static string ItemName(string id, string fallback = null) => Or("item." + id + ".name", fallback ?? id);
+
+        /// <summary>
+        /// Display name for any item id: our CSV/JSON first, then the game's own
+        /// localized item name (vanilla ids), then the raw id. Vanilla loot would
+        /// otherwise show as "scrap_metal" in our panels.
+        /// </summary>
+        public static string ItemDisplayName(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return "";
+
+            string ours = Or("item." + id + ".name", null);
+            if (!string.IsNullOrEmpty(ours)) return ours;
+
+            try
+            {
+                string game = LocHelper.GetLocalizedItem(id, null);
+                if (!string.IsNullOrEmpty(game)) return game;
+            }
+            catch (Exception ex)
+            {
+                Log.Debug("item display name " + id + ": " + ex.Message);
+            }
+
+            return id;
+        }
         public static string ItemDesc(string id, string fallback = null) => Or("item." + id + ".desc", fallback);
         public static string ItemFlavor(string id, string fallback = null) => Or("item." + id + ".flavor", fallback);
         public static string MachineName(string id, string fallback = null) => Or("machine." + id + ".name", fallback ?? id);

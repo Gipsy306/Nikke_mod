@@ -43,6 +43,7 @@ namespace Nikke
         private static readonly Dictionary<string, ShopDef> ShopIndex = Index<ShopDef>();
         private static readonly Dictionary<string, PanelDef> PanelIndex = Index<PanelDef>();
         private static readonly Dictionary<string, DocDef> DocIndex = Index<DocDef>();
+        private static readonly Dictionary<DocDef, string> DocPaths = new Dictionary<DocDef, string>();
         private static readonly Dictionary<string, FactionDef> FactionIndex = Index<FactionDef>();
         private static readonly Dictionary<string, ArchetypeDef> ArchetypeIndex = Index<ArchetypeDef>();
 
@@ -70,7 +71,8 @@ namespace Nikke
             LoadInto("loot", Loot, LootIndex, d => d.Table, "table");
             LoadInto("shops", Shops, ShopIndex, d => d.Id, "id");
             LoadInto("panels", Panels, PanelIndex, d => d.Id, "id");
-            LoadInto("docs", Docs, DocIndex, d => d.Id, "id");
+            LoadInto("docs", Docs, DocIndex, d => d.Id, "id",
+                (doc, path) => DocPaths[doc] = path);
             LoadInto("factions", Factions, FactionIndex, d => d.Id, "id");
             LoadInto("archetypes", Archetypes, ArchetypeIndex, d => d.Id, "id");
 
@@ -79,6 +81,8 @@ namespace Nikke
             LoadList("upgrades", Upgrades);
             LoadList("scenarios", Scenarios);
             LoadList("perks", Perks);
+
+            ResolveDocBodies();
 
             Codex.Sort((a, b) => a.Order != b.Order ? a.Order.CompareTo(b.Order) : string.CompareOrdinal(a.Id, b.Id));
 
@@ -116,7 +120,7 @@ namespace Nikke
         }
 
         private static void LoadInto<T>(string folder, List<T> list, Dictionary<string, T> index,
-                                        Func<T, string> idOf, string idField)
+                                        Func<T, string> idOf, string idField, Action<T, string> onLoaded = null)
         {
             foreach (JsonLoader.File<T> file in JsonLoader.LoadFolder<T>(folder))
             {
@@ -136,6 +140,68 @@ namespace Nikke
                     }
                     index[id] = def;
                     list.Add(def);
+                    onLoaded?.Invoke(def, file.Path);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Resolves DocDef.BodyFile: a .md next to the doc's JSON (embedded via
+        /// Content/**/*.md). Body stays the short/fallback text; a bodyFile lets long
+        /// text live in an editable markdown file instead of a JSON string.
+        /// </summary>
+        private static void ResolveDocBodies()
+        {
+            foreach (DocDef doc in Docs)
+            {
+                if (doc == null) continue;
+                if (!DocPaths.TryGetValue(doc, out string source)) continue;
+
+                int slash = source.LastIndexOf('/');
+                string dir = slash > 0 ? source.Substring(0, slash + 1) : "";
+                string fileName = slash >= 0 ? source.Substring(slash + 1) : source;
+                int dot = fileName.LastIndexOf('.');
+                string baseName = dot > 0 ? fileName.Substring(0, dot) : fileName;
+
+                // 1) explicit bodyFile (relative to this JSON, or / = Content root)
+                // 2) automatic: <json name>.md next to the JSON, then <doc id>.md.
+                // That way long text just lives next to its JSON with no extra field.
+                var candidates = new List<string>();
+                if (!string.IsNullOrEmpty(doc.BodyFile))
+                {
+                    candidates.Add(doc.BodyFile.StartsWith("/", StringComparison.Ordinal)
+                        ? doc.BodyFile.TrimStart('/')
+                        : dir + doc.BodyFile.Replace('\\', '/').TrimStart('/'));
+                }
+                else
+                {
+                    candidates.Add(dir + baseName + ".md");
+                    if (!string.Equals(baseName, doc.Id, StringComparison.OrdinalIgnoreCase))
+                        candidates.Add(dir + doc.Id + ".md");
+                }
+
+                bool explicitFile = !string.IsNullOrEmpty(doc.BodyFile);
+                bool loaded = false;
+                foreach (string relative in candidates)
+                {
+                    string text = JsonLoader.ReadContentText(relative);
+                    if (string.IsNullOrEmpty(text)) continue;
+
+                    doc.Body = text;
+                    loaded = true;
+                    Log.Info("doc " + doc.Id + ": body loaded from " + relative + " (" + text.Length + " chars)");
+                    break;
+                }
+
+                if (!loaded && explicitFile)
+                {
+                    Log.Error("doc '" + doc.Id + "': bodyFile '" + doc.BodyFile + "' not found (looked for "
+                              + string.Join(", ", candidates.ToArray())
+                              + "). Check that Content/**/*.md is embedded.");
+                }
+                else if (!loaded)
+                {
+                    Log.Debug("doc " + doc.Id + ": no .md next to " + source + ", using inline body");
                 }
             }
         }
@@ -158,7 +224,7 @@ namespace Nikke
             Loot.Clear(); LootIndex.Clear();
             Shops.Clear(); ShopIndex.Clear();
             Panels.Clear(); PanelIndex.Clear();
-            Docs.Clear(); DocIndex.Clear();
+            Docs.Clear(); DocIndex.Clear(); DocPaths.Clear();
             Factions.Clear(); FactionIndex.Clear();
             Archetypes.Clear(); ArchetypeIndex.Clear();
 

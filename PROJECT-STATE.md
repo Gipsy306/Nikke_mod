@@ -3,7 +3,7 @@
 > **这份文件是唯一的「当前事实」。** 新会话接手时先读它，再读 `README.md` 与 `Docs/`。
 > 任何结构性改动（新增系统、改 schema、改存档键）都要回来更新这里。
 >
-> 最后更新：0.6.25 · 2026-11-29 · 状态：**电梯美术 + 场所面板去关闭键，构建/解析通过；待实机**
+> 最后更新：0.6.39 · 2026-11-30 · 状态：**名片窗口 1/4 可拖动（屏幕内）**
 
 ---
 
@@ -11,7 +11,7 @@
 
 一个给《Probably Stolen》用的**内容框架**（内核 + 系统 + 纯 JSON 内容 + 自定义 UI + 工具链），
 外加**第一批真实内容**：两个莱彻素材物品（芯尘、破碎核心）和一位白天供应商 iDoll海。
-线上版本 **0.6.25**：外缘区电梯接上背景与缩略图；夜间场所面板不再有关闭按钮/Esc，只能走返回键。
+线上版本 **0.6.39**：名片窗口 310×186，可拖动且限制在屏幕内；其余同 0.6.38。
 新增士兵 OW 示例（A/B 选择 → 免费破碎核心 → 次日回顾 + 预算收购）。0.7 的类型行实验已整体撤销。
 
 不改游戏本体；主 DLL 不声明任何能力（不弹信任框）；可上创意工坊。
@@ -22,6 +22,20 @@
 
 | 版本 | 内容 | 验证状态 |
 | --- | --- | --- |
+| 0.6.39 | 名片窗口可拖动（`ImageViewerDragHandler`，限制在屏幕内） | 构建 + 解析通过；待实机 |
+| 0.6.38 | 名片窗口 1/4（310×186，X 22×22）；缩略图 23×14 居中留边，仍占 2×1 | 构建 + 解析通过；待实机 |
+| 0.6.37 | 名片=窗口大小图片（620×372，X 在图片右上角）；柜台双击兜底（伴生层 0.1.6） | 构建 + 解析通过；待实机 |
+| 0.6.36 | 名片改回整图全屏查看（`showImage`，96%×94%，X/Esc） | 已调整为窗口大小 |
+| 0.6.35 | 名片卡片面板（`ItemDef.card`，王冠裁切素材，X/Esc） | 已撤销，改为整图 |
+| 0.6.34 | 双击限定（`nk_double_activate` + 伴生层 0.1.5）；图片全屏层（X/Esc）；文档 Esc | 构建 + 解析通过；待实机 |
+| 0.6.33 | 名片 2×1 + 柜台摆放；看图窗/笔记本窗去按钮；`ClientName` 名字补丁（伴生层 0.1.4） | 构建 + 解析通过；待实机 |
+| 0.6.32 | 金（第三天）＋名片（1×2、双击看大图）＋电话联系人 666666＋电话对话＋科技面板 | 实机确认（名字/占格/摆放问题，0.6.33 修） |
+| 0.6.31 | 文档 .md 自动按同名 JSON 查找（无需字段）；`bodyFile` 改为可选覆盖 | 构建 + 解析通过；待实机 |
+| 0.6.30 | 文档 `bodyFile`（外置 .md，嵌入 DLL）；笔记本正文迁移；verify 打印 doc 字符数 | 构建 + 解析通过；待实机 |
+| 0.6.29 | 电梯卡片（缩略图/悬停简介/未解锁）＋一晚一趟；搜索返回外缘区；返回键停靠右下角 | 构建 + 解析通过；待实机 |
+| 0.6.28 | 战利品改为非玩家所有后进暂存格；电梯面板隐藏/恢复；物品名用 GameItem.name；修重复提示 | 实机确认（暂存格/流程仍待观察，0.6.29 继续调整） |
+| 0.6.27 | 搜索改为独立窗口；战利品逐件生成；物品名走游戏本地化；场所动作不再重建面板（返回键保留） | 实机确认（暂存格/名称/UI 流程仍有问题，0.6.28 修） |
+| 0.6.26 | 地面拾荒：两处目的地、背景切换、体力/受伤、战利品进地面暂存格；面板居中 | 实机确认（发现数量/物品名/返回键问题，0.6.27 修） |
 | 0.6.25 | 电梯背景 `nk_elevator_bg` + 缩略图 `nk_thumb_elevator`；场所面板隐藏关闭键并禁用 Esc | 构建 + 解析通过；待实机 |
 | 0.6.24 | `servedtoday` 改为离店计数（伴生层 `DismissCurrentClient` 前置），队列长度不再影响 | 构建 + 解析通过；待实机 |
 | 0.6.23 | 夜间场所 `nk_outer_elevator` + `enterIf` / `servedtoday` + `DayStats`；笔记本改右键打开；空场所只留返回 | 实机确认（发现队列误判，0.6.24 修） |
@@ -124,7 +138,7 @@ Nikke_mod\
                           factions/shops + visitor-soldier-ow
   Textures\Items\         9 张：3 物品图标 + 顾客立绘（iDoll海 / 士兵OW / 引导者 / 游荡者）；
                           访客立绘也可用同一张图兼任行走图
-  Textures\Paper\         2 张：nk_elevator_bg（1920×1080 舞台）+ nk_thumb_elevator（480×270 卡片）
+  Textures\Paper\         10 张：电梯 / 荒漠 / 工业区 / 海边 / 岩浆的 1920×1080 舞台 + 5 张 480×270 卡片
   Docs\                   01 架构 / 02 内容 / 03 UI与机器 / 04 Harmony与兼容 /
                           05 构建发布 / 06 路线 / 07 白天访客 / 08 开始你的内容包 /
                           09 内容组织（子目录与剧情 NPC 拆分）
@@ -193,19 +207,19 @@ powershell -ExecutionPolicy Bypass -File Nikke_mod\Patches\build.ps1
 
 ## 6. 内容清单
 
-当前 **13 条定义**（`verify.ps1` 应输出 `RESULT OK (total 13)`）：
+当前 **18 条定义**（`verify.ps1` 应输出 `RESULT OK (total 18)`）：
 
 | 类别 | id | 说明 |
 | --- | --- | --- |
 | items | `nk_core_dust` | 芯尘，JUNK + RARE，价值 200，2×2，图标 32×32 |
 | items | `nk_broken_core` | 破碎核心，MATERIAL + RARE，价值 120，3×3，图标 48×48 |
 | items | `nk_notebook` | 笔记本，DOCUMENT，价值 60，2×2，图标 32×32；`read: "nk_notebook"` → 双击**不消耗**、打开阅读窗口 |
-| docs | `nk_notebook` | 笔记本正文（标题/副标题/正文/落款），由物品 `read` 指向 |
+| docs | `nk_notebook` | 笔记本正文在 `Content/docs/nk_notebook.md`（与 JSON 同名自动加载），由物品 `read` 指向 |
 | visitors | `nk_idoll_ocean` | iDoll海，`basedOn: nk_nikke`，普通顾客 / `sellNoBuy`；第 1 夜起每 2 夜到店，可请走；`wholesaleDiscount: -90`（一折），`stock` 把芯尘×3、`bandage_item`×4 摆到外部柜台 |
 | visitors | `nk_soldier_ow` | 士兵 OW 前两次到店，**`basedOn: nk_nikke`**，特殊顾客 / `intent: buy` / **`ui: "bubbles"`**；`firstOfDay`，`if: counter:visitor.nk_soldier_ow.visits<2`，预算 300–600；对话树见下 |
 | visitors | `nk_soldier_ow_supply` | 士兵 OW 的日常班次：普通顾客，`basedOn: nk_nikke`，`if: counter:visitor.nk_soldier_ow.visits>=2`，`minDay 3` + `cooldownDays 2`（第 3、5、7… 天来），只说「我又来补给了。」，预算与收购范围同上 |
 | npcs | `nk_soldier_ow` | 白天专用对话（`location: ""`），入口 `intro` 三个变体：首次 A/B 提问、选 A 后次日回顾、选 B 后次日回顾 |
-| locations | `nk_outer_elevator` | 外缘区电梯（通往地面）：`enterIf: "servedtoday<=6"`，超过 6 位顾客只能看到「你来的太迟了……」+ 返回；背景 `nk_elevator_bg`、卡片 `nk_thumb_elevator`；面板隐藏关闭键 |
+| locations | `nk_outer_elevator` | 外缘区电梯（通往地面）：`enterIf: "servedtoday<=6"`；面板可选荒漠 / 废弃工业区，各自换背景 `nk_desert_bg` / `nk_industry_bg`；`scavenge` 配置每日 6 次、受伤概率递增、战利品进地面暂存格；无关闭键 |
 | visitors | `nk_guide_1` | 外缘区引导者，`basedOn: lower`，特殊顾客 / `intent: dialogue` / `ui: bubbles`；`firstOfDay` + `once`，五段对话，最后一节点 `leave: true`，`onLeave: ["place:nk_notebook"]` 在柜台上留下笔记本 |
 | npcs | `nk_guide_1` | 五段引导对话（`intro` → `g2` → `g3` → `g4` → `g5`，前四段各带一个「……」选项，最后一段自动离店） |
 | archetypes | `nk_nikke` | 自定义顾客身份「妮姬」：基线 `lower`，`faction: FACTION_NIKKE`，标签 `NIKKE` + `SPEAKS_INFORMAL`，默认收购 FOOD / BASIC_MATERIAL / `nk_rapture_part` |
@@ -374,7 +388,7 @@ visitor.<visitorId>.visits   到访次数
 ## 11. 新会话接手清单
 
 1. 读本文件 → `README.md` → 写内容读 `Docs/08`，写系统读 `Docs/03`。
-2. `powershell -File Tools\verify.ps1` 应输出 `total 13` / `RESULT OK`（默认路径已修）。
+2. `powershell -File Tools\verify.ps1` 应输出 `total 18` / `RESULT OK`（默认路径已修）。
 3. `Tools\build.ps1` 应 0 错误并部署到 `Mods\Nikke`。
 4. 改动前先看第 4 节的设计约束；改完更新本文件第 2、6、8、10 节。
 5. 实机验证前提醒用户**完全退出游戏**，再启动，并让他贴 `[Nikke]` 日志行。

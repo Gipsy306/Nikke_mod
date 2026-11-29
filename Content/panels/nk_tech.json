@@ -1,0 +1,20 @@
+[
+  {
+    "id": "nk_tech",
+    "title": "科技",
+    "subtitle": "金提供的技术清单",
+    "width": 640,
+    "height": 520,
+    "rows": [
+      { "kind": "header", "text": "已接入" },
+      { "kind": "label", "text": "金留下的联系方式，以及几张没画完的设计图。" },
+      { "kind": "separator" },
+      { "kind": "header", "text": "研究中的方向" },
+      { "kind": "label", "text": "· 地面电梯的通行权限" },
+      { "kind": "label", "text": "· 更轻的背包结构" },
+      { "kind": "label", "text": "· 妮姬零件的稳定供电" },
+      { "kind": "separator" },
+      { "kind": "warning", "text": "这些图纸还只是草图，等你弄到材料再说。" }
+    ]
+  }
+]

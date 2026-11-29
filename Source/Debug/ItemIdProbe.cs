@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -63,6 +63,48 @@ namespace Nikke
             foreach (string keyword in Keywords)
                 if (lower.Contains(keyword)) return true;
             return false;
+        }
+
+        /// <summary>
+        /// Dumps every vanilla item id with the game's own localized name
+        /// ("scrap_metal = 废金属"), i.e. the id → 中文 table used by our panels.
+        /// </summary>
+        public static void DumpAllNames()
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine("VANILLA ITEM IDS + LOCALIZED NAMES");
+
+            int count = 0;
+            try
+            {
+                List<string> classes = DirectoryMaster.GetDictionaryClassNameList<GameItem>();
+                if (classes != null)
+                {
+                    foreach (string className in classes)
+                    {
+                        List<string> ids = DirectoryMaster.GetIdentifierList<GameItem>(className);
+                        if (ids == null) continue;
+
+                        foreach (string id in ids)
+                        {
+                            if (string.IsNullOrEmpty(id)) continue;
+                            string name = "";
+                            try { name = LocHelper.GetLocalizedItem(id, null); }
+                            catch { }
+                            sb.AppendLine("  " + id + " = " + name);
+                            count++;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                sb.AppendLine("  failed: " + ex.Message);
+            }
+
+            sb.AppendLine("  total: " + count);
+            Log.Info(sb.ToString());
+            Toast.Show("Item id/name table written to the log (" + count + ")");
         }
 
         /// <summary>True when SpawnItem produced the game's "unknown" placeholder.</summary>

@@ -51,16 +51,22 @@ namespace Nikke
             bool healing = def.Healing;
             List<string> effects = def.OnUse;
             string readable = def.Read;
+            string image = def.ShowImage;
             bool hasRead = !string.IsNullOrEmpty(readable);
+            bool hasImage = !string.IsNullOrEmpty(image);
 
-            if (!healing && !hasRead && (effects == null || effects.Count == 0)) return;
+            if (!healing && !hasRead && !hasImage && (effects == null || effects.Count == 0)) return;
 
-            // Readable items are opened on purpose: the game's own right-click menu
-        // (activated because may/can are set) or a double-click when the
-        // "single click activate" option is off. activateDefault stays false so a
-        // single click or a drag never opens the document.
+            // Read/image items open on a DOUBLE click only. activateDefault keeps
+            // the double-click path working under every option combination; the
+            // companion layer filters out the single-click handlers via the tag.
+            if (hasRead || hasImage)
+            {
+                item.activateDefault = true;
+                item.EnableTag("nk_double_activate");
+            }
 
-        item.mayActivateSlotItemFunc = (it, _, _) =>
+            item.mayActivateSlotItemFunc = (it, _, _) =>
             {
                 if (!GeneralHelper.IsItemOwned(it)) return false;
                 if (healing && !Game.Wounded()) return false;
@@ -74,13 +80,21 @@ namespace Nikke
 
             item.onActivateSlotItemFunc = (it, _, _) =>
             {
-                // Readable items open their document and stay in the inventory:
-                // a notebook is something you can pick up and read again.
+                // Readable/image items stay in the inventory: you can look again.
                 if (hasRead)
                 {
                     Log.Debug("readable item activated: " + (it == null ? "?" : it.identifier)
                               + " -> doc " + readable);
                     Documents.Open(readable);
+                    if (effects != null && effects.Count > 0) Effects.Run(effects);
+                    return;
+                }
+
+                if (hasImage)
+                {
+                    Log.Debug("image item activated: " + (it == null ? "?" : it.identifier)
+                              + " -> " + image);
+                    ImageViewerWindow.Open(image, it == null ? "" : it.name);
                     if (effects != null && effects.Count > 0) Effects.Run(effects);
                     return;
                 }

@@ -48,6 +48,12 @@ namespace Nikke
         /// their usual "destroy after use" behaviour is skipped.
         /// </summary>
         public string Read;
+
+        /// <summary>
+        /// Paper sprite key (Textures/Paper/) shown full-size when activated -
+        /// documents, business cards, photos. Does not consume the item.
+        /// </summary>
+        public string ShowImage;
     }
 
     // ---------------------------------------------------------------------
@@ -368,6 +374,12 @@ namespace Nikke
         /// <summary>Localization key (or raw text) shown when <see cref="EnterIf"/> fails.</summary>
         public string EnterBlockedText;
 
+        /// <summary>
+        /// Optional surface-scavenging block. When present the location panel gets
+        /// destination buttons and a Search action instead of the generic action list.
+        /// </summary>
+        public ScavengeDef Scavenge;
+
         public string Ambience;             // optional Sounds/ key
 
         /// <summary>
@@ -435,6 +447,8 @@ namespace Nikke
         public string Title;
         public string Subtitle;
         public string Body;                 // "\\n" for line breaks
+        /// <summary>Optional .md next to this doc JSON; loaded at startup and used as Body.</summary>
+        public string BodyFile;
         public string Footer;
         public string Unlock = "always";
     }
@@ -549,6 +563,70 @@ namespace Nikke
         public string Desc;
         public int Start;                   // starting standing, default 0
         public string Color;                // optional hex, reserved for UI
+    }
+
+    // ---------------------------------------------------------------------
+    // surface scavenging
+    // ---------------------------------------------------------------------
+
+    /// <summary>
+    /// Destinations the player can scavenge after taking the elevator up, plus the
+    /// stamina/danger rules shared by all of them.
+    /// </summary>
+
+    internal sealed class ScavengeDef
+    {
+        /// <summary>Searches allowed per day (resets when the day changes).</summary>
+        public int Attempts = 6;
+
+        /// <summary>Injury chance (percent) on the first search of the day.</summary>
+        public int InjuryChance = 10;
+
+        /// <summary>Added to the injury chance for each search already done today.</summary>
+        public int InjuryChancePerUse = 7;
+
+        /// <summary>Percent of injuries that are major instead of minor.</summary>
+        public int MajorInjuryShare = 20;
+
+        public List<ScavengeDestinationDef> Destinations = new List<ScavengeDestinationDef>();
+    }
+
+    internal sealed class ScavengeDestinationDef
+    {
+        public string Id;
+        public string Label;
+
+        /// <summary>Paper sprite key (Textures/Paper/) used as the stage background.</summary>
+        public string Background;
+
+        /// <summary>Paper sprite key for the elevator travel card.</summary>
+        public string Thumb;
+
+        /// <summary>Short hover description shown on the destination card.</summary>
+        public string Desc;
+
+        /// <summary>Locked destinations are listed but cannot be entered yet.</summary>
+        public bool Locked;
+
+        /// <summary>Optional condition that unlocks the destination (false = locked).</summary>
+        public string UnlockIf;
+
+        /// <summary>Message templates; {where} {item} {count} are replaced.</summary>
+        public string FindText = "在{where}发现了{item}×{count}";
+        public string NothingText = "什么也没有找到。";
+
+        /// <summary>Percent chance a search finds nothing (rolled after injuries).</summary>
+        public int NothingChance = 25;
+
+        public List<ScavengeLootDef> Loot = new List<ScavengeLootDef>();
+    }
+
+    internal sealed class ScavengeLootDef
+    {
+        public string Item;
+        public int Weight = 10;
+        public int Min = 1;
+        public int Max = 1;
     }
 
     // ---------------------------------------------------------------------

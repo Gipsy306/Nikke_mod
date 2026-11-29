@@ -70,6 +70,23 @@ class Program
             Console.WriteLine("  " + fieldName.PadRight(10) + " = " + count);
         }
 
+        // Doc bodies may come from a sibling .md (DocDef.BodyFile); show what the
+        // loader actually ended up with so a missing/misembedded file fails verify.
+        var docsField = db.GetField("Docs", BindingFlags.Public | BindingFlags.Static);
+        if (docsField?.GetValue(null) is IEnumerable docDefs)
+        {
+            foreach (object doc in docDefs)
+            {
+                if (doc == null) continue;
+                Type type = doc.GetType();
+                string id = type.GetField("Id")?.GetValue(doc) as string;
+                string bodyFile = type.GetField("BodyFile")?.GetValue(doc) as string;
+                string body = type.GetField("Body")?.GetValue(doc) as string;
+                Console.WriteLine("  doc body: " + id + " bodyFile=" + (bodyFile ?? "-")
+                                  + " chars=" + (body == null ? 0 : body.Length));
+            }
+        }
+
         Console.WriteLine(total > 0
             ? "RESULT OK (total " + total + ")"
             : (allowEmpty ? "RESULT OK (framework only, no content)" : "RESULT FAIL (nothing parsed)"));

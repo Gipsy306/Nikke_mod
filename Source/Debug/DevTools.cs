@@ -32,6 +32,22 @@ namespace Nikke
                 Toast.Show("Nikke state reset");
             });
             Debug("spawn readable items", SpawnReadables);
+            Debug("spawn image items", () =>
+            {
+                int count = 0;
+                foreach (ItemDef item in ContentDb.Items)
+                {
+                    if (string.IsNullOrEmpty(item.ShowImage)) continue;
+                    Inventory.Give(item.Id, 1);
+                    count++;
+                }
+                Toast.Show(count + " image item(s) added");
+            });
+            Debug("reset surface scavenge", () =>
+            {
+                SurfaceScavenging.ResetForTesting();
+                Toast.Show("surface scavenge reset");
+            });
             Debug("reset served today", () =>
             {
                 DayStats.SetServedToday(0);
@@ -47,6 +63,7 @@ namespace Nikke
             Debug("check item ids", CheckItemIds, tall: true);
             Debug("test vanilla stock", StockProbe.Run, tall: true);
             Debug("dump vanilla item ids", ItemIdProbe.Dump, tall: true);
+            Debug("dump item names (id=中文)", ItemIdProbe.DumpAllNames, tall: true);
             Debug("grid / shape probe", ShapeProbe.Run, tall: true);
         }
 

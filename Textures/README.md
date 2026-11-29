@@ -12,9 +12,12 @@ Textures/
 - 地点背景在 JSON 里写 `"background": "<key>"`，文件为 `<key>.jpg`；
   缩略图写 `"image": "nk_thumb_<key>"`。
 
+金相关素材：`Items/nk_jin_portrait.png` / `Items/nk_jin.png`（1024 立绘，兼行走图）、
+`Items/nk_jin_card.png`（**32×16，2×1** 名片图标）、`Paper/nk_jin_card_big.jpg`（1920×1152 大图）。
+
 当前 `Items/` 有 9 张图：3 个物品图标（芯尘 32×32、破碎核心 48×48、笔记本 32×32）
 + 顾客立绘（iDoll海、士兵OW、引导者 `nk_guide_1`、游荡者 `nk_wanderer`，后两位各有一张行走图副本）；
-`Paper/` 现有 2 张：`nk_elevator_bg.png`（1920×1080，电梯舞台）与 `nk_thumb_elevator.png`（480×270，夜间地图卡片）。
+`Paper/` 现有 6 张：电梯 / 荒漠 / 废弃工业区各一张 1920×1080 舞台（`nk_elevator_bg`、`nk_desert_bg`、`nk_industry_bg`），以及对应的 480×270 卡片（`nk_thumb_*`）。
 
 ## 新增素材（仅美术，还没有内容定义）
 

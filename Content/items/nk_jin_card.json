@@ -1,0 +1,12 @@
+[
+  {
+    "id": "nk_jin_card",
+    "name": "黑金名片",
+    "desc": "一张黑金配色名片，正面只印着一串数字：666666。",
+    "flavor": "背面有一串鎏金的小字：黑道女王部队。",
+    "type": "DOCUMENT",
+    "value": 0,
+    "stack": 1,
+    "showImage": "nk_jin_card_big"
+  }
+]

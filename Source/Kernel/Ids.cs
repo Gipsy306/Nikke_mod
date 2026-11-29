@@ -36,5 +36,7 @@ namespace Nikke
         public const string WindowShop = "nk_shop";
         public const string WindowDocument = "nk_document";
         public const string WindowToast = "nk_toast";
+        public const string WindowSurface = "nk_surface";
+        public const string WindowImage = "nk_image";
     }
 }

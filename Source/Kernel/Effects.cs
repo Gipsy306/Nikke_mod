@@ -58,6 +58,17 @@ namespace Nikke
             {
                 switch (verb.ToLowerInvariant())
                 {
+                    case "phone":
+                    {
+                        // Register a content phone contact. Only "nk_jin" for now;
+                        // the contact answers but stays out of the phone book until
+                        // the player calls it once.
+                        string who = (rest ?? "").Trim();
+                        if (who.Equals("nk_jin", StringComparison.OrdinalIgnoreCase)) PhoneSystem.EnsureJin();
+                        else Log.Warn("effect: unknown phone contact '" + who + "'");
+                        break;
+                    }
+
                     case "flag":
                     {
                         string name = rest;

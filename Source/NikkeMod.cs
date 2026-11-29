@@ -130,6 +130,7 @@ namespace Nikke
         private static void OnShutterOpened()
         {
             Log.Guard("day stats", DayStats.OnDayOpened);
+            Log.Guard("phone contact", PhoneSystem.EnsureJinIfMet);
         }
 
         private static void OnNightlyServices()

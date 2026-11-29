@@ -130,7 +130,7 @@ Nikke_mod\
                           09 内容组织（子目录与剧情 NPC 拆分）
   Tools\                  build / verify / validate / package / archive
                           / make_portrait / ContentProbe（解析校验器，已内置）
-  preview.png             工坊缩略图 512×512
+  preview.png             工坊缩略图 512×512（由 game.png 生成；源文件其实是 ICO）
   dist\                   打包产物（dist\Nikke\ + Nikke-<版本>.zip）
 
 Patches\     Harmony 伴生层：ID nikke_patches 0.1.3，部署到 Mods\nikke_patches；三个补丁

@@ -4,7 +4,7 @@
 > 回退经过与快照位置见 `PROJECT-STATE.md` 第 2 节「0.7 回退记录」。
 
 ## 0.6.25
-
+- MOD 封面换成 `game.png`（实际是 256×256 的 ICO，转成 PNG、黑底补角、放大到 512×512 后覆盖 `preview.png`）。
 - 外缘区电梯配上美术：`Textures/Paper/nk_elevator_bg.png`（1920×1080，进入后的舞台背景）
   与 `nk_thumb_elevator.png`（480×270，夜间地图「前往」卡片缩略图）。
 - 夜间场所面板**隐藏右上角关闭按钮并禁用 Esc**（`UiKit.HideCloseButton`）：

@@ -38,6 +38,8 @@ namespace Nikke
             foreach (string tag in def.Tags)
                 if (!string.IsNullOrEmpty(tag)) item.EnableTag(tag);
 
+            if (def.Module != null) InitModule(item, def.Module);
+
             if (def.Unique)
                 Log.Guard("unique " + def.Id, () => UniqueItemHelper.SetUniqueItemId(item, def.Id));
 
@@ -110,6 +112,36 @@ namespace Nikke
                 Effects.Run(effects);
                 if (it != null) it.Destroy();
             };
+        }
+
+        /// <summary>
+        /// Makes a content item a real module: module tag + type tag + the three
+        /// bonus percentages the machinery code reads. Without this an item only
+        /// looks like a module and cannot be inserted into a module bay.
+        /// </summary>
+        private static void InitModule(GameItem item, ModuleSpecDef spec)
+        {
+            string type = ModuleType(spec.Type);
+            ModuleHelper.InitModuleItem(item, type, spec.Performance, spec.Efficiency,
+                spec.Quality, false, "", Math.Max(1, spec.Tier));
+        }
+
+        private static string ModuleType(string type)
+        {
+            switch ((type ?? "").ToUpperInvariant())
+            {
+                case "HYDROPONIC": return ModuleHelper.MODULE_TYPE_HYDROPONIC;
+                case "ALARM": return ModuleHelper.MODULE_TYPE_ALARM;
+                case "FURNACE": return ModuleHelper.MODULE_TYPE_FURNACE;
+                case "NAVIGATION": return ModuleHelper.MODULE_TYPE_NAVIGATION;
+                case "HULL": return ModuleHelper.MODULE_TYPE_HULL;
+                case "PRINTER": return ModuleHelper.MODULE_TYPE_PRINTER;
+                case "CHEM": return ModuleHelper.MODULE_TYPE_CHEM;
+                case "EVAPORATOR": return ModuleHelper.MODULE_TYPE_EVAPORATOR;
+                case "SCAV_SCANNER": return ModuleHelper.MODULE_TYPE_SCAV_SCANNER;
+                case "DNA_MANIPULATOR": return ModuleHelper.MODULE_TYPE_DNA_MANIPULATOR;
+                default: return ModuleHelper.MODULE_TYPE_UNIVERSAL;
+            }
         }
 
         public static void Register(ModItemDirectory directory)

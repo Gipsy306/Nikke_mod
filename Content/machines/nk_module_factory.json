@@ -1,0 +1,55 @@
+[
+  {
+    "id": "nk_module_factory",
+    "name": "模组工厂",
+    "desc": "把可塑性植入材料和金属锭加工成模组部件。需要电力；模组舱里的配件质量越高，失败率越低。",
+    "flavor": "流水线不会停，只要还有电。",
+    "value": 1200,
+    "power": 10,
+    "speed": 100,
+    "progress": 300,
+    "inputWidth": 8,
+    "inputHeight": 4,
+    "outputWidth": 6,
+    "outputHeight": 4,
+    "modules": true,
+    "sprite": "nk_module_factory",
+    "spriteWorking": "nk_module_factory_on",
+    "spriteBroken": "nk_module_factory_broken",
+    "blackoutPenalty": 15,
+    "blackoutPenaltyMax": 60,
+    "failOutput": { "item": "scrap_metal", "count": 1 },
+    "manualName": "模组工厂 · 说明书",
+    "manualText": "电源：把电池放进电源格。\n推进器：1 可塑性植入材料 + 1 金属锭 → 2 个。\n高级增强器：2 可塑性植入材料 + 1 金属锭 → 1 个。\n在控制格选择产物；开工后不能切换。\n模组质量越高，失败率越低；断电会暂停生产并提高本次失败率。\n失败时只得到 1 块废金属。",
+    "modes": [
+      {
+        "id": "thruster",
+        "label": "模组推进器",
+        "inputs": [
+          { "item": "nk_implant_material", "count": 1 },
+          { "item": "metal_ingot", "count": 1 }
+        ],
+        "outputs": [
+          { "item": "nk_module_thruster", "count": 2 }
+        ],
+        "baseFailChance": 20,
+        "minFailChance": 0,
+        "qualityReduction": 1
+      },
+      {
+        "id": "enhancer",
+        "label": "高级增强器",
+        "inputs": [
+          { "item": "nk_implant_material", "count": 2 },
+          { "item": "metal_ingot", "count": 1 }
+        ],
+        "outputs": [
+          { "item": "nk_module_enhancer", "count": 1 }
+        ],
+        "baseFailChance": 55,
+        "minFailChance": 10,
+        "qualityReduction": 2
+      }
+    ]
+  }
+]

@@ -19,6 +19,22 @@ namespace Nikke
         public static void Register()
         {
             Debug("+500 credits", () => Game.Earn(500));
+            Debug("+100 favor", () =>
+            {
+                TechSystem.AddFavor(100);
+                Toast.Show("favor = " + TechSystem.Favor());
+            });
+            Debug("open tech tree", () => TechWindow.Open("nk_tech_tree"));
+            Debug("reset tech tree", () =>
+            {
+                TechSystem.ResetForTesting();
+                Toast.Show("tech nodes reset");
+            });
+            Debug("reset jin phone", () =>
+            {
+                PhoneSystem.ResetForTesting();
+                Toast.Show("jin phone reset (intro will play again)");
+            });
             Debug("reveal all locations", RevealAll);
             Debug("reset daytime visitors", () =>
             {
@@ -47,6 +63,51 @@ namespace Nikke
             {
                 SurfaceScavenging.ResetForTesting();
                 Toast.Show("surface scavenge reset");
+            });
+            Debug("injure self (test)", () =>
+            {
+                SurfaceScavenging.InjureForTesting();
+                Toast.Show("minor wound applied");
+            });
+            Debug("give 3 bandages", GiveBandages);
+            Debug("give module factory", () =>
+            {
+                GameItem machine = ModHelper.SpawnItem("nk_module_factory");
+                if (machine == null)
+                {
+                    Toast.Show("factory spawn failed");
+                    return;
+                }
+                ModHelper.SetItemOwnerShip(machine, true);
+                ModHelper.MoveItemToInventory(machine);
+                Toast.Show("module factory added");
+            });
+            Debug("give factory inputs", () =>
+            {
+                Inventory.Give("nk_implant_material", 6);
+                Inventory.Give("metal_ingot", 6);
+                Toast.Show("implant x6 + metal ingot x6");
+            });
+            Debug("give battery (100)", () =>
+            {
+                string[] ids =
+                {
+                    "battery100", "battery80", "battery60", "battery40", "battery20", "battery0",
+                    "battery_ext100", "battery_ext80", "battery",
+                };
+                foreach (string id in ids)
+                {
+                    bool exists;
+                    try { exists = DirectoryMaster.Has<GameItem>(id); }
+                    catch { exists = false; }
+                    if (!exists) continue;
+                    if (Inventory.Give(id, 1))
+                    {
+                        Toast.Show(id + " added");
+                        return;
+                    }
+                }
+                Toast.Show("no known battery id found");
             });
             Debug("reset served today", () =>
             {
@@ -82,6 +143,36 @@ namespace Nikke
             }
 
             Toast.Show(count + " readable item(s) added");
+        }
+
+        /// <summary>
+        /// Drops a few of the first medical item id the game actually knows, so the
+        /// surface-wound flow can be tested without waiting for a drop.
+        /// </summary>
+        private static void GiveBandages()
+        {
+            string[] ids =
+            {
+                "bandage_small", "bandage_stop_light_bleed", "bandage_stop_bleed",
+                "topical_bandage_small", "hemostatic_bandage_small", "bandage_fish",
+                "bandage", "med_box", "antitoxin",
+            };
+
+            foreach (string id in ids)
+            {
+                bool exists;
+                try { exists = DirectoryMaster.Has<GameItem>(id); }
+                catch { exists = false; }
+                if (!exists) continue;
+
+                if (Inventory.Give(id, 3))
+                {
+                    Toast.Show(id + " x3 added");
+                    return;
+                }
+            }
+
+            Toast.Show("no known medical id found");
         }
 
         /// <summary>

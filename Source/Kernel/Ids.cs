@@ -38,5 +38,6 @@ namespace Nikke
         public const string WindowToast = "nk_toast";
         public const string WindowSurface = "nk_surface";
         public const string WindowImage = "nk_image";
+        public const string WindowTech = "nk_tech_tree";
     }
 }

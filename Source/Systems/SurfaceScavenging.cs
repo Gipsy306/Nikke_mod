@@ -16,7 +16,6 @@ namespace Nikke
     {
         private const string UsedPrefix = "scav_used.";
         private const string DayKey = "scav_day";
-        private const string InjuredKey = "scav_injured_day";
         private const string ElevatorKey = "elevator_used_day";
 
         /// <summary>
@@ -31,7 +30,7 @@ namespace Nikke
             ScavengeDef scav = def.Scavenge;
             int day = Day();
 
-            if (Injured(day)) return "你身上有伤，今天无法继续搜索。";
+            if (Wounded) return "你身上有伤，先用背包里的药品处理一下再继续搜索。";
 
             int used = Used(def, day);
             if (used >= Math.Max(1, scav.Attempts)) return "你累得抬不起手了，今天没法再搜。";
@@ -52,7 +51,6 @@ namespace Nikke
                     Log.Warn("scavenge wound: " + ex.Message);
                 }
 
-                PlayerState.SetCounter(InjuredKey, day);
                 return major
                     ? "你在搜索中受了重伤，只能先回店里。"
                     : "你在搜索中受伤了，只能先回店里。";
@@ -151,13 +149,41 @@ namespace Nikke
             return Used(def, Day());
         }
 
-        public static bool InjuredToday => Injured(Day());
+        /// <summary>
+        /// The game's own "fresh wound" state. Using a healing item from the
+        /// backpack clears it (HealthData.OnHealingItemUsed), which is exactly the
+        /// check the vanilla dumping grounds uses - so treatment stays the player's
+        /// action instead of this mod scanning the inventory for medicine.
+        /// </summary>
+        public static bool Wounded
+        {
+            get
+            {
+                try
+                {
+                    PlayerStore store = PlayerStore.Instance;
+                    return store != null && store.healthData != null && store.healthData.isWoundedFresh;
+                }
+                catch
+                {
+                    return false;
+                }
+            }
+        }
 
         /// <summary>Debug: clear today's stamina/injury so the loop can be re-tested.</summary>
         public static void ResetForTesting()
         {
             PlayerState.SetCounter(DayKey, -1);
-            PlayerState.SetCounter(InjuredKey, -1);
+            try { Game.Heal(); }
+            catch (Exception ex) { Log.Warn("test heal: " + ex.Message); }
+        }
+
+        /// <summary>Debug: take a minor wound (isWoundedFresh = true), which blocks searching.</summary>
+        public static void InjureForTesting()
+        {
+            try { HealthData.ReceiveMinorWound(); }
+            catch (Exception ex) { Log.Warn("test wound: " + ex.Message); }
         }
 
         // ------------------------------------------------------------------
@@ -210,6 +236,5 @@ namespace Nikke
             PlayerState.SetCounter(UsedPrefix + def.Id, used);
         }
 
-        private static bool Injured(int day) => PlayerState.Counter(InjuredKey) == day;
     }
 }

@@ -11,6 +11,7 @@ namespace Nikke
     ///   rep:court,+5                change faction standing
     ///   heat:+10                    change mod heat
     ///   credit:+50                  add (or subtract) credits
+    ///   favor:+5                    add (or subtract) the mod's research favor
     ///   night:+1                    advance the mod counter of survived nights
     ///   give:nk_item,3              spawn items into the inventory
     ///   take:nk_item,3              remove items (silently does nothing if short)
@@ -26,6 +27,7 @@ namespace Nikke
     ///   open:journal|codex|status   open the journal on a page
     ///   open:shop,nk_shop      open a shop window
     ///   open:panel,some_panel       open a JSON-defined panel
+    ///   open:tech,nk_tech_tree      open the mod's own research tree
     ///   sound:bell                  play Sounds/bell.* shipped with the mod
     ///   unlock:nk_place      reveal a night location
     ///   choose:<id>                 set a pending choice token (story bookkeeping)
@@ -118,6 +120,15 @@ namespace Nikke
                             if (delta > 0) Game.Earn(delta);
                             else Game.Spend(-delta);
                         }
+                        break;
+                    }
+
+                    case "favor":
+                    {
+                        // Mod-owned research currency (state.counter.favor). Paid
+                        // before credits when unlocking a tech node.
+                        SplitDelta(rest, out string op, out int value);
+                        TechSystem.AddFavor(op == "+" ? value : value - TechSystem.Favor());
                         break;
                     }
 
@@ -259,6 +270,7 @@ namespace Nikke
                 case "status": JournalWindow.Open(JournalWindow.PAGE_STATUS); break;
                 case "shop": ShopWindow.Open(arg); break;
                 case "panel": PanelWindow.Open(arg); break;
+                case "tech": TechWindow.Open(arg); break;
                 default: Log.Warn("open: unknown target '" + spec + "'"); break;
             }
         }

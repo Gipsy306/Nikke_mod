@@ -3,11 +3,11 @@
 《Probably Stolen》的 **Mod 内容框架**：一套数据驱动的骨架 + 工具链，让你用 JSON 写世界观、人物、物品、机器、夜间地点、白天顾客、剧情，而不用为每一段内容写 C#。
 
 - **不碰游戏本体**：只用官方 `IMod` / `ModHook` / `ModHelper`；主 DLL 零能力声明，加载不弹信任框。
-- **已有首批内容**：2 个莱彻素材物品（芯尘、破碎核心）+ 1 位白天供应商 iDoll海；`Content/` 为空时游戏里不会出现任何新内容。
+- **已有首批内容**：4 个物品（莱彻素材、可阅读笔记本、金的名片）+ 5 位白天访客（iDoll海、士兵OW、引导者、金）+ 夜间外缘区电梯与地面拾荒；`Content/` 为空时游戏里不会出现任何新内容。
 - **自带校验**：构建时用 Mod 自己的加载器解析一遍，字段写错直接构建失败。
 - **自带工具**：部署、校验、打包、归档、占位图生成。
 
-当前版本 **0.6.34**：框架可用，金的名片（2×1、双击看图、Esc 关闭）、电话联系人、外置正文、电梯与地面拾荒。
+当前版本 **0.7.0**：框架可用，**mod 自己的研究树**（电话 → 金 → 科技页面；分类面板 + 带框图标格，点图标选中、黄框标示；电梯两节点 1000 / 5000 解锁海边与岩浆地带，恩惠独立）；**模组工厂**（电池 + 通用模组舱，植入材料 + 金属锭 → 推进器 / 高级增强器，模块质量降低失败率，断电暂停并加罚）；电话修复与首次/服务页；地面受伤按原版健康状态判定、玩家自己用药；另有名片窗口（310×186、可拖动、X/Esc）、电话联系人 666666、外置正文、外缘区电梯与地面拾荒、气泡对话。
 
 > 接手开发先读 [PROJECT-STATE.md](PROJECT-STATE.md)；开始写第一条内容读 [Docs/08-开始你的内容包.md](Docs/08-开始你的内容包.md)。
 
@@ -19,9 +19,9 @@
 Source/          框架代码
 Content/         你的内容：items/ + visitors/（嵌入 DLL）
 Localization/    界面文本（zh-Hans.csv 只有 ui.*，内容文本随内容走）
-Textures/        你的美术（Items/ 有图标与立绘；Paper/ 为空）
+Textures/        你的美术（Items/ 有图标与立绘；Paper/ 有舞台背景与缩略图）
 Templates/       复制起点：items/locations/npcs/visitors/quests…
-Docs/            01 架构 … 08 开始你的内容包
+Docs/            01 架构 … 09 内容组织
 Tools/           build / verify / validate / package / archive / ContentProbe
 ```
 
@@ -67,12 +67,12 @@ Nikke_mod\
     UI\                   UiKit / UiTheme / DialogueWindow / JournalWindow / ShopWindow
                           / Documents / PanelWindow / Recorder / Toast
     Debug\DevTools.cs     F9 调试面板
-  Content\                ★ 你的内容（JSON，编进 DLL；当前 3 条定义）
+  Content\                ★ 你的内容（JSON，编进 DLL；当前 19 条定义）
   Templates\              复制起点：items/locations/npcs/visitors/quests…
   Localization\           界面与内容 CSV（zh-Hans.csv 目前只有 ui.*）
-  Textures\               你的美术（Items/ 有图标与立绘；Paper/ 为空）
+  Textures\               你的美术（Items/ 有图标与立绘；Paper/ 有舞台背景与缩略图）
   Docs\                   01 架构 02 内容 03 UI与机器 04 Harmony 05 构建发布
-                          06 扩展路线 07 白天访客 08 开始你的内容包
+                          06 扩展路线 07 白天访客 08 开始你的内容包 09 内容组织
   Tools\                  build / verify / validate / package / archive
                           / make_portrait / ContentProbe（解析校验器）
   preview.png             工坊缩略图
@@ -95,7 +95,7 @@ Nikke_mod\
 | 任务 | `Content/quests` | 条件推进或显式推进，阶段只追加 |
 | 势力 / 商店 / 事件 / 研究 / 开局 / 天赋 | 同名目录 | 与游戏既有系统对接 |
 | 档案 / 文件 / 面板 | `codex`、`docs`、`panels` | 世界观与零 C# 的只读窗口 |
-| 新窗口 / 新系统 | `Source/UI`、`Source/Systems` | 需要 C#，照 `LedgerWindow` 写 |
+| 新窗口 / 新系统 | `Source/UI`、`Source/Systems` | 需要 C#，照 `SurfaceWindow` / `ImageViewerWindow` 写 |
 
 三种内容的最小样例都在 [`Templates/`](Templates/)，字段全表在 [Docs/02](Docs/02-内容编写.md)。
 
@@ -206,9 +206,12 @@ MODS → Nikke → 选项 → **Interface**：
 
 ## 已知限制
 
-- 内容只有 3 个物品（含 1 本可阅读的笔记本）+ 4 位白天访客（士兵 OW 拆成两个排期定义，另有一次性引导者）；`Content/` 为空时游戏里不会出现任何新内容。
-- 当前发布线是 **0.6.34**（0.6.33 + 双击限定/无边框看图/Esc 关闭）；0.7 类型行实验已回退移除。
-- 研究树没有内容节点时框架直接跳过；将来加节点仍需实机确认。
+- 内容现有 7 个物品（含笔记本、名片、可塑性植入材料、模组推进器、模组高级增强器）+ 5 位白天访客 + 1 个夜间地点（外缘区电梯）+ 1 棵科技树 + 1 台 **JSON 数据驱动**的模组工厂；`Content/` 为空时游戏里不会出现任何新内容。
+- 当前发布线是 **0.7.0**（机器模块里程碑）；0.7 类型行实验已回退移除。
+- 研究树有两种：`Content/tech` 是本 mod 自己的窗口与恩惠；`Content/upgrades` 进原版王尔德网络，两条线别混。
+- 恩惠的获取渠道还没定稿，目前只能用 `favor:+N` 效果或调试按钮发放。
+- 地面搜索受伤后，搜索按原版 `HealthData.isWoundedFresh` 判定；玩家自己在背包里用药品治疗（游戏清掉标记）后即可继续。mod 不会扫描背包或自动用药。
+- 模组工厂的失败率/断电惩罚/进度/配方都在 `Content/machines/nk_module_factory.json` 里；机器有三张状态图（待机/运行/断电）。
 - `intent: dialogue` 的访客不会自动离店，需要玩家请走。
 - 交易成交目前不改变势力关系（可接 `StoreClient.onDealAccepted`）。
 - 改名成自己的 Mod 时，`ModId` 必须在首次发布前定好，否则会丢存档数据。

@@ -1,0 +1,18 @@
+[
+  {
+    "id": "nk_module_enhancer",
+    "name": "模组高级增强器",
+    "desc": "工艺更复杂的模组部件，性能和品质都更高，但工厂的废品率也更高。",
+    "flavor": "值钱的东西，从来不是一次就能压出来的。",
+    "type": "MODULE",
+    "value": 650,
+    "stack": 1,
+    "module": {
+      "type": "UNIVERSAL",
+      "performance": 20,
+      "efficiency": 10,
+      "quality": 5,
+      "tier": 2
+    }
+  }
+]

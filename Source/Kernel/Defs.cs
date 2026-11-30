@@ -54,6 +54,24 @@ namespace Nikke
         /// documents, business cards, photos. Does not consume the item.
         /// </summary>
         public string ShowImage;
+
+        /// <summary>
+        /// Optional module block: turns this item into a real machine module
+        /// (MODULE_TAG + type tag + performance/efficiency/quality bonuses), so it
+        /// can be inserted into any machine's module bay.
+        /// </summary>
+        public ModuleSpecDef Module;
+    }
+
+    internal sealed class ModuleSpecDef
+    {
+        /// <summary>Module type tag: UNIVERSAL (default), HYDROPONIC, ALARM, ...</summary>
+        public string Type = "UNIVERSAL";
+
+        public int Performance;
+        public int Efficiency;
+        public int Quality;
+        public int Tier = 1;
     }
 
     // ---------------------------------------------------------------------
@@ -77,11 +95,65 @@ namespace Nikke
         public int OutputHeight = 3;
         public bool Modules = true;
 
+        /// <summary>Idle sprite key (defaults to the machine id).</summary>
+        public string Sprite;
+
+        /// <summary>Sprite shown while a cycle is running (defaults to &lt;id&gt;_on).</summary>
+        public string SpriteWorking;
+
+        /// <summary>Sprite shown when a working machine lost power (defaults to &lt;id&gt;_broken).</summary>
+        public string SpriteBroken;
+
         public List<ItemStackDef> Inputs = new List<ItemStackDef>();
         public List<ItemStackDef> Outputs = new List<ItemStackDef>();
 
+        /// <summary>
+        /// Optional multi-recipe mode machine. When non-empty, MachineFactory hands
+        /// the definition to ModeMachineFactory: the window gets a mode selector,
+        /// each mode has its own inputs/outputs and failure rolls, and production is
+        /// locked to the mode it started with.
+        /// </summary>
+        public List<MachineModeDef> Modes = new List<MachineModeDef>();
+
+        /// <summary>Global failure product when a mode does not override it.</summary>
+        public ItemStackDef FailOutput;
+
+        /// <summary>Extra failure chance (percent) per blackout cycle during one run.</summary>
+        public int BlackoutPenalty = 15;
+
+        /// <summary>Cap for the accumulated blackout penalty (percent).</summary>
+        public int BlackoutPenaltyMax = 60;
+
+        /// <summary>Upper clamp for any failure chance (percent).</summary>
+        public int MaxFailChance = 95;
+
+        /// <summary>Instructions shown in the note slot (falls back to a generated text).</summary>
+        public string ManualName;
+        public string ManualText;
+
         /// <summary>Effects fired once per finished cycle (after outputs spawn).</summary>
         public List<string> OnCraft = new List<string>();
+    }
+
+    internal sealed class MachineModeDef
+    {
+        public string Id;
+        public string Label;
+
+        public List<ItemStackDef> Inputs = new List<ItemStackDef>();
+        public List<ItemStackDef> Outputs = new List<ItemStackDef>();
+
+        /// <summary>Base failure chance in percent.</summary>
+        public int BaseFailChance;
+
+        /// <summary>Failure chance never drops below this (percent).</summary>
+        public int MinFailChance;
+
+        /// <summary>How much each point of module quality reduces the chance.</summary>
+        public int QualityReduction = 1;
+
+        /// <summary>Optional per-mode failure product; falls back to MachineDef.FailOutput.</summary>
+        public ItemStackDef FailOutput;
     }
 
     internal sealed class ItemStackDef
@@ -528,6 +600,54 @@ namespace Nikke
         public int Cooldown;
         public bool Recommended;
         public List<string> OnUnlock = new List<string>();
+    }
+
+    /// <summary>
+    /// A mod-owned research tree (Content/tech/*.json).
+    ///
+    /// This is deliberately separate from <see cref="UpgradeDef"/>: that one
+    /// registers into the vanilla 王尔德 network, whose window shows and spends
+    /// the vanilla wild-favor currency. Our tree has its own window, its own
+    /// favor counter (state.counter.favor) and its own unlock flags, so it never
+    /// touches the vanilla progression or its lore.
+    /// </summary>
+    internal sealed class TechDef
+    {
+        public string Id;
+        public string Title;
+        public string Subtitle;
+        public string Desc;
+        public string Icon;
+        public List<TechNodeDef> Nodes = new List<TechNodeDef>();
+    }
+
+    internal sealed class TechNodeDef
+    {
+        public string Id;
+
+        /// <summary>Group header in the window ("电梯", "通讯", ...).</summary>
+        public string Category = "默认";
+
+        public string Title;
+        public string Subtitle;
+        public string Desc;
+
+        /// <summary>Sprite key: Textures/Paper/&lt;key&gt;.png or Textures/Items/&lt;key&gt;.png.</summary>
+        public string Icon;
+
+        /// <summary>Total price; paid from our favor first, then credits (like the vanilla window).</summary>
+        public int Cost;
+
+        /// <summary>Sort key inside a category (lower first; ties keep file order).</summary>
+        public int Order;
+
+        public bool Recommended;
+
+        /// <summary>Node ids that must be unlocked first.</summary>
+        public List<string> Requires = new List<string>();
+
+        /// <summary>Effects run once, when the node is bought.</summary>
+        public List<string> Effects = new List<string>();
     }
 
     internal sealed class ScenarioDef

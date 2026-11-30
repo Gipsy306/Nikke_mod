@@ -28,6 +28,7 @@ namespace Nikke
         public static readonly List<ShopDef> Shops = new List<ShopDef>();
         public static readonly List<PanelDef> Panels = new List<PanelDef>();
         public static readonly List<UpgradeDef> Upgrades = new List<UpgradeDef>();
+        public static readonly List<TechDef> Tech = new List<TechDef>();
         public static readonly List<ScenarioDef> Scenarios = new List<ScenarioDef>();
         public static readonly List<PerkDef> Perks = new List<PerkDef>();
         public static readonly List<FactionDef> Factions = new List<FactionDef>();
@@ -42,6 +43,7 @@ namespace Nikke
         private static readonly Dictionary<string, LootDef> LootIndex = Index<LootDef>();
         private static readonly Dictionary<string, ShopDef> ShopIndex = Index<ShopDef>();
         private static readonly Dictionary<string, PanelDef> PanelIndex = Index<PanelDef>();
+        private static readonly Dictionary<string, TechDef> TechIndex = Index<TechDef>();
         private static readonly Dictionary<string, DocDef> DocIndex = Index<DocDef>();
         private static readonly Dictionary<DocDef, string> DocPaths = new Dictionary<DocDef, string>();
         private static readonly Dictionary<string, FactionDef> FactionIndex = Index<FactionDef>();
@@ -71,6 +73,7 @@ namespace Nikke
             LoadInto("loot", Loot, LootIndex, d => d.Table, "table");
             LoadInto("shops", Shops, ShopIndex, d => d.Id, "id");
             LoadInto("panels", Panels, PanelIndex, d => d.Id, "id");
+            LoadInto("tech", Tech, TechIndex, d => d.Id, "id");
             LoadInto("docs", Docs, DocIndex, d => d.Id, "id",
                 (doc, path) => DocPaths[doc] = path);
             LoadInto("factions", Factions, FactionIndex, d => d.Id, "id");
@@ -102,7 +105,7 @@ namespace Nikke
             int total = Items.Count + Machines.Count + Npcs.Count + Visitors.Count + Locations.Count + Quests.Count
                         + Events.Count + Codex.Count + Docs.Count + Loot.Count + Shops.Count
                         + Panels.Count + Upgrades.Count + Scenarios.Count + Perks.Count + Factions.Count
-                        + Archetypes.Count;
+                        + Archetypes.Count + Tech.Count;
 
             if (total > 0) return;
 
@@ -224,6 +227,7 @@ namespace Nikke
             Loot.Clear(); LootIndex.Clear();
             Shops.Clear(); ShopIndex.Clear();
             Panels.Clear(); PanelIndex.Clear();
+            Tech.Clear(); TechIndex.Clear();
             Docs.Clear(); DocIndex.Clear(); DocPaths.Clear();
             Factions.Clear(); FactionIndex.Clear();
             Archetypes.Clear(); ArchetypeIndex.Clear();
@@ -244,6 +248,7 @@ namespace Nikke
         public static LootDef LootTable(string id) => Get(LootIndex, id);
         public static ShopDef Shop(string id) => Get(ShopIndex, id);
         public static PanelDef Panel(string id) => Get(PanelIndex, id);
+        public static TechDef TechTree(string id) => Get(TechIndex, id);
         public static DocDef Doc(string id) => Get(DocIndex, id);
         public static FactionDef Faction(string id) => Get(FactionIndex, id);
         public static ArchetypeDef Archetype(string id) => Get(ArchetypeIndex, id);
@@ -300,7 +305,8 @@ namespace Nikke
                    + Scenarios.Count + " scenarios, "
                    + Perks.Count + " perks, "
                    + Factions.Count + " factions, "
-                   + Archetypes.Count + " archetypes";
+                   + Archetypes.Count + " archetypes, "
+                   + Tech.Count + " tech trees";
         }
     }
 
@@ -340,6 +346,7 @@ namespace Nikke
             ValidateQuests();
             ValidateShops();
             ValidateLoot();
+            ValidateTech();
 
             if (_errors == 0 && _warnings == 0)
                 Log.Info("content validation: clean");
@@ -362,6 +369,12 @@ namespace Nikke
         {
             foreach (MachineDef machine in ContentDb.Machines)
             {
+                if (machine.Modes != null && machine.Modes.Count > 0)
+                {
+                    ValidateModeMachine(machine);
+                    continue;
+                }
+
                 if (machine.Inputs.Count == 0 && machine.Outputs.Count == 0)
                     Warn("machine " + machine.Id + ": no inputs and no outputs");
 
@@ -374,6 +387,42 @@ namespace Nikke
                         Warn("machine " + machine.Id + ": output '" + stack.Item + "' is not a mod item; assuming a vanilla id");
 
                 if (machine.Progress <= 0) Warn("machine " + machine.Id + ": Progress <= 0");
+            }
+        }
+
+        /// <summary>Checks a multi-recipe machine: every mode needs inputs and outputs.</summary>
+        private static void ValidateModeMachine(MachineDef machine)
+        {
+            if (machine.Progress <= 0) Warn("machine " + machine.Id + ": Progress <= 0");
+            if (machine.FailOutput == null)
+                Warn("machine " + machine.Id + ": no failOutput; failed runs will produce nothing");
+
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (MachineModeDef mode in machine.Modes)
+            {
+                if (mode == null) continue;
+                if (string.IsNullOrEmpty(mode.Id))
+                {
+                    Error("machine " + machine.Id + ": mode without 'id'");
+                    continue;
+                }
+                if (!seen.Add(mode.Id))
+                    Error("machine " + machine.Id + ": duplicate mode '" + mode.Id + "'");
+
+                if (mode.Inputs.Count == 0) Warn("machine " + machine.Id + " mode " + mode.Id + ": no inputs");
+                if (mode.Outputs.Count == 0) Warn("machine " + machine.Id + " mode " + mode.Id + ": no outputs");
+                if (mode.BaseFailChance < 0 || mode.BaseFailChance > 100)
+                    Warn("machine " + machine.Id + " mode " + mode.Id + ": BaseFailChance is a percentage");
+                if (mode.MinFailChance > mode.BaseFailChance)
+                    Warn("machine " + machine.Id + " mode " + mode.Id + ": MinFailChance > BaseFailChance");
+
+                foreach (ItemStackDef stack in mode.Inputs)
+                    if (ContentDb.Item(stack.Item) == null)
+                        Warn("machine " + machine.Id + " mode " + mode.Id + ": input '" + stack.Item + "' is not a mod item; assuming a vanilla id");
+
+                foreach (ItemStackDef stack in mode.Outputs)
+                    if (ContentDb.Item(stack.Item) == null)
+                        Warn("machine " + machine.Id + " mode " + mode.Id + ": output '" + stack.Item + "' is not a mod item; assuming a vanilla id");
             }
         }
 
@@ -550,6 +599,44 @@ namespace Nikke
                 foreach (LootEntryDef entry in table.Entries)
                     if (ContentDb.Item(entry.Item) == null)
                         Warn("loot " + table.Table + ": '" + entry.Item + "' is not a mod item; assuming a vanilla id");
+            }
+        }
+
+        private static void ValidateTech()
+        {
+            var nodeIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var all = new List<TechNodeDef>();
+
+            foreach (TechDef tree in ContentDb.Tech)
+            {
+                if (tree.Nodes.Count == 0) Warn("tech " + tree.Id + ": no nodes");
+
+                foreach (TechNodeDef node in tree.Nodes)
+                {
+                    if (string.IsNullOrEmpty(node.Id))
+                    {
+                        Error("tech " + tree.Id + ": node without 'id'");
+                        continue;
+                    }
+
+                    if (!nodeIds.Add(node.Id))
+                        Error("tech " + tree.Id + ": duplicate node id '" + node.Id + "'");
+                    if (node.Cost < 0) Warn("tech " + node.Id + ": negative Cost");
+                    if (string.IsNullOrEmpty(node.Title)) Warn("tech " + node.Id + ": no Title");
+
+                    all.Add(node);
+                }
+            }
+
+            foreach (TechNodeDef node in all)
+            {
+                foreach (string requirement in node.Requires)
+                {
+                    if (string.Equals(requirement, node.Id, StringComparison.OrdinalIgnoreCase))
+                        Error("tech " + node.Id + ": requires itself");
+                    else if (!nodeIds.Contains(requirement))
+                        Error("tech " + node.Id + ": unknown requires '" + requirement + "'");
+                }
             }
         }
 

@@ -1,0 +1,34 @@
+[
+  {
+    "id": "nk_tech_tree",
+    "title": "外缘区科技",
+    "subtitle": "金提供的技术清单",
+    "desc": "金留下的图纸与门路。有些东西不用自己发明，只要付得起价钱。",
+    "nodes": [
+      {
+        "id": "nk_tech_coast",
+        "category": "电梯",
+        "order": 10,
+        "title": "海岸路线",
+        "subtitle": "电梯 · 第一期",
+        "desc": "金在图纸边缘标了一条避开巡逻队的沿海通道。电梯能到海边，但回程的缆绳得自己修——修好之前，别把货装太满。",
+        "icon": "nk_icon_elevator",
+        "cost": 1000,
+        "recommended": true,
+        "effects": ["flag:nk_unlock_coast"]
+      },
+      {
+        "id": "nk_tech_lava",
+        "category": "电梯",
+        "order": 20,
+        "title": "岩浆地带",
+        "subtitle": "电梯 · 第二期",
+        "desc": "更深的井道通向熔岩区。耐热缆绳和冷却剂都不便宜，金只给了半张图纸，剩下半张要拿命去换。",
+        "icon": "nk_icon_elevator",
+        "cost": 5000,
+        "requires": ["nk_tech_coast"],
+        "effects": ["flag:nk_unlock_lava"]
+      }
+    ]
+  }
+]

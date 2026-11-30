@@ -48,7 +48,8 @@ namespace Nikke
         /// node does not apply right now (its If fails), in which case the visitor
         /// simply walks in without a conversation.
         /// </summary>
-        public static Dialogue Build(NpcDef npc, string nodeId, Sprite portrait, Action onLeave = null)
+        public static Dialogue Build(NpcDef npc, string nodeId, Sprite portrait, Action onLeave = null,
+                                     string speaker = null)
         {
             if (npc == null)
             {
@@ -61,7 +62,7 @@ namespace Nikke
             if (node == null || !Conditions.All(node.If)) return null;
 
             var cache = new Dictionary<string, Dialogue>(StringComparer.OrdinalIgnoreCase);
-            return Node(npc, node, variant, portrait, cache, 0, onLeave);
+            return Node(npc, node, variant, portrait, cache, 0, onLeave, speaker);
         }
 
         // ------------------------------------------------------------------
@@ -73,7 +74,8 @@ namespace Nikke
             Sprite portrait,
             Dictionary<string, Dialogue> cache,
             int depth,
-            Action onLeave)
+            Action onLeave,
+            string speaker = null)
         {
             string key = npc.Id + "/" + node.Id + "#" + variant;
             if (cache.TryGetValue(key, out Dialogue cached)) return cached;
@@ -93,7 +95,7 @@ namespace Nikke
             string body = Loc.Or(baseKey, node.Text);
             if (string.IsNullOrEmpty(body)) body = Loc.Or(baseKey + ".silent", "...");
 
-            dialogue.SetText("", Text.Expand(body));
+            dialogue.SetText(speaker ?? "", Text.Expand(body));
             if (portrait != null) dialogue.SetPortrait(portrait);
 
             if (node.OnEnter != null && node.OnEnter.Count > 0)
@@ -132,7 +134,7 @@ namespace Nikke
                     DialogueNodeDef next = Select(npc, choice.Next, out int nextVariant);
                     if (next != null && Conditions.All(next.If))
                     {
-                        Dialogue reply = Node(npc, next, nextVariant, portrait, cache, depth + 1, onLeave);
+                        Dialogue reply = Node(npc, next, nextVariant, portrait, cache, depth + 1, onLeave, speaker);
                         if (reply != null) echo.SetNextDialogue(reply);
                     }
                     else

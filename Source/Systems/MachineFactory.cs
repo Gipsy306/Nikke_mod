@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace Nikke
@@ -19,6 +19,10 @@ namespace Nikke
         public static GameItem Build(MachineDef def)
         {
             if (def == null) return null;
+
+            // Multi-recipe definitions are handled by the mode machine factory.
+            if (def.Modes != null && def.Modes.Count > 0)
+                return ModeMachineFactory.Build(def);
 
             // ---- window layout ------------------------------------------------
             var window = new PixelWindow(true);
@@ -54,7 +58,8 @@ namespace Nikke
             // ---- machine item -------------------------------------------------
             GameItem machine = ItemDirectory.CreateEmptyItem()
                 .SetContentWindow(window)
-                .SetSpriteAndShapeFromMod(Ids.ModId, def.Id);
+                .SetSpriteAndShapeFromMod(Ids.ModId,
+                    string.IsNullOrEmpty(def.Sprite) ? def.Id : def.Sprite);
 
             machine.name = Loc.MachineName(def.Id, def.Name);
             machine.shortDescription = Loc.MachineDesc(def.Id, def.Desc);

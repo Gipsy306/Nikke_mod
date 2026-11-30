@@ -3,16 +3,18 @@
 > **这份文件是唯一的「当前事实」。** 新会话接手时先读它，再读 `README.md` 与 `Docs/`。
 > 任何结构性改动（新增系统、改 schema、改存档键）都要回来更新这里。
 >
-> 最后更新：0.6.39 · 2026-11-30 · 状态：**名片窗口 1/4 可拖动（屏幕内）**
+> 最后更新：0.7.0 · 2026-12-01 · 状态：**机器模块完成 + 内容清理**
 
 ---
 
 ## 1. 一句话现状
 
 一个给《Probably Stolen》用的**内容框架**（内核 + 系统 + 纯 JSON 内容 + 自定义 UI + 工具链），
-外加**第一批真实内容**：两个莱彻素材物品（芯尘、破碎核心）和一位白天供应商 iDoll海。
-线上版本 **0.6.39**：名片窗口 310×186，可拖动且限制在屏幕内；其余同 0.6.38。
-新增士兵 OW 示例（A/B 选择 → 免费破碎核心 → 次日回顾 + 预算收购）。0.7 的类型行实验已整体撤销。
+外加**第一批真实内容**：7 个物品、1 台数据驱动的模组工厂、5 位白天访客（iDoll海 / 士兵OW / 引导者 / 金）、
+外缘区电梯与地面拾荒、金的名片 / 电话 / 科技树。
+线上版本 **0.7.0**：机器模块完成——`Content/machines/nk_module_factory.json` 定义的
+多配方工厂（电力 / 模块质量 / 失败率 / 断电惩罚 / 三态贴图 / 说明书 / 模式锁定），产物玩家所有；
+旧 `nk_tech` 面板删除，科技统一走 `TechWindow`。先前被撤销的 0.7 类型行实验与本版本无关。
 
 不改游戏本体；主 DLL 不声明任何能力（不弹信任框）；可上创意工坊。
 
@@ -22,6 +24,23 @@
 
 | 版本 | 内容 | 验证状态 |
 | --- | --- | --- |
+| 0.7.0 | 机器模块里程碑：数据驱动多配方工厂 + 正式美术 + 内容清理 | 构建 + 解析通过 |
+| 0.6.55 | 产物改玩家所有、失败提示用本地化物品名、工厂贴图四周留白 | 构建 + 解析通过；待实机 |
+| 0.6.54 | 工厂/材料/产物正式贴图；机器按待机/运行/断电切换三张 48×48 图 | 构建 + 解析通过；待实机 |
+| 0.6.53 | 说明书 `manualName`/`manualText` 移入机器 JSON（删掉 CSV 覆盖） | 构建 + 解析通过；待实机 |
+| 0.6.52 | 工厂改为 `Content/machines/*.json` 的 `modes` 数据驱动（配方/失败率/尺寸/说明书可配） | 构建 + 解析通过；待实机 |
+| 0.6.51 | `TryAcceptAll` 返回「未放下数量」，0 被误判为失败并 Destroy 了已放下的物品；改按 remaining 判断 | 构建 + 解析通过；待实机 |
+| 0.6.50 | `TryAcceptAll` 在无 UI 布局时找不到落点，空网格改走 `UncheckedAccept` 兜底 | 构建 + 解析通过；待实机 |
+| 0.6.49 | 修 SpawnItem 物品 `unitCount=0` 导致 `MaxNumRemove=0`、槽位拒绝（产物与便签先 SetUnitCount(1)） | 构建 + 解析通过；待实机 |
+| 0.6.48 | 修产物不落地（`DirectoryMaster` 不认 mod 物品，改 `ModHelper.SpawnItem`）与 Note 便签（窗口打开时放 postit） | 构建 + 解析通过；待实机 |
+| 0.6.47 | 工厂输入 8×4 / 输出 6×4、便签说明书、模块舱生产锁定、推进器稳定 2 件 | 构建 + 解析通过；待实机 |
+| 0.6.46 | 自定义模组工厂（电池 / 模块质量 / 推进器 / 增强器 / 断电惩罚）＋ 3 个新物品 | 构建 + 解析通过；待实机 |
+| 0.6.45 | 地面受伤改为按 `isWoundedFresh` 判定，移除扫描/自动用医疗用品的逻辑 | 构建 + 解析通过；待实机 |
+| 0.6.44 | 笔记本图标换新素材（32×32、2×2、alpha=1 垫底） | 构建 + 解析通过；待实机 |
+| 0.6.43 | 电话对白全收进 `nk_jin_phone`：入口 `intro` 两个条件变体（首次介绍 / 服务页「打开科技树」「先挂了」） | 构建 + 解析通过；待实机 |
+| 0.6.42 | 修读档后电话 `[BUG]`（`DialogFuncs` 不随存档保存）；金：首次介绍、之后直开科技树；电话对白带说话人 | 构建 + 解析通过；待实机 |
+| 0.6.41 | 科技界面=分类面板+带框图标格（点击选中、选中框黄、同分支共用图标）；地面受伤可用医疗用品缓解继续搜 | 构建 + 解析通过；待实机 |
+| 0.6.40 | mod 自己的研究树（`Content/tech` + `TechWindow`）：电梯分类两节点 1000 / 5000 顺序解锁，海边 / 岩浆改为 `unlockIf`；恩惠独立 | 构建 + 解析通过；待实机 |
 | 0.6.39 | 名片窗口可拖动（`ImageViewerDragHandler`，限制在屏幕内） | 构建 + 解析通过；待实机 |
 | 0.6.38 | 名片窗口 1/4（310×186，X 22×22）；缩略图 23×14 居中留边，仍占 2×1 | 构建 + 解析通过；待实机 |
 | 0.6.37 | 名片=窗口大小图片（620×372，X 在图片右上角）；柜台双击兜底（伴生层 0.1.6） | 构建 + 解析通过；待实机 |
@@ -84,19 +103,17 @@
 - 一折批发价格正确（`wholesaleDiscount: -90`）。
 - 提示框末尾有「莱彻零件」一行。
 
-**未验证清单**（按优先级）：
+**待实机清单**（按优先级）：
 
-1. **0.6.21 气泡对话待实机**：士兵 OW 第一次到店应出现「测试：请选择A还是B。」+ 下方两个选项气泡；
-   选 A 后柜台上多一件**玩家所有**的破碎核心；第二天再来应复述「你昨天选择了 A」并按预算收购。
-   同时顺带确认 0.6.20 的日志去噪（不应再有 `0 / 0 research upgrades`），
-   立绘那行应变成 `visitor portrait registered: nk_idoll_ocean_portrait (pivot=0.88, scale=0.48)`。
-2. **「感兴趣的商品」自定义类别待实机**：需要**启用伴生层 `nikke_patches`** 并接受一次信任框。
-   士兵 OW 的议价面板应显示三枚 chip：食物 / 基础材料 / 莱彻零件（第三枚以前被原版类型表过滤掉）。
-   同时看破碎核心的提示框：类型行应是 `[材料] [稀有] [莱彻零件]`（伴生层内联），
-   而不是末尾单独一行；主 Mod 日志应出现 `custom type registered: nk_rapture_part`。
-3. **可阅读物品已实机验证**（11-28 21:05）：背包双击笔记本 → 弹出阅读窗口（`document opened: nk_notebook`），
-   物品不消耗、可重复打开。
-4. 研究树接入仍未验证：加第一个 `Content/upgrades/*.json` 后要确认节点真的出现在研究页。
+1. **0.6.40 研究树**：电话 → 金 → 「进入科技页面」→ 应打开「外缘区科技」窗口：
+   左边节点详情，右边「电梯」两张卡片（海岸路线 1000 / 岩浆地带 5000），左下角显示信用点和外缘区恩惠；
+   用调试面板 **+500 credits** 凑钱，解锁海岸路线后电梯应能去「海边」，再解锁岩浆地带后能去「岩浆地带」。
+2. **0.6.39 名片窗口拖动**：双击名片 → 310×186 小窗；按住图片拖动应跟手、拖到屏幕边缘会停住；
+   右上角 X / Esc 正常关闭。
+3. **研究树接入仍未验证**：本 mod 的树已经接到窗口，但原版 `Content/upgrades/*.json` 仍是 0 节点；
+   以后要接原版网络时再确认节点出现在研究页。
+4. 气泡对话 / 自定义类别 / 可阅读物品已在 0.6.21–0.6.34 的实机轮次里确认过；
+   以后再改这几个系统时需要回归。
 
 **0.7 回退记录（2026-11-28）**：0.7.0/0.7.1（可选伴生层把 `RAPTURE_PART` 译成「莱彻零件」类型行）
 从未进过游戏，属于未经验证的实验，已整体撤销：代码回到 0.6.18 提交 `1fedba8`，删除了
@@ -105,9 +122,9 @@
 要恢复就解压覆盖回 `Nikke_mod\` 再跑 `Tools\build.ps1`。`dist\` 里的 0.7.0/0.7.1 压缩包已删除。
 
 **仓库**：`main` → `https://github.com/Gipsy306/Nikke_mod.git`。
-`origin/main` 已到 `72f7a83`（0.6.19 + 交接文档更新，2026-11-28 07:26 由用户推送）；
-本地还差 0.6.20 / 0.6.21 两个提交未推。**沙箱内推不了**：本机 hosts 把 GitHub 全域名指向 127.0.0.1，
-且 schannel 取不到 TLS 凭据——推送要在用户自己的终端里做（挂代理后 `git push origin main`）。
+`origin/main` 已到 `22061ae`（0.6.39 + 本地化修正，2026-11-30 01:39 由用户推送）；工作区干净。
+**沙箱内推不了**：本机 hosts 把 GitHub 全域名指向 127.0.0.1，且 schannel 取不到 TLS 凭据——
+推送要在用户自己的终端里做（挂代理后 `git push origin main`）。
 
 ---
 
@@ -125,20 +142,25 @@ Nikke_mod\
     Kernel\               Ids, Log, Loc/Text, JsonLoader(+StringListConverter), Defs,
                           ContentDb(+ContentValidator), Conditions, Effects, PlayerState,
                           Inventory, Game, ModSettings, Types
-    Systems\              ItemFactory, MachineFactory, LocationSystem, VisitorFactory,
-                          VisitorSystem, BubbleDialogue(白天顾客气泡对话),
+    Systems\              ItemFactory, MachineFactory(+ModeMachineFactory 多配方),
+                          LocationSystem, SurfaceScavenging,
+                          VisitorFactory, VisitorSystem, BubbleDialogue(白天顾客气泡对话),
+                          SaleRefusal(拒收), PhoneSystem(电话), TechSystem(自己的研究树),
                           QuestSystem(+LootSystem), EventSystem,
                           UpgradeSystem(+ScenarioSystem+FactionSystem), TooltipSystem
     UI\                   UiKit, UiTheme, DialogueWindow, JournalWindow, ShopWindow,
-                          Documents, PanelWindow, Recorder, Toast
+                          Documents, ImageViewerWindow(图片/名片查看器), PanelWindow,
+                          SurfaceWindow(地面搜索), TechWindow(科技树), Recorder, Toast
     Debug\                DevTools(调试面板) + ItemIdProbe / ShapeProbe / StockProbe
-  Content\                ★ 你的内容：items(3) + docs(1) + visitors(4) + npcs(2) + archetypes(1) + factions(1)，嵌入 DLL
+  Content\                ★ 你的内容：items(7) + machines(1) + docs(1) + visitors(5) + npcs(4)
+                          + locations(1) + tech(1) + archetypes(1) + factions(1)，共 22 条，嵌入 DLL
                           子目录只是分类（visitors/Nikke、npcs/OuterRims…），id 仍全局唯一
   Templates\              复制起点：items/locations/npcs/visitors/quests/machines/
                           factions/shops + visitor-soldier-ow
-  Textures\Items\         9 张：3 物品图标 + 顾客立绘（iDoll海 / 士兵OW / 引导者 / 游荡者）；
-                          访客立绘也可用同一张图兼任行走图
-  Textures\Paper\         10 张：电梯 / 荒漠 / 工业区 / 海边 / 岩浆的 1920×1080 舞台 + 5 张 480×270 卡片
+  Textures\Items\         10 张：4 物品图标 + 4 位顾客立绘（iDoll海 / 士兵OW / 引导者 / 金；
+                          `nk_jin`、`nk_guide_1` 另有 `_portrait` 别名）
+  Textures\Paper\         13 张：电梯 / 荒漠 / 工业区 / 海边 / 岩浆的舞台背景 + 5 张缩略图
+                          + 名片大图 `nk_jin_card_big.jpg` + 科技图标 `nk_icon_elevator(_sel).png`
   Docs\                   01 架构 / 02 内容 / 03 UI与机器 / 04 Harmony与兼容 /
                           05 构建发布 / 06 路线 / 07 白天访客 / 08 开始你的内容包 /
                           09 内容组织（子目录与剧情 NPC 拆分）
@@ -147,10 +169,11 @@ Nikke_mod\
   preview.png             工坊缩略图 512×512（由 game.png 生成；源文件其实是 ICO）
   dist\                   打包产物（dist\Nikke\ + Nikke-<版本>.zip）
 
-Patches\     Harmony 伴生层：ID nikke_patches 0.1.3，部署到 Mods\nikke_patches；三个补丁
+Patches\     Harmony 伴生层：ID nikke_patches 0.1.6，部署到 Mods\nikke_patches；四个补丁
               （LocHelper.Get 后置：Mechanic 表里 type_* 缺键时回落到主 Mod 的 CSV；
                CreateItemTypeTooltip 前置：把 nk_rapture_part 画进类型行；
-               DismissCurrentClient 前置：交易/对话后离店的顾客计入 servedtoday）
+               DismissCurrentClient 前置：交易/对话后离店的顾客计入 servedtoday；
+               ActivateSlotItem 前置：nk_double_activate 物品挡掉单击，0.35 秒内二次点击放行）
 _dev\_research\           读游戏程序集用的工具与转储（框架不依赖）
 ```
 
@@ -207,23 +230,51 @@ powershell -ExecutionPolicy Bypass -File Nikke_mod\Patches\build.ps1
 
 ## 6. 内容清单
 
-当前 **18 条定义**（`verify.ps1` 应输出 `RESULT OK (total 18)`）：
+当前 **22 条定义**（`verify.ps1` 应输出 `Machines = 1` / `RESULT OK (total 22)`）：
 
 | 类别 | id | 说明 |
 | --- | --- | --- |
 | items | `nk_core_dust` | 芯尘，JUNK + RARE，价值 200，2×2，图标 32×32 |
 | items | `nk_broken_core` | 破碎核心，MATERIAL + RARE，价值 120，3×3，图标 48×48 |
 | items | `nk_notebook` | 笔记本，DOCUMENT，价值 60，2×2，图标 32×32；`read: "nk_notebook"` → 双击**不消耗**、打开阅读窗口 |
+| items | `nk_jin_card` | 黑金名片，DOCUMENT，价值 0，2×1；`showImage: "nk_jin_card_big"` → 双击打开 310×186 图片窗口（可拖动、X/Esc 关） |
+| items | `nk_implant_material` | 可塑性植入材料，MATERIAL，价值 120，2×2；模组工厂的输入 |
+| items | `nk_module_thruster` | 模组推进器，MODULE，价值 260，2×1（32×16）；`module`：通用 / 性能 +10 / 效率 +5 / 品级 1 |
+| items | `nk_module_enhancer` | 模组高级增强器，MODULE，价值 650，2×2；`module`：通用 / 性能 +20 / 效率 +10 / 质量 +5 / 品级 2 |
 | docs | `nk_notebook` | 笔记本正文在 `Content/docs/nk_notebook.md`（与 JSON 同名自动加载），由物品 `read` 指向 |
 | visitors | `nk_idoll_ocean` | iDoll海，`basedOn: nk_nikke`，普通顾客 / `sellNoBuy`；第 1 夜起每 2 夜到店，可请走；`wholesaleDiscount: -90`（一折），`stock` 把芯尘×3、`bandage_item`×4 摆到外部柜台 |
 | visitors | `nk_soldier_ow` | 士兵 OW 前两次到店，**`basedOn: nk_nikke`**，特殊顾客 / `intent: buy` / **`ui: "bubbles"`**；`firstOfDay`，`if: counter:visitor.nk_soldier_ow.visits<2`，预算 300–600；对话树见下 |
 | visitors | `nk_soldier_ow_supply` | 士兵 OW 的日常班次：普通顾客，`basedOn: nk_nikke`，`if: counter:visitor.nk_soldier_ow.visits>=2`，`minDay 3` + `cooldownDays 2`（第 3、5、7… 天来），只说「我又来补给了。」，预算与收购范围同上 |
 | npcs | `nk_soldier_ow` | 白天专用对话（`location: ""`），入口 `intro` 三个变体：首次 A/B 提问、选 A 后次日回顾、选 B 后次日回顾 |
-| locations | `nk_outer_elevator` | 外缘区电梯（通往地面）：`enterIf: "servedtoday<=6"`；面板可选荒漠 / 废弃工业区，各自换背景 `nk_desert_bg` / `nk_industry_bg`；`scavenge` 配置每日 6 次、受伤概率递增、战利品进地面暂存格；无关闭键 |
+| npcs | `nk_jin` | 金的三段白天对话（`intro` → `name` → `card`），末节点 `place:nk_jin_card,1` + `phone:nk_jin` + `flag:nk_jin_card`，`leave: true` |
+| npcs | `nk_jin_phone` | 金的电话对白，**所有电话分支都在这一个文件**：入口 `intro` 两个条件变体——`flag:nk_jin_called` 为真时是服务页（「打开科技树」`open:tech,nk_tech_tree` / 「先挂了。」），为假时是首次介绍（→ `tech`，`onEnter` 置位该旗标） |
+| locations | `nk_outer_elevator` | 外缘区电梯（通往地面）：`enterIf: "servedtoday<=6"`；面板可选荒漠 / 废弃工业区（直接可去）与海边 / 岩浆地带（`unlockIf: flag:nk_unlock_coast` / `flag:nk_unlock_lava`，研究解锁）；`scavenge` 配置每日 6 次、受伤概率递增、战利品进地面暂存格；无关闭键 |
 | visitors | `nk_guide_1` | 外缘区引导者，`basedOn: lower`，特殊顾客 / `intent: dialogue` / `ui: bubbles`；`firstOfDay` + `once`，五段对话，最后一节点 `leave: true`，`onLeave: ["place:nk_notebook"]` 在柜台上留下笔记本 |
 | npcs | `nk_guide_1` | 五段引导对话（`intro` → `g2` → `g3` → `g4` → `g5`，前四段各带一个「……」选项，最后一段自动离店） |
+| visitors | `nk_jin` | 金，`basedOn: lower`，特殊顾客 / `intent: dialogue` / `ui: bubbles`；`firstOfDay` + `once`，`minDay 2`（第 3 天）到店，说完留名片并注册电话后离店 |
 | archetypes | `nk_nikke` | 自定义顾客身份「妮姬」：基线 `lower`，`faction: FACTION_NIKKE`，标签 `NIKKE` + `SPEAKS_INFORMAL`，默认收购 FOOD / BASIC_MATERIAL / `nk_rapture_part` |
 | factions | `nk_nikke` | 框架自己的势力「妮姬」（日志 → 状态页显示关系条），用 `rep:nk_nikke` 读写；与上面的 `FACTION_NIKKE` 是两套 |
+| tech | `nk_tech_tree` | mod 自己的研究树「外缘区科技」（`Content/tech/nk_tech.json`），窗口 `TechWindow`；节点解锁存 `state.flag.tech.<id>`；同分支共用 `nk_icon_elevator` 图标 |
+| tech | `nk_tech_coast` | 电梯 · 第一期「海岸路线」，1000，解锁后电梯可去海边（`flag:nk_unlock_coast`） |
+| tech | `nk_tech_lava` | 电梯 · 第二期「岩浆地带」，5000，需先解锁 `nk_tech_coast`；解锁岩浆地带（`flag:nk_unlock_lava`） |
+| machines | `nk_module_factory` | **JSON 数据驱动**的多配方工厂（`Content/machines/nk_module_factory.json`），由 `ModeMachineFactory` 构建；3×3，电池 + 通用模组舱 + 8×4 输入 / 6×4 输出；双产物见下 |
+
+**模组工厂（`Content/machines/nk_module_factory.json` + `ModeMachineFactory.cs`）**
+
+| 项 | 值 |
+| --- | --- |
+| 电力 | 基础 10 / 周期，模块效率可降低；电池放电源格 |
+| 区域 | 输入 8×4、输出 6×4；另有电源格、模块舱、便签格 |
+| 速度 | 基础 100，目标进度 300（3 个周期）；模块性能加成 |
+| 推进器配方 | 1 可塑性植入材料 + 1 金属锭 → 2 模组推进器（逐件生成） |
+| 增强器配方 | 2 可塑性植入材料 + 1 金属锭 → 1 模组高级增强器 |
+| 失败产物 | 1 废金属（`scrap_metal`） |
+| 失败率 | 推进器基础 20% − 质量；增强器基础 55% − 质量×2；上限 95%，下限 0 / 10% |
+| 断电 | 进度冻结，每次断电 +15% 失败率（本次生产累计，上限 +60%）；恢复供电后继续 |
+| 切换 | 窗口单选；生产中锁定，切回开工时的产物；配方/质量在开工时快照进 `NK_FACTORY_RUN_*` 标签 |
+| 模块锁定 | 开工后 `LockModuleInv` 锁住模组舱，完成时解锁；读档时若仍在生产会重新锁 |
+| 说明书 | Note 面板里的原版 postit（窗口打开时放入），悬停显示电力/配方/切换/质量/断电/失败规则 |
+| 存档标签 | `NK_FACTORY_MODE_INT` / `NK_FACTORY_RUN_MODE_INT` / `NK_FACTORY_RUN_QUALITY_INT` / `NK_FACTORY_BLACKOUT_INT` |
 
 士兵 OW 的流程（0.6.21 的气泡对话样板）：
 
@@ -275,9 +326,22 @@ state.quest.<questId>        阶段（-1 未开始）
 state.text.<name>            字符串
 state.heat / state.night     热度 / 夜数
 state.loc.<locId>.visits     到访
+state.counter.favor          本 mod 的研究「恩惠」（先于信用点扣除）
+state.flag.tech.<nodeId>     研究节点已解锁
+state.flag.nk_jin_card       已拿到金的名片（电话联系人会出现）
+state.flag.nk_jin_called     金的首次电话介绍已播放（之后直开科技树）
 visitor.<visitorId>.met      白天访客来过
 visitor.<visitorId>.day      上次到访日（存 day+1，0 = 从未）
 visitor.<visitorId>.visits   到访次数
+```
+
+机器物品自己的标签（随物品存档，不在 `state.` 下）：
+
+```
+NK_FACTORY_MODE_INT          窗口选中的产物（0 推进器 / 1 增强器）
+NK_FACTORY_RUN_MODE_INT      本次生产锁定的产物（开工时快照）
+NK_FACTORY_RUN_QUALITY_INT   本次生产的模组质量快照
+NK_FACTORY_BLACKOUT_INT      本次生产累计的断电次数
 ```
 
 ---
@@ -316,6 +380,12 @@ visitor.<visitorId>.visits   到访次数
 | 29 | 自定义类别显示 `Translation Error 'type_xxx' in Mechanic` | Unity 缺词条时返回的是这句错误文本，不是 key | 伴生补丁在「主 Mod 的 CSV 有该键」时无条件覆盖，不依赖返回值的内容 |
 | 30 | 物品双击完全没反应，日志也没有任何输出 | 只设了 `mayActivateSlotItemFunc` + `onActivateSlotItemFunc`；`CanActivateSlotItem()` 要求 can 链非空且为真，空链直接返回 false | 三个回调一起设：`may` / `can` / `on`，原版物品目录都是三件套 |
 | 31 | 开着「单击激活」时双击只选中、不激活 | `GameItem.activateDefault` 默认 false，双击被当成普通选中 | 可用/可阅读的物品设 `item.activateDefault = true` |
+| 32 | 读档后打 mod 电话弹出 `[BUG] If you are seeing this...` | 联系人在存档里（`PhoneClientDict` 会序列化），但 `dialogFuncId` 的映射在 `PhoneClientList.DialogFuncs`（进程级、不存盘）；原版找不到就回退 `BugDialog` | Init / 资源加载 / 读档 / 开店 / 生成顾客都调 `PhoneSystem.EnsureDialogFunc()`；它不依赖 `PlayerStore` |
+| 33 | `GraphUtils.TryAcceptAll` 明明放进去了，日志/界面却是 0 | 它返回的是**未放下数量**（0 = 成功），不是放下数量 | 按 `remaining` 判断：0 成功，>0 才走兜底 |
+| 34 | `ModHelper.SpawnItem` 的产物放不进输出格 | 新物品 `unitCount` 可能为 0，`MaxNumRemove()` 随之 0；产物还需要归属正确 | `SetUnitCount(1)`；产物 `SetItemOwnerShip(true)`；显示名读 `GameItem.name` |
+| 35 | 机器 Note 格放不进说明书 | `SetupManualSlot` 的过滤器是**精确 `identifier == "postit"`**，且窗口未打开时槽位没布局 | 用原版 postit，在窗口 `openCallback` 里放 |
+| 36 | 切换机器贴图后占格变了 | `SetSpriteAndShapeFromMod` 会按新图重算占格 | 待机/运行/断电三张图必须同尺寸（本项目都是 48×48 → 3×3） |
+| 37 | 想加第二台多配方机器又不想写 C# | 手写机器无法复用窗口/断电/锁定逻辑 | 写 `Content/machines/*.json` 的 `modes`，`ModeMachineFactory` 统一构建 |
 
 ---
 
@@ -325,6 +395,8 @@ visitor.<visitorId>.visits   到访次数
 | --- | --- | --- | --- |
 | 物品 | `Content/items/*.json` | `id` `type` | 贴图 `Textures/Items/<id>.png`；CSV `item.<id>.name` |
 | 机器 | `Content/machines/*.json` | `inputs` `outputs` | 输入输出不要同 id；`onCraft` 可跑效果 |
+| **多配方机器** | `Content/machines/*.json` | `modes` | 每个 mode 写 `inputs`/`outputs`/`baseFailChance`/`minFailChance`/`qualityReduction`/`failOutput`；窗口、断电、模组锁定由 `ModeMachineFactory` 统一处理 |
+| 手写机器 | `Source/Systems/YourMachine.cs` + `MachineFactory.RegisterCustom` | — | 只有 JSON 表达不了的行为才写 C# |
 | 夜间地点 | `Content/locations/*.json` | `id` `name` | `actions` 五选一；`background` 决定舞台图 |
 | **夜间背景** | `Textures/Paper/<key>.jpg` | 1920×1080 | 地点写 `"background": "<key>"`；不写 = 纯黑 |
 | 夜间 NPC | `Content/npcs/*.json` + `location` | `location` `entry` | 同名节点 = 条件变体（按顺序取第一个满足 `if` 的） |
@@ -344,6 +416,9 @@ visitor.<visitorId>.visits   到访次数
 | 商店 | `Content/shops/*.json` | `items` | `stock:-1` 无限；`buysTags` 决定收什么 |
 | 事件 | `Content/events/*.json` | `location` | 只提供修正值，行为在代码里读 |
 | 面板 | `Content/panels/*.json` | `rows` | 零 C# 的只读/开关窗口 |
+| **研究节点（本 mod 的树）** | `Content/tech/*.json` | `id` `title` `cost` | `category` 分组、`requires` 前置、`effects` 解锁时执行；`icon` 写基础图，选中态自动用 `<icon>_sel`；`open:tech,<树id>` 打开 `TechWindow` |
+| **恩惠** | 节点价格 / 效果 | — | 先扣 `state.counter.favor` 再扣信用点；`favor:+N` 发放（获取渠道待定） |
+| 原版研究树 | `Content/upgrades/*.json` | `id` `cost` | 进王尔德的人脉网络、用原版恩惠；**不要**把本 mod 的节点写这里 |
 | **UI 尺寸** | `Source/UI/UiTheme.cs` | — | `Scale` / `TextChunk` / `BlockGap`，也在 Interface 选项里 |
 | 新窗口 | `Source/UI/` 照 `DialogueWindow.cs` | — | 需要 C#，别复制原版预制体 |
 | 新效果/条件 | `Effects.cs` / `Conditions.cs` | — | 命名 snake_case，参数逗号分隔 |
@@ -364,31 +439,45 @@ visitor.<visitorId>.visits   到访次数
 
 ## 10. 待办与已知限制
 
-1. **研究日志已去噪（0.6.20）**：0 个节点时直接跳过注册、警告只打一次；剩下的是「研究树从未接过内容」
-   这件事本身。
-2. **0.7 已移除**：`_dev\_archive\_removed-0.7\` 只是回退快照，不要当当前代码继续开发。
-3. **伴生层已安装**（用户同意）：`Mods\nikke_patches` 0.1.3，三个补丁（`type_*` 缺键回落 CSV + 类型行内联 chip + 离店计数），
-   能力只声明 `dynamic-code`（不再要 files，也不写日志文件）；首次加载会弹一次信任框。
-4. **研究树**：当前 0 个节点，`RegisterOnce` 直接跳过；加 `Content/upgrades/` 后仍需实机确认节点出现。
-5. **无夜间内容**：`Textures/Paper/` 为空，`Content/locations/` 为空，地图缩略图 `image` 未用。
-6. **`intent: dialogue` 的访客不会自动离店**：需要玩家请走（`dismissable`）。
-7. **成交不改势力关系**：`StoreClient.onDealAccepted` 可用但未接。
-8. **内容只有 2 位访客 + 1 位白天 NPC + 2 个物品**：世界观由用户设计，不要把已删的旧示例当需求；
-   士兵 OW 的台词仍带「测试」字样，等世界观定稿再替换。
-9. **气泡对话待实机**（0.6.21）：编译通过，但「选项气泡出现的位置、点选后的玩家气泡、次日变体」
-   都只在反编译层面确认过，需要一次实机验证。
-10. **`day` 语义**：`day:` 条件是日历日；访客 `minDay` / `startNight` 是绝对天数
+1. **研究树**：现在是 **mod 自己的树**（`Content/tech` + `TechWindow`），首个树 `nk_tech_tree` 两个节点；
+   原版 `Content/upgrades/` 仍 0 个节点，`RegisterOnce` 直接跳过（日志已去噪），两条线互不影响。
+   0.6.41 的排版（分类面板 + 带框图标格 + 黄框选中）只做过构建，**待实机**；若图标格/面板尺寸不对，
+   优先调 `TechWindow` 顶部的尺寸常量与 `nk_icon_elevator` 素材。
+2. **旧 0.7 类型行实验已移除**：`_dev\_archive\_removed-0.7\` 只是那次的回退快照，不要当当前代码继续开发；
+   当前 0.7.0 是机器模块版本，与那次实验无关。
+3. **伴生层已安装**（用户同意）：`Mods\nikke_patches` **0.1.6**，四个补丁（`type_*` 缺键回落 CSV +
+   类型行内联 chip + 离店计数 + 双击限定），能力只声明 `dynamic-code`；首次加载会弹一次信任框。
+4. **0.6.39–0.6.46 都待实机**：名片拖动、研究树、电话修复、受伤判定、笔记本图标、模组工厂都只过了构建与解析。
+5. **电话与金**：`StorePhoneClient` 会随存档保存，但 `PhoneClientList.DialogFuncs` 不保存——读档后必须补注册
+   （0.6.42 在 Init / 资源加载 / 读档 / 开店 / 生成顾客五处都调 `PhoneSystem.EnsureDialogFunc`），
+   同时读档时会把联系人的 `dialogFuncId` / `locID` / `displayName` 原位修好。
+   首次拨打 666666 走 `nk_jin_phone` 的 `intro` 介绍变体；介绍显示时 `onEnter` 置位 `state.flag.nk_jin_called`，之后再拨自动走服务变体（打开科技树 / 先挂了）。
+6. **地面受伤与治疗**：搜索的拦截条件是 `HealthData.isWoundedFresh`（与原版 `ScavHelper.CanScavenge` 一致），
+   不是 mod 自己的日期计数。玩家在背包里使用药品后游戏会清掉该标记，回来点搜索即可继续。
+   **mod 不扫描、不自动使用任何药品**；`injure self (test)` 只造成轻伤，`reset surface scavenge` 会治好伤并清空当天搜索次数。
+7. **夜间内容**：只有 1 个地点 `nk_outer_elevator`；海边 / 岩浆已改成研究解锁（`unlockIf`），
+   荒漠 / 废弃工业区直接可去；没有夜间 NPC / 事件 / 商店；地图缩略图 `image` 仍未用。
+8. **恩惠获取渠道未定**：`state.counter.favor` 已能存、能显示、能先于信用点扣，但只能由
+   `favor:+N` 或调试按钮发放；等世界观/经济定稿再接正式来源。
+9. **`intent: dialogue` 的访客不会自动离店**：需要玩家请走（`dismissable`）；
+   `nk_jin` / `nk_guide_1` 是对话末节点显式 `leave: true` 才走的。
+10. **成交不改势力关系**：`StoreClient.onDealAccepted` 可用但未接。
+11. **内容规模**：5 位访客 / 4 段 NPC 对话 / 7 个物品 / 1 台 JSON 机器 / 1 个地点 / 1 棵科技树（2 节点）；
+    士兵 OW 的台词仍带「测试」字样，等世界观定稿再替换。
+12. **`day` 语义**：`day:` 条件是日历日；访客 `minDay` / `startNight` 是绝对天数
     （`StoreStation.GetDayCounter()`），写条件时别混。
-11. **没有 `en.csv`**：`validate.ps1` 会警告（英文回退缺失时退回 JSON 原文）。
-12. **Patches 示例规则**：`nk_boilerroom` 只是示例键，没有对应地点；真正写补丁时换成自己的。
-13. **仓库未推送**：本地领先 origin/main；要备份/协作先 push。
+13. **没有 `en.csv`**：`validate.ps1` 会警告（英文回退缺失时退回 JSON 原文）。
+14. **`dist\` 只到 0.6.21**：0.6.22 起没有再打包；发工坊前跑 `Tools\package.ps1`。
+15. **仓库已推送**：`origin/main` = `22061ae`（0.6.39）；0.6.40–0.6.54 尚未提交。沙箱内仍不能 push（见第 2 节）。
+16. **模组工厂待调**：失败率、断电惩罚、进度现在都在 `Content/machines/nk_module_factory.json` 里，直接改 JSON；
+    机器三态图已换成正式美术（`nk_module_factory` / `_on` / `_broken`，均 48×48）。
 
 ---
 
 ## 11. 新会话接手清单
 
 1. 读本文件 → `README.md` → 写内容读 `Docs/08`，写系统读 `Docs/03`。
-2. `powershell -File Tools\verify.ps1` 应输出 `total 18` / `RESULT OK`（默认路径已修）。
+2. `powershell -File Tools\verify.ps1` 应输出 `Machines = 1` / `total 22` / `RESULT OK`（默认路径已修）。
 3. `Tools\build.ps1` 应 0 错误并部署到 `Mods\Nikke`。
 4. 改动前先看第 4 节的设计约束；改完更新本文件第 2、6、8、10 节。
 5. 实机验证前提醒用户**完全退出游戏**，再启动，并让他贴 `[Nikke]` 日志行。
@@ -403,4 +492,27 @@ visitor.<visitorId>.visits   到访次数
 `Tools\archive.ps1` 会把 `Nikke_mod`（Source / Content / Templates /
 Localization / Textures / Docs / Tools / 清单 / 文档）与 `Patches` 一起，
 按 `<版本>-<时间戳>-<note>` 打成 zip 放到 `_dev\_archive\`，排除 `bin/obj/dist`。
+
+**0.7.0 快照**：`_dev\_archive\Nikke-0.7.0-*-0_7_0-machine-module.zip`（归档脚本生成，约 12.5 MB）。
 发布前或大改前跑一次，就有可回滚的快照。
+
+---
+
+## 13. 0.7.0 机器模块小结
+
+**架构**：`Content/machines/*.json` → `MachineFactory`（发现 `modes`）→ `ModeMachineFactory`
+（窗口 / 进度 / 断电 / 模块锁 / 失败判定）。
+
+**纯 JSON 可调**：`power`、`speed`、`progress`、`inputWidth/Height`、`outputWidth/Height`、
+`sprite` / `spriteWorking` / `spriteBroken`、`blackoutPenalty` / `blackoutPenaltyMax`、
+`failOutput`、`manualName` / `manualText`、每个 mode 的 `inputs` / `outputs` /
+`baseFailChance` / `minFailChance` / `qualityReduction` / `failOutput`。
+
+**运行时行为**：开工快照 mode + 模块质量并锁模块舱；断电冻结进度并累计失败率；
+成功产出 mode.outputs，失败产出 failOutput；完成后解锁并回到待机贴图。
+
+**做下一台机器**：复制 `Content/machines/nk_module_factory.json`，改 `id`、配方、数值、
+贴图名；物品/贴图按 `Textures/README.md` 的留白规则出图即可，不需要改 C#。
+
+**回归测试清单**：待机/运行/断电三态贴图；模式单选与生产中锁定；推进器 2 件；
+失败废金属；产物可拿起且不显示「未拥有」；说明书悬停；模块舱生产锁定/完成解锁。

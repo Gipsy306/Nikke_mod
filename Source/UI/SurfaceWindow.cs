@@ -75,8 +75,8 @@ namespace Nikke
             builder.AddLabel("体力：" + SurfaceScavenging.UsedToday(_location) + " / "
                              + Math.Max(1, scav.Attempts), "surface_stamina");
 
-            if (SurfaceScavenging.InjuredToday && string.IsNullOrEmpty(_message))
-                builder.AddWarning("你身上有伤，今天无法继续搜索。", "surface_injured");
+            if (SurfaceScavenging.Wounded)
+                builder.AddWarning("你身上有伤，先用背包里的药品处理一下再继续搜索。", "surface_injured");
 
             if (!string.IsNullOrEmpty(_message))
                 builder.AddWarning(_message, "surface_message");

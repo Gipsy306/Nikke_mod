@@ -8,7 +8,25 @@
     "nodes": [
       {
         "id": "intro",
+        "if": "flag:nk_jin_called",
+        "text": "……技术清单还是那份。自己看。",
+        "choices": [
+          {
+            "text": "打开科技树",
+            "next": "",
+            "effects": ["open:tech,nk_tech_tree"]
+          },
+          {
+            "text": "先挂了。",
+            "next": ""
+          }
+        ]
+      },
+      {
+        "id": "intro",
+        "if": "not:flag:nk_jin_called",
         "text": "……这里是金。",
+        "onEnter": ["flag:nk_jin_called"],
         "choices": [
           { "text": "名片上的号码是你？", "next": "tech" }
         ]
@@ -20,7 +38,11 @@
           {
             "text": "进入科技页面",
             "next": "",
-            "effects": ["open:panel,nk_tech"]
+            "effects": ["open:tech,nk_tech_tree"]
+          },
+          {
+            "text": "先挂了。",
+            "next": ""
           }
         ]
       }

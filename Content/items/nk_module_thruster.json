@@ -1,0 +1,18 @@
+[
+  {
+    "id": "nk_module_thruster",
+    "name": "模组推进器",
+    "desc": "工厂压出来的通用模组部件，能提升机器的运转效率。",
+    "flavor": "廉价、可靠、不挑机器。",
+    "type": "MODULE",
+    "value": 260,
+    "stack": 1,
+    "module": {
+      "type": "UNIVERSAL",
+      "performance": 10,
+      "efficiency": 5,
+      "quality": 0,
+      "tier": 1
+    }
+  }
+]

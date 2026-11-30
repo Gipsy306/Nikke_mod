@@ -44,6 +44,7 @@ namespace Nikke
                 ModHook.OnModAssetsLoaded += OnModAssetsLoaded;
                 ModHook.OnNewGameStarted += OnNewGameStarted;
                 ModHook.OnGameLoadedLate += OnGameLoadedLate;
+                ModHook.OnGenerateCustomerVeryEarly += OnGenerateCustomers;
                 ModHook.OnHandlingNightlyServicesLate += OnNightlyServices;
                 ModHook.OnShutterOpenedLate += OnShutterOpened;
 
@@ -52,6 +53,7 @@ namespace Nikke
                 Log.Guard("scenarios", ScenarioSystem.Register);
                 Log.Guard("visitors", VisitorSystem.Register);
                 Log.Guard("tooltips", TooltipSystem.Register);
+                Log.Guard("phone func", PhoneSystem.EnsureDialogFunc);
 
                 // Research containers may not exist yet at Init; RegisterOnce retries
                 // from the later hooks until the game accepts the nodes.
@@ -97,6 +99,7 @@ namespace Nikke
 
 
             Log.Guard("day stats", DayStats.SyncAfterLoad);
+            Log.Guard("phone contact", PhoneSystem.EnsureJinIfMet);
             Log.Guard("upgrades (assets loaded)", UpgradeSystem.RegisterOnce);
         }
 
@@ -119,6 +122,7 @@ namespace Nikke
             {
                 FactionSystem.InitRun();
                 Log.Guard("day stats", DayStats.SyncAfterLoad);
+                Log.Guard("phone contact", PhoneSystem.EnsureJinIfMet);
                 Log.Guard("upgrades", UpgradeSystem.RegisterOnce);
                 
                 QuestSystem.Tick();
@@ -130,6 +134,16 @@ namespace Nikke
         private static void OnShutterOpened()
         {
             Log.Guard("day stats", DayStats.OnDayOpened);
+            Log.Guard("phone contact", PhoneSystem.EnsureJinIfMet);
+        }
+
+        /// <summary>
+        /// The first hook where the store, PlayerStore and the loaded phone book are
+        /// definitely live. Repairs the mod's phone contact (its dialog function is
+        /// a static mapping that is not serialized with the save).
+        /// </summary>
+        private static void OnGenerateCustomers(StoreClientManager manager)
+        {
             Log.Guard("phone contact", PhoneSystem.EnsureJinIfMet);
         }
 

@@ -3,7 +3,34 @@
     "id": "nk_tech_tree",
     "title": "外缘区科技",
     "subtitle": "金提供的技术清单",
-    "desc": "金留下的图纸与门路。有些东西不用自己发明，只要付得起价钱。",
+    "tabs": [
+      {
+        "id": "base",
+        "title": "基础",
+        "sections": [
+          {
+            "id": "recommended",
+            "title": "推荐",
+            "style": "featured",
+            "nodes": ["nk_tech_coast", "nk_tech_manual1"]
+          },
+          {
+            "id": "elevator",
+            "title": "电梯",
+            "style": "compact",
+            "columns": 2,
+            "category": "电梯"
+          },
+          {
+            "id": "profession",
+            "title": "职业",
+            "style": "compact",
+            "columns": 2,
+            "category": "职业"
+          }
+        ]
+      }
+    ],
     "nodes": [
       {
         "id": "nk_tech_coast",
@@ -28,6 +55,42 @@
         "cost": 5000,
         "requires": ["nk_tech_coast"],
         "effects": ["flag:nk_unlock_lava"]
+      },
+      {
+        "id": "nk_tech_manual1",
+        "category": "职业",
+        "order": 10,
+        "title": "模组手册编译师",
+        "subtitle": "职业 · 第一挡",
+        "desc": "金把一套模组手册拆成了能卖的零件：编译流程、图纸，还有一台拆到一半的模组工厂。付钱之后，柜台里会多出一整套开工用的东西。",
+        "icon": "nk_icon_manual_compiler",
+        "cost": 2500,
+        "recommended": true,
+        "effects": [
+          "back:nk_module_factory",
+          "back:energy_credit",
+          "back:nk_implant_material,3",
+          "back:metal_ingot,2"
+        ]
+      },
+      {
+        "id": "nk_tech_manual2",
+        "category": "职业",
+        "order": 20,
+        "title": "模组手册编译师 · 高阶",
+        "subtitle": "职业 · 第二挡",
+        "desc": "第二挡要把手册编译到军用规格。金不肯替你担保——得先让首领的话事人点头，他才敢收这笔钱。",
+        "icon": "nk_icon_manual_compiler",
+        "cost": 7500,
+        "requires": ["nk_tech_manual1"],
+        "requireIf": "rep:nk_black_queen>=30",
+        "requireText": "黑道女王部队信任 ≥ 30",
+        "effects": [
+          "back:nk_module_factory",
+          "back:energy_credit",
+          "back:nk_implant_material,3",
+          "back:metal_ingot,2"
+        ]
       }
     ]
   }

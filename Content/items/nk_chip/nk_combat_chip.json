@@ -1,0 +1,12 @@
+[
+  {
+    "id": "nk_combat_chip",
+    "name": "战斗数据辑",
+    "desc": "该训练用数据采集自被莱彻破坏的妮姬的战斗记录。",
+    "flavor": "很显然，里面记录的是别人的死法。",
+    "type": "MATERIAL",
+    "value": 220,
+    "stack": 1,
+    "tags": ["nk_chips"]
+  }
+]

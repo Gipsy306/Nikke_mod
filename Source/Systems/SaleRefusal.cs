@@ -44,7 +44,8 @@ namespace Nikke
         public static void Attach(StoreClient client, VisitorDef def)
         {
             if (client == null || def == null) return;
-            if (def.RefuseSaleIds.Count == 0 && def.RefuseSaleTags.Count == 0) return;
+            if (def.RefuseSaleIds.Count == 0 && def.RefuseSaleTags.Count == 0
+                && def.RefuseSaleTypes.Count == 0) return;
 
             try
             {
@@ -254,6 +255,35 @@ namespace Nikke
                 catch { }
             }
 
+            // Type rule with an exemption list: "refuse MODULE unless nk_module".
+            foreach (string type in def.RefuseSaleTypes)
+            {
+                if (string.IsNullOrEmpty(type)) continue;
+                try
+                {
+                    if (!item.IsGameItemType(type.Trim())) continue;
+                }
+                catch { continue; }
+
+                bool exempt = false;
+                foreach (string tag in def.RefuseSaleUnlessTags)
+                {
+                    if (string.IsNullOrEmpty(tag)) continue;
+                    try { if (item.IsTag(tag.Trim())) { exempt = true; break; } }
+                    catch { }
+                }
+                if (!exempt)
+                {
+                    foreach (string unlessId in def.RefuseSaleUnlessIds)
+                    {
+                        if (string.IsNullOrEmpty(unlessId)) continue;
+                        try { if (item.IsID(unlessId.Trim())) { exempt = true; break; } }
+                        catch { }
+                    }
+                }
+                if (!exempt) return true;
+            }
+
             return false;
         }
 
@@ -293,7 +323,10 @@ namespace Nikke
         {
             string ids = def.RefuseSaleIds.Count == 0 ? "" : "ids=" + string.Join(",", def.RefuseSaleIds.ToArray());
             string tags = def.RefuseSaleTags.Count == 0 ? "" : "tags=" + string.Join(",", def.RefuseSaleTags.ToArray());
-            return (ids + " " + tags).Trim();
+            string types = def.RefuseSaleTypes.Count == 0 ? "" : "types=" + string.Join(",", def.RefuseSaleTypes.ToArray());
+            string unless = def.RefuseSaleUnlessTags.Count == 0 ? "" : "unless=" + string.Join(",", def.RefuseSaleUnlessTags.ToArray());
+            string unlessIds = def.RefuseSaleUnlessIds.Count == 0 ? "" : "unlessIds=" + string.Join(",", def.RefuseSaleUnlessIds.ToArray());
+            return (ids + " " + tags + " " + types + " " + unless + " " + unlessIds).Trim();
         }
     }
 }

@@ -39,6 +39,10 @@ namespace Nikke
                 if (!string.IsNullOrEmpty(tag)) item.EnableTag(tag);
 
             if (def.Module != null) InitModule(item, def.Module);
+            if (def.Translator) TranslatorModule.Init(item);
+            if (def.TranslatorSource != null) TranslatorModule.InitSource(item, def.TranslatorSource);
+            if (def.Storage != null) InitStorage(item, def);
+            if (def.Catalyst != null) InitCatalyst(item, def.Catalyst);
 
             if (def.Unique)
                 Log.Guard("unique " + def.Id, () => UniqueItemHelper.SetUniqueItemId(item, def.Id));
@@ -54,18 +58,39 @@ namespace Nikke
             List<string> effects = def.OnUse;
             string readable = def.Read;
             string image = def.ShowImage;
+            bool analyzer = def.Analyzer;
             bool hasRead = !string.IsNullOrEmpty(readable);
             bool hasImage = !string.IsNullOrEmpty(image);
 
-            if (!healing && !hasRead && !hasImage && (effects == null || effects.Count == 0)) return;
+            if (!healing && !hasRead && !hasImage && !analyzer && (effects == null || effects.Count == 0)) return;
 
-            // Read/image items open on a DOUBLE click only. activateDefault keeps
-            // the double-click path working under every option combination; the
+            // Read/image/analyzer items open on a DOUBLE click only. activateDefault
+            // keeps the double-click path working under every option combination; the
             // companion layer filters out the single-click handlers via the tag.
-            if (hasRead || hasImage)
+            if (hasRead || hasImage || analyzer)
             {
                 item.activateDefault = true;
                 item.EnableTag("nk_double_activate");
+            }
+
+            // The analyzer works on a single target: drag it onto an ore / furnace,
+            // or select it and click the target. The game's targeting UI asks the
+            // source item's MayTarget/CanTarget and then calls Target, which reaches
+            // onThisTargetItemFunc.
+            if (analyzer)
+            {
+                item.canUseOutsideCombat = true;
+                item.EnableTag(GeneralHelper.CAN_USE_ON_NON_OWNED_TAG);
+                // Vanilla toolbox hotbar (1-9) accepts TOOL-type items; the explicit
+                // tag keeps it compatible even if the type mapping changes.
+                item.EnableTag("TOOLBOX_ITEM_TAG");
+                item.mayThisTargetItemFunc = (self, target) => AnalyzerWindow.CanAnalyze(target);
+                item.canThisTargetItemFunc = (self, target) => AnalyzerWindow.CanAnalyze(target);
+                item.onThisTargetItemFunc = (self, target) =>
+                {
+                    Log.Debug("analyzer target: " + (target == null ? "?" : target.identifier));
+                    AnalyzerWindow.OpenTarget(target);
+                };
             }
 
             item.mayActivateSlotItemFunc = (it, _, _) =>
@@ -82,6 +107,15 @@ namespace Nikke
 
             item.onActivateSlotItemFunc = (it, _, _) =>
             {
+                // The ore analyzer is a reusable tool: it never consumes itself.
+                if (analyzer)
+                {
+                    Log.Debug("analyzer activated: " + (it == null ? "?" : it.identifier));
+                    AnalyzerWindow.Open();
+                    if (effects != null && effects.Count > 0) Effects.Run(effects);
+                    return;
+                }
+
                 // Readable/image items stay in the inventory: you can look again.
                 if (hasRead)
                 {
@@ -142,6 +176,45 @@ namespace Nikke
                 case "DNA_MANIPULATOR": return ModuleHelper.MODULE_TYPE_DNA_MANIPULATOR;
                 default: return ModuleHelper.MODULE_TYPE_UNIVERSAL;
             }
+        }
+
+        private static void InitStorage(GameItem item, ItemDef def)
+        {
+            try
+            {
+                StorageSpecDef spec = def.Storage;
+                var grid = new GameGridInventory(Math.Max(1, spec.Width), Math.Max(1, spec.Height));
+                var window = new PixelWindow(true, Loc.ItemName(def.Id, def.Name), WindowStyle.Classic);
+                window.Attach(grid);
+                item.SetContentWindow(window);
+
+                var tags = new List<string>();
+                if (spec.Tags != null) foreach (string tag in spec.Tags) if (!string.IsNullOrEmpty(tag)) tags.Add(tag);
+                var ids = new List<string>();
+                if (spec.Items != null) foreach (string id in spec.Items) if (!string.IsNullOrEmpty(id)) ids.Add(id);
+
+                ContainerHelper.InitContainerItem(grid, item, tags, ids);
+                ContainerHelper.AddContainerTooltipTag(item);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("storage " + def.Id + ": " + ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// Makes a content item a furnace catalyst: the generic catalyst tag plus a
+        /// kind tag the smelter matches, and a per-instance charge counter (0 uses
+        /// means unlimited, stored as -1 so old items without the tag still work).
+        /// </summary>
+        private static void InitCatalyst(GameItem item, CatalystSpecDef spec)
+        {
+            if (string.IsNullOrEmpty(spec.Kind)) return;
+
+            item.EnableTag("nk_catalyst");
+            item.EnableTag(spec.Kind);
+            int uses = spec.Uses > 0 ? spec.Uses : -1;
+            item.ModifyTag("NK_CATALYST_USES_INT", s => s.Enable().SetInt(uses));
         }
 
         public static void Register(ModItemDirectory directory)

@@ -7,7 +7,7 @@
     "background": "nk_elevator_bg",
     "image": "nk_thumb_elevator",
     "enterIf": "servedtoday<=6",
-    "enterBlockedText": "loc.nk_outer_elevator.blocked",
+    "enterBlockedText": "你来的太迟了，错过了最后一班前往地面的电梯。",
     "scavenge": {
       "attempts": 6,
       "injuryChance": 10,

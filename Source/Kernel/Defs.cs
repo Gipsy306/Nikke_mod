@@ -61,6 +61,52 @@ namespace Nikke
         /// can be inserted into any machine's module bay.
         /// </summary>
         public ModuleSpecDef Module;
+
+        /// <summary>
+        /// Marks a module whose stats are not fixed: it sums the
+        /// <see cref="TranslatorSource"/> values of the code manuals touching it
+        /// in the same module bay. Base stats stay whatever <see cref="Module"/>
+        /// says (normally 0).
+        /// </summary>
+        public bool Translator;
+
+        /// <summary>
+        /// Marks an item as a code manual a <see cref="Translator"/> can read.
+        /// Stored as item tags so the adjacency scan does not need a definition
+        /// lookup; omit the block for ordinary manuals/materials.
+        /// </summary>
+        public TranslatorSourceDef TranslatorSource;
+
+        /// <summary>
+        /// Optional storage block: the item is a container. Double-clicking it opens
+        /// a grid window that only accepts the listed items / tags.
+        /// </summary>
+        public StorageSpecDef Storage;
+
+        /// <summary>
+        /// Optional catalyst block: the item can be dropped into a smelter's
+        /// catalyst grid. "Kind" must match one of the machine's smelter.catalysts
+        /// tags; "Uses" is the number of nights it can work (0 = unlimited).
+        /// </summary>
+        public CatalystSpecDef Catalyst;
+
+        /// <summary>
+        /// Opens the ore composition analyzer window when activated (double click).
+        /// The analyzer can read a carried cadmium item and any smelter in the base.
+        /// </summary>
+        public bool Analyzer;
+    }
+
+    internal sealed class StorageSpecDef
+    {
+        public int Width = 8;
+        public int Height = 6;
+
+        /// <summary>Allowed item ids (empty = no id restriction).</summary>
+        public List<string> Items = new List<string>();
+
+        /// <summary>Allowed item tags (empty = no tag restriction).</summary>
+        public List<string> Tags = new List<string>();
     }
 
     internal sealed class ModuleSpecDef
@@ -72,6 +118,32 @@ namespace Nikke
         public int Efficiency;
         public int Quality;
         public int Tier = 1;
+    }
+
+    /// <summary>
+    /// What one code manual contributes to an adjacent translator. Values are
+    /// percentage points and stack once per touching manual (the number of
+    /// shared sides does not multiply the bonus).
+    /// </summary>
+    internal sealed class TranslatorSourceDef
+    {
+        public int Performance;
+        public int Efficiency;
+        public int Quality;
+    }
+
+    /// <summary>
+    /// Turns an item into a furnace catalyst (smelter catalyst grid). The kind tag
+    /// is what the machine's smelter.catalysts list matches on, so content can add
+    /// a new catalyst without new C#.
+    /// </summary>
+    internal sealed class CatalystSpecDef
+    {
+        /// <summary>Catalyst kind tag, e.g. "nk_cat_crystal".</summary>
+        public string Kind;
+
+        /// <summary>Charges; 0 = unlimited.</summary>
+        public int Uses;
     }
 
     // ---------------------------------------------------------------------
@@ -115,6 +187,19 @@ namespace Nikke
         /// </summary>
         public List<MachineModeDef> Modes = new List<MachineModeDef>();
 
+        /// <summary>
+        /// Optional internal essence storage machine (extract from rapture parts,
+        /// synthesize core dust, upgrade capacity with ingots). Handled by
+        /// EssenceMachineFactory.
+        /// </summary>
+        public EssenceDef Essence;
+
+        /// <summary>
+        /// Optional ore smelter (variable-composition ore, temperature, catalysts,
+        /// purity-based results). Handled by SmelterMachineFactory.
+        /// </summary>
+        public SmelterDef Smelter;
+
         /// <summary>Global failure product when a mode does not override it.</summary>
         public ItemStackDef FailOutput;
 
@@ -152,8 +237,196 @@ namespace Nikke
         /// <summary>How much each point of module quality reduces the chance.</summary>
         public int QualityReduction = 1;
 
+        /// <summary>Optional per-mode progress target (0 = MachineDef.Progress).</summary>
+        public int Progress;
+
         /// <summary>Optional per-mode failure product; falls back to MachineDef.FailOutput.</summary>
         public ItemStackDef FailOutput;
+    }
+
+    /// <summary>
+    /// Internal "essence" storage machine: extract from rapture parts into a capped
+    /// tank, synthesize a finished item from the tank + a material, and upgrade the
+    /// tank with an ingot. Implemented by EssenceMachineFactory.
+    /// </summary>
+    internal sealed class EssenceDef
+    {
+        public int Capacity = 200;
+        public int MaxCapacity = 500;
+
+        public string UpgradeItem = "metal_ingot";
+        public int UpgradePerItem = 100;
+
+        /// <summary>What can be broken down, and how much essence one unit yields.</summary>
+        public List<EssenceExtractDef> Extract = new List<EssenceExtractDef>();
+
+        /// <summary>Extraction per point of module quality: 100 quality / 400 = +25%.</summary>
+        public int QualityScale = 400;
+
+        public int SynthesizeCost = 40;
+        public string SynthesizeMaterial;
+        public string SynthesizeOutput;
+        public int SynthesizeCount = 1;
+
+        /// <summary>Optional synthesis progress target (0 = MachineDef.Progress).</summary>
+        public int SynthesizeProgress;
+
+        public string LabelExtract = "提取芯尘源质";
+        public string LabelSynthesize = "合成芯尘";
+    }
+
+    internal sealed class EssenceExtractDef
+    {
+        public string Item;
+        public int Amount = 50;
+
+        /// <summary>Optional progress target for this item (0 = MachineDef.Progress).</summary>
+        public int Progress;
+    }
+
+    // ---------------------------------------------------------------------
+    // modular smelter (ore → metal)
+    // ---------------------------------------------------------------------
+
+    /// <summary>
+    /// The modular smelter: charges of cadmium ore / slag plus optional ballast,
+    /// refined over several nights at a chosen temperature. Impurities are removed
+    /// by heat and by catalysts; the result depends on the final cadmium share.
+    ///
+    /// All numbers live here so balancing a furnace never means a rebuild.
+    /// </summary>
+    internal sealed class SmelterDef
+    {
+        public int CatalystWidth = 4;
+        public int CatalystHeight = 6;
+
+        /// <summary>A charge (one furnace load) must weigh this much.</summary>
+        public int MinMassG = 5000;
+        public int MaxMassG = 10000;
+
+        /// <summary>Progress needed to finish; each night adds the temperature's progress.</summary>
+        public int ProgressTarget = 10;
+
+        /// <summary>Share of the gangue removed so far that flows back on a blackout.</summary>
+        public int BlackoutGangueRefund = 20;
+
+        /// <summary>Temperature settings; index 0 is the default selection.</summary>
+        public List<SmelterTempDef> Temps = new List<SmelterTempDef>();
+
+        public SmelterOreDef Ore = new SmelterOreDef();
+
+        /// <summary>Item ids that can be charged (their tags carry the composition).</summary>
+        public List<string> Smeltable = new List<string>();
+
+        /// <summary>Items that only add weight (metal ballast), removed later by catalysts.</summary>
+        public List<SmelterBallastDef> Ballast = new List<SmelterBallastDef>();
+
+        public SmelterResultDef Result = new SmelterResultDef();
+
+        public List<SmelterCatalystDef> Catalysts = new List<SmelterCatalystDef>();
+
+        // value tuning (per kg; cadmium-based for ore and ingots)
+        public int OreValuePerKgCd = 500;
+        public int IngotValuePerKgCd = 1200;
+        public int SlagValuePerKg = 10;
+        public int WasteValue = 2;
+    }
+
+    internal sealed class SmelterTempDef
+    {
+        public string Id;
+        public string Label;
+
+        /// <summary>Power drawn per night at this temperature.</summary>
+        public int Power = 45;
+
+        /// <summary>Progress added per night.</summary>
+        public int Progress = 2;
+
+        /// <summary>Percent of the remaining gangue removed per night by heat alone.</summary>
+        public int Gangue = 15;
+    }
+
+    /// <summary>One physical size class of ore / slag / ingot (mass in grams).</summary>
+    internal sealed class SmelterSizeDef
+    {
+        public int Width = 1;
+        public int Height = 1;
+
+        /// <summary>Fixed mass for generated ore (grams).</summary>
+        public int MassG = 1000;
+
+        /// <summary>Upper mass bound when choosing a size for a smelting result.</summary>
+        public int MaxMassG;
+    }
+
+    internal sealed class SmelterOreDef
+    {
+        public string Item;
+        public int ContentMin = 5;
+        public int ContentMax = 75;
+
+        /// <summary>Impurity split (percent of the non-cadmium mass).</summary>
+        public int Gangue = 70;
+        public int Sulfide = 20;
+        public int Radio = 3;
+        public int Precious = 7;
+
+        public List<SmelterSizeDef> Sizes = new List<SmelterSizeDef>();
+
+        /// <summary>Content thresholds, best first: 优质 / 准优质 / 良品 / 低劣.</summary>
+        public List<SmelterGradeDef> Grades = new List<SmelterGradeDef>();
+    }
+
+    internal sealed class SmelterBallastDef
+    {
+        public string Item;
+        public int MassG = 1000;
+    }
+
+    internal sealed class SmelterResultDef
+    {
+        public string Ingot;
+        public string Slag;
+        public string Waste;
+
+        /// <summary>Cadmium share (percent) needed for an ingot / for slag.</summary>
+        public int IngotMin = 85;
+        public int SlagMin = 25;
+
+        /// <summary>Mass → item size (MaxMassG upper bounds, ascending).</summary>
+        public List<SmelterSizeDef> Sizes = new List<SmelterSizeDef>();
+
+        /// <summary>Purity thresholds for ingot grades, best first.</summary>
+        public List<SmelterGradeDef> Grades = new List<SmelterGradeDef>();
+    }
+
+    internal sealed class SmelterGradeDef
+    {
+        public string Label;
+        public int Min;
+    }
+
+    internal sealed class SmelterCatalystDef
+    {
+        public string Tag;
+
+        /// <summary>gangue / sulfide / metal / purity.</summary>
+        public string Mode;
+
+        /// <summary>Effect per temperature, same order as SmelterDef.Temps (percent).</summary>
+        public List<int> Values = new List<int>();
+
+        /// <summary>One-line explanation shown on the catalyst item while it is in the grid.</summary>
+        public string Text;
+
+        public int ValueAt(int index)
+        {
+            if (Values == null || Values.Count == 0) return 0;
+            if (index < 0) index = 0;
+            if (index >= Values.Count) index = Values.Count - 1;
+            return Values[index];
+        }
     }
 
     internal sealed class ItemStackDef
@@ -167,6 +440,32 @@ namespace Nikke
     {
         public string Item;
         public int Count = 1;
+
+        /// <summary>Random count range, inclusive; used when CountMax > 0.</summary>
+        public int CountMin;
+        public int CountMax;
+
+        /// <summary>Base chance (0..100) that this visitor brings the item on a visit.</summary>
+        public int Chance = 100;
+
+        /// <summary>Added chance per previous visit of this same visitor.</summary>
+        public int ChancePerVisit;
+
+        /// <summary>Added chance per point of the visitor's RepFaction standing.</summary>
+        public int ChancePerRep;
+
+        /// <summary>Added chance per 100 credits this visitor has earned from selling.</summary>
+        public int ChancePerEarned;
+
+        /// <summary>Extra chance while ChanceIf holds.</summary>
+        public string ChanceIf;
+        public int ChanceBonus;
+
+        /// <summary>Upper clamp for the rolled chance (0 = 100).</summary>
+        public int MaxChance = 100;
+
+        /// <summary>Once it has been bought, this entry never appears again.</summary>
+        public bool Once;
 
         /// <summary>Multiplier applied to the item's unitValue (0.1 = 一折).</summary>
         public float PriceFactor = 1f;
@@ -364,6 +663,15 @@ namespace Nikke
         public List<string> BuyTags = new List<string>();
         public List<string> BuyIds = new List<string>();
 
+        /// <summary>
+        /// Faction that gains standing when this visitor buys from the player
+        /// (e.g. "nk_black_queen"). Empty = no reputation change.
+        /// </summary>
+        public string RepFaction;
+
+        /// <summary>Credits of sold goods per +1 standing (100 = one point per 100).</summary>
+        public int RepPerValue = 100;
+
         public bool Dismissable = true;
 
         /// <summary>
@@ -376,6 +684,19 @@ namespace Nikke
 
         /// <summary>Same rule, matched against item tags instead of ids.</summary>
         public List<string> RefuseSaleTags = new List<string>();
+
+        /// <summary>
+        /// Refuse by game item type (e.g. "MODULE"). Combined with
+        /// RefuseSaleUnlessTags: a module carrying "nk_module" is exempt, so the
+        /// customer only takes her own advanced modules and turns down old ones.
+        /// </summary>
+        public List<string> RefuseSaleTypes = new List<string>();
+
+        /// <summary>Tags that exempt an item from RefuseSaleTypes.</summary>
+        public List<string> RefuseSaleUnlessTags = new List<string>();
+
+        /// <summary>Item ids that also exempt from RefuseSaleTypes (old saves lack new tags).</summary>
+        public List<string> RefuseSaleUnlessIds = new List<string>();
 
         /// <summary>Localization key (or raw text) shown when a refused item is offered.</summary>
         public string RefuseSaleText;
@@ -618,7 +939,51 @@ namespace Nikke
         public string Subtitle;
         public string Desc;
         public string Icon;
+
+        /// <summary>
+        /// Optional layout: tabs -> sections -> nodes. Empty = legacy layout
+        /// (one "基础" tab, one section per node category, first one featured).
+        /// </summary>
+        public List<TechTabDef> Tabs = new List<TechTabDef>();
+
         public List<TechNodeDef> Nodes = new List<TechNodeDef>();
+    }
+
+    /// <summary>
+    /// One tab in the custom tech window. A tab is a top-level view (the
+    /// vanilla "基础"); its sections are the category plates under it.
+    /// </summary>
+    internal sealed class TechTabDef
+    {
+        public string Id;
+        public string Title;
+        public List<TechSectionDef> Sections = new List<TechSectionDef>();
+    }
+
+    /// <summary>
+    /// One plate inside a tab. "featured" spans the full width (the vanilla
+    /// "推荐" row); "compact" is a fixed-width multi-column plate that packs
+    /// side by side with other compact plates.
+    /// </summary>
+    internal sealed class TechSectionDef
+    {
+        public string Id;
+        public string Title;
+
+        /// <summary>"featured" or "compact".</summary>
+        public string Style = "compact";
+
+        /// <summary>0 = auto (featured: fill width; compact: 3).</summary>
+        public int Columns;
+
+        /// <summary>Select every node in this category when Nodes is empty.</summary>
+        public string Category;
+
+        /// <summary>Optional hex tint for the plate background, e.g. "#2a2438".</summary>
+        public string Tint;
+
+        /// <summary>Explicit node ids, in display order. Takes priority over Category.</summary>
+        public List<string> Nodes = new List<string>();
     }
 
     internal sealed class TechNodeDef
@@ -645,6 +1010,15 @@ namespace Nikke
 
         /// <summary>Node ids that must be unlocked first.</summary>
         public List<string> Requires = new List<string>();
+
+        /// <summary>
+        /// Extra condition that must hold before the node can be bought (e.g.
+        /// "rep:nk_black_queen>=30"). Empty = no extra gate.
+        /// </summary>
+        public string RequireIf;
+
+        /// <summary>Player-facing text for RequireIf; defaults to a generic message.</summary>
+        public string RequireText;
 
         /// <summary>Effects run once, when the node is bought.</summary>
         public List<string> Effects = new List<string>();

@@ -70,6 +70,46 @@ class Program
             Console.WriteLine("  " + fieldName.PadRight(10) + " = " + count);
         }
 
+        // Tech layout is JSON-driven; print the parsed tabs/sections so a typo in
+        // "tabs"/"sections" shows up in the build log instead of a silent fallback.
+        var techField = db.GetField("Tech", BindingFlags.Public | BindingFlags.Static);
+        if (techField?.GetValue(null) is IEnumerable techDefs)
+        {
+            foreach (object tech in techDefs)
+            {
+                if (tech == null) continue;
+                Type techType = tech.GetType();
+                string techId = techType.GetField("Id")?.GetValue(tech) as string;
+                object tabsValue = techType.GetField("Tabs")?.GetValue(tech);
+                int tabCount = tabsValue is ICollection tc ? tc.Count : -1;
+                Console.WriteLine("  tech " + techId + ": tabs=" + tabCount);
+
+                if (!(tabsValue is IEnumerable tabs)) continue;
+                foreach (object tab in tabs)
+                {
+                    if (tab == null) continue;
+                    Type tabType = tab.GetType();
+                    string tabId = tabType.GetField("Id")?.GetValue(tab) as string;
+                    string tabTitle = tabType.GetField("Title")?.GetValue(tab) as string;
+                    object sectionsValue = tabType.GetField("Sections")?.GetValue(tab);
+                    int sectionCount = sectionsValue is ICollection sc ? sc.Count : 0;
+                    Console.WriteLine("    tab " + tabId + " '" + tabTitle + "' sections=" + sectionCount);
+
+                    if (!(sectionsValue is IEnumerable sections)) continue;
+                    foreach (object section in sections)
+                    {
+                        if (section == null) continue;
+                        Type st = section.GetType();
+                        Console.WriteLine("      section " + st.GetField("Id")?.GetValue(section)
+                                          + " style=" + st.GetField("Style")?.GetValue(section)
+                                          + " columns=" + st.GetField("Columns")?.GetValue(section)
+                                          + " category=" + (st.GetField("Category")?.GetValue(section) ?? "-")
+                                          + " nodes=" + ((st.GetField("Nodes")?.GetValue(section) is ICollection nc) ? nc.Count : 0));
+                    }
+                }
+            }
+        }
+
         // Doc bodies may come from a sibling .md (DocDef.BodyFile); show what the
         // loader actually ended up with so a missing/misembedded file fails verify.
         var docsField = db.GetField("Docs", BindingFlags.Public | BindingFlags.Static);
@@ -84,6 +124,62 @@ class Program
                 string body = type.GetField("Body")?.GetValue(doc) as string;
                 Console.WriteLine("  doc body: " + id + " bodyFile=" + (bodyFile ?? "-")
                                   + " chars=" + (body == null ? 0 : body.Length));
+            }
+        }
+
+        // Machine timing/essence values are easy to mistype in JSON; print them so the
+        // build log shows the numbers the runtime will actually use.
+        var machinesField = db.GetField("Machines", BindingFlags.Public | BindingFlags.Static);
+        if (machinesField?.GetValue(null) is IEnumerable machineDefs)
+        {
+            foreach (object machine in machineDefs)
+            {
+                if (machine == null) continue;
+                Type type = machine.GetType();
+                string id = type.GetField("Id")?.GetValue(machine) as string;
+                object progress = type.GetField("Progress")?.GetValue(machine);
+                object speed = type.GetField("Speed")?.GetValue(machine);
+                Console.WriteLine("  machine " + id + ": progress=" + progress + " speed=" + speed);
+
+                object essence = type.GetField("Essence")?.GetValue(machine);
+                if (essence != null)
+                {
+                    Type et = essence.GetType();
+                    Console.WriteLine("    essence: capacity=" + et.GetField("Capacity")?.GetValue(essence)
+                                      + " max=" + et.GetField("MaxCapacity")?.GetValue(essence)
+                                      + " synthProgress=" + et.GetField("SynthesizeProgress")?.GetValue(essence));
+                }
+
+                object modes = type.GetField("Modes")?.GetValue(machine);
+                if (modes is IEnumerable modeDefs)
+                {
+                    foreach (object mode in modeDefs)
+                    {
+                        if (mode == null) continue;
+                        Type mt = mode.GetType();
+                        Console.WriteLine("    mode " + mt.GetField("Id")?.GetValue(mode)
+                                          + ": progress=" + mt.GetField("Progress")?.GetValue(mode));
+                    }
+                }
+
+                object smelter = type.GetField("Smelter")?.GetValue(machine);
+                if (smelter != null)
+                {
+                    Type st = smelter.GetType();
+                    object temps = st.GetField("Temps")?.GetValue(smelter);
+                    int tempCount = temps is ICollection tc ? tc.Count : 0;
+                    object catalysts = st.GetField("Catalysts")?.GetValue(smelter);
+                    int catalystCount = catalysts is ICollection cc ? cc.Count : 0;
+                    object ore = st.GetField("Ore")?.GetValue(smelter);
+                    string oreItem = ore == null ? "?" : ore.GetType().GetField("Item")?.GetValue(ore) as string;
+
+                    Console.WriteLine("    smelter: mass=" + st.GetField("MinMassG")?.GetValue(smelter)
+                                      + "-" + st.GetField("MaxMassG")?.GetValue(smelter)
+                                      + " target=" + st.GetField("ProgressTarget")?.GetValue(smelter)
+                                      + " temps=" + tempCount
+                                      + " catalysts=" + catalystCount
+                                      + " ore=" + oreItem);
+                }
             }
         }
 

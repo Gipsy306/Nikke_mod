@@ -1,0 +1,38 @@
+[
+  {
+    "id": "nk_bq_envoy",
+    "name": "首领的话事人",
+    "basedOn": "nk_black_queen",
+    "intent": "trade",
+    "sprite": "nk_bq_envoy",
+    "portrait": "nk_bq_envoy_portrait",
+    "pivot": "center",
+    "scale": 0.48,
+    "pivotY": 0.88,
+    "firstOfDay": true,
+    "if": "flag:tech.nk_tech_manual1",
+    "minDay": 1,
+    "cooldownDays": 7,
+    "budgetMin": 3000,
+    "budgetMax": 5000,
+    "speech": [
+      "这周的材料我带来了，需要自己的东西就直接挑吧。",
+      "按规矩，我们要的模组也不会少你一分钱。",
+      "手脚麻利，钱货两清，别让我再跑第二趟。"
+    ],
+    "stock": [
+      { "item": "nk_module_factory", "count": 1 },
+      { "item": "nk_implant_material", "count": 5 },
+      { "item": "metal_ingot", "count": 3 }
+    ],
+    "buyTags": ["nk_module"],
+    "buyIds": ["nk_module_thruster", "nk_module_enhancer"],
+    "refuseSaleTypes": ["MODULE"],
+    "refuseSaleUnlessTags": ["nk_module"],
+    "refuseSaleUnlessIds": ["nk_module_thruster", "nk_module_enhancer"],
+    "refuseSaleText": "这是什么型号的模组？看起来太低级了。我只要约定的货。",
+    "repFaction": "nk_black_queen",
+    "repPerValue": 150,
+    "dismissable": true
+  }
+]

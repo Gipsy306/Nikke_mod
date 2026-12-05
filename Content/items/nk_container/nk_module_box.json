@@ -1,0 +1,16 @@
+[
+  {
+    "id": "nk_module_box",
+    "name": "模组箱子",
+    "desc": "一只专门装模组的箱子：妮姬模组和原版模组都能放进去。",
+    "flavor": "箱子上的编号是 059，和里面的东西一样没人认领。",
+    "type": "STORAGE",
+    "value": 1200,
+    "stack": 1,
+    "storage": {
+      "width": 16,
+      "height": 10,
+      "tags": ["nk_module", "MODULE_TAG"]
+    }
+  }
+]

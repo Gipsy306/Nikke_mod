@@ -1,0 +1,27 @@
+[
+  {
+    "id": "nk_manual_electric",
+    "name": "Z.E.U.S.代码手册(电击)",
+    "desc": "内置Z.E.U.S.代码的妮姬专用手册，用于技能升级。",
+    "flavor": "注意:内置其他代码的妮姬无法使用。",
+    "type": "MODULE",
+    "value": 500,
+    "stack": 1,
+    "tags": [
+      "nk_module",
+      "nk_manual"
+    ],
+    "module": {
+      "type": "UNIVERSAL",
+      "performance": 0,
+      "efficiency": 0,
+      "quality": 0,
+      "tier": 1
+    },
+    "translatorSource": {
+      "performance": 300,
+      "efficiency": -30,
+      "quality": -10
+    }
+  }
+]

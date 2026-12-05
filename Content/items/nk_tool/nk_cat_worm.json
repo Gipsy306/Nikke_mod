@@ -1,0 +1,13 @@
+[
+  {
+    "id": "nk_cat_worm",
+    "name": "【锈蚀虫】",
+    "desc": "一种组合酸性物质，可以有效去除炉料中的配重金属。可用 10 次。",
+    "flavor": "别怕，这不是真正的虫子，只是个催化剂而已，又不会吃掉你伸进炉子的手。",
+    "type": "TOOL",
+    "value": 650,
+    "stack": 1,
+    "tags": ["nk_catalyst"],
+    "catalyst": { "kind": "nk_cat_worm", "uses": 10 }
+  }
+]

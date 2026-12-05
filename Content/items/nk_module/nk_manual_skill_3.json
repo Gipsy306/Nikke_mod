@@ -1,0 +1,15 @@
+[
+  {
+    "id": "nk_manual_skill_3",
+    "name": "技能手册·3级",
+    "desc": "妮姬模组用的编译手册，记录了模组参数的编译流程。",
+    "flavor": "纸页边缘还留着编译师的手写批注。",
+    "type": "MATERIAL",
+    "value": 500,
+    "stack": 1,
+    "tags": [
+      "nk_module",
+      "nk_manual"
+    ]
+  }
+]

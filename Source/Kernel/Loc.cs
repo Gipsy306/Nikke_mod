@@ -204,12 +204,28 @@ namespace Nikke
         }
 
         // ---- naming conventions used by the content pipeline ------------------
-        public static string ItemName(string id, string fallback = null) => Or("item." + id + ".name", fallback ?? id);
+        public static string ItemName(string id, string fallback = null)
+        {
+            if (string.IsNullOrEmpty(id)) return fallback ?? "";
+
+            string csv = Or("item." + id + ".name", null);
+            if (!string.IsNullOrEmpty(csv)) return csv;
+
+            // Content text lives in JSON now; this keeps {item:id} tokens and
+            // ItemName() callers working without a CSV entry.
+            try
+            {
+                ItemDef def = ContentDb.Item(id);
+                if (def != null && !string.IsNullOrEmpty(def.Name)) return def.Name;
+            }
+            catch { }
+
+            return fallback ?? id;
+        }
 
         /// <summary>
-        /// Display name for any item id: our CSV/JSON first, then the game's own
-        /// localized item name (vanilla ids), then the raw id. Vanilla loot would
-        /// otherwise show as "scrap_metal" in our panels.
+        /// Display name for any item id: CSV override, content JSON, then the game's
+        /// own localized item name (vanilla ids), then the raw id.
         /// </summary>
         public static string ItemDisplayName(string id)
         {
@@ -217,6 +233,13 @@ namespace Nikke
 
             string ours = Or("item." + id + ".name", null);
             if (!string.IsNullOrEmpty(ours)) return ours;
+
+            try
+            {
+                ItemDef def = ContentDb.Item(id);
+                if (def != null && !string.IsNullOrEmpty(def.Name)) return def.Name;
+            }
+            catch { }
 
             try
             {

@@ -1,0 +1,115 @@
+[
+  {
+    "id": "nk_modular_smelter",
+    "name": "模组化熔炉",
+    "desc": "一台可改装的熔炉。把神镉矿石或矿渣和配重金属一起投进去，选好温度，用催化剂清掉杂质，炼出神镉锭。",
+    "flavor": "炉门上的补丁比炉子本身还多。",
+    "value": 3200,
+    "power": 45,
+    "speed": 100,
+    "progress": 10,
+    "inputWidth": 6,
+    "inputHeight": 6,
+    "outputWidth": 6,
+    "outputHeight": 6,
+    "modules": false,
+    "sprite": "nk_modular_smelter",
+    "spriteWorking": "nk_modular_smelter_on",
+    "spriteBroken": "nk_modular_smelter_broken",
+    "manualName": "模组化熔炉 · 说明书",
+    "manualText": "电源：电池放进电源格。高温耗电 60、中温 45、低温 30（每周期）。\n炉料：神镉矿石或神镉矿渣放进输入区，一炉总重 5.0–10.0kg；可以用金属锭配重。\n开炉：炉料够重且有电时，当晚自动开始。\n温度：白天在控制格选择。高温 +3 进度 / 去 25% 脉石；中温 +2 / 15%；低温 +1 / 8%。\n催化剂：放进催化剂格，每晚按温度生效并消耗次数，用完消失。运行中也能取出或换入，当晚只算炉里现有的。\n  粉碎生长晶石：每晚额外去 20% 脉石，不受温度影响（20 次）。\n  活性中和剂：去硫化物，中温效率最高（10 次）。\n  【锈蚀虫】：低温时吃掉炉里的配重金属（10 次）。\n  熔融电极：按比例清除所有杂质，温度越高越有效（50 次）。\n  冰晶石：降低每晚 25% 的耗电，不受温度影响（不限次）。\n中断：断电的那一晚不涨进度，并有一部分脉石回流到炉料里。\n出炉：神镉 ≥85% 出神镉锭（纯 / 战略级 / 工业级 / 民用级）；25–85% 出神镉矿渣（可再炼）；<25% 出熔渣废料。\n输出区满了会把结果暂存在炉内，取出后自动落料。\n成分：熔炉本身只显示重量和进度；炉内成分用「矿石成分分析仪」读取。",
+    "smelter": {
+      "catalystWidth": 4,
+      "catalystHeight": 4,
+      "minMassG": 5000,
+      "maxMassG": 10000,
+      "progressTarget": 10,
+      "blackoutGangueRefund": 20,
+      "temps": [
+        { "id": "high", "label": "高温", "power": 60, "progress": 3, "gangue": 25 },
+        { "id": "mid", "label": "中温", "power": 45, "progress": 2, "gangue": 15 },
+        { "id": "low", "label": "低温", "power": 30, "progress": 1, "gangue": 8 }
+      ],
+      "ore": {
+        "item": "nk_cadmium_ore",
+        "contentMin": 5,
+        "contentMax": 75,
+        "gangue": 70,
+        "sulfide": 20,
+        "radio": 3,
+        "precious": 7,
+        "sizes": [
+          { "width": 1, "height": 1, "massG": 1000 },
+          { "width": 2, "height": 1, "massG": 2000 },
+          { "width": 2, "height": 2, "massG": 4000 },
+          { "width": 3, "height": 2, "massG": 6000 }
+        ],
+        "grades": [
+          { "label": "优质", "min": 60 },
+          { "label": "准优质", "min": 45 },
+          { "label": "良品", "min": 30 },
+          { "label": "低劣", "min": 0 }
+        ]
+      },
+      "smeltable": ["nk_cadmium_ore", "nk_cadmium_slag"],
+      "ballast": [
+        { "item": "metal_ingot", "massG": 1000 }
+      ],
+      "result": {
+        "ingot": "nk_cadmium_ingot",
+        "slag": "nk_cadmium_slag",
+        "waste": "nk_cadmium_waste",
+        "ingotMin": 85,
+        "slagMin": 25,
+        "sizes": [
+          { "width": 1, "height": 1, "maxMassG": 1500 },
+          { "width": 2, "height": 1, "maxMassG": 2500 },
+          { "width": 2, "height": 2, "maxMassG": 4500 },
+          { "width": 3, "height": 2, "maxMassG": 10000 }
+        ],
+        "grades": [
+          { "label": "纯", "min": 96 },
+          { "label": "战略级", "min": 92 },
+          { "label": "工业级", "min": 88 },
+          { "label": "民用级", "min": 85 }
+        ]
+      },
+      "catalysts": [
+        {
+          "tag": "nk_cat_crystal",
+          "mode": "gangue",
+          "values": [20, 20, 20],
+          "text": "粉碎生长晶石：每晚按比例清除脉石，不受温度影响。"
+        },
+        {
+          "tag": "nk_cat_dung",
+          "mode": "sulfide",
+          "values": [25, 40, 15],
+          "text": "活性中和剂：清除硫化物，中温效率最高。"
+        },
+        {
+          "tag": "nk_cat_worm",
+          "mode": "metal",
+          "values": [0, 0, 100],
+          "text": "【锈蚀虫】：低温时啃掉炉里的配重金属。"
+        },
+        {
+          "tag": "nk_cat_electrode",
+          "mode": "purity",
+          "values": [20, 12, 6],
+          "text": "熔融电极：按比例清除所有杂质，温度越高越有效。"
+        },
+        {
+          "tag": "nk_cat_cryolite",
+          "mode": "power",
+          "values": [25, 25, 25],
+          "text": "冰晶石：降低每晚的耗电（多块最多减 75%），不受温度影响。"
+        }
+      ],
+      "oreValuePerKgCd": 500,
+      "ingotValuePerKgCd": 1200,
+      "slagValuePerKg": 10,
+      "wasteValue": 2
+    }
+  }
+]

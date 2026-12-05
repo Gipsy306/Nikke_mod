@@ -1,0 +1,12 @@
+[
+  {
+    "id": "nk_custom_key",
+    "name": "自定密钥",
+    "desc": "一枚珍贵的自定密钥，有着独特的用途。",
+    "flavor": "钥匙本身不值钱，值钱的是它能打开什么。",
+    "type": "MATERIAL",
+    "value": 1000,
+    "stack": 1,
+    "tags": ["nk_chips"]
+  }
+]

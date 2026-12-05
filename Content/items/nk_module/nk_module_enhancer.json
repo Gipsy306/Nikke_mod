@@ -2,11 +2,12 @@
   {
     "id": "nk_module_enhancer",
     "name": "模组高级增强器",
-    "desc": "工艺更复杂的模组部件，性能和品质都更高，但工厂的废品率也更高。",
-    "flavor": "值钱的东西，从来不是一次就能压出来的。",
+    "desc": "升级装置，可通过更新系统来提升设备的性能。",
+    "flavor": "拥有比模组推进器更先进，更强大的能力。",
     "type": "MODULE",
     "value": 650,
     "stack": 1,
+    "tags": ["nk_module"],
     "module": {
       "type": "UNIVERSAL",
       "performance": 20,

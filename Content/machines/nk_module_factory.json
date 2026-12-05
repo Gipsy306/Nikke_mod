@@ -46,6 +46,7 @@
         "outputs": [
           { "item": "nk_module_enhancer", "count": 1 }
         ],
+        "progress": 500,
         "baseFailChance": 55,
         "minFailChance": 10,
         "qualityReduction": 2

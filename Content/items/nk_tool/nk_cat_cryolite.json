@@ -1,0 +1,13 @@
+[
+  {
+    "id": "nk_cat_cryolite",
+    "name": "冰晶石",
+    "desc": "一种吸热的低温晶体，垫在炉膛里能压低每晚的耗电。降低 25% 能耗，不受温度影响。可反复使用。",
+    "flavor": "某处的试卷上写着：冰晶石（Na3AlF6）的制备过程如下...",
+    "type": "TOOL",
+    "value": 720,
+    "stack": 1,
+    "tags": ["nk_catalyst"],
+    "catalyst": { "kind": "nk_cat_cryolite", "uses": 0 }
+  }
+]

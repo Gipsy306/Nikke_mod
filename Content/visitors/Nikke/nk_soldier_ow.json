@@ -19,7 +19,7 @@
     "budgetMax": 600,
     "buyTags": ["FOOD", "BASIC_MATERIAL", "nk_rapture_part"],
     "refuseSaleIds": ["nk_broken_core"],
-    "refuseSaleText": "visitor.nk_soldier_ow.refuse_sale",
+    "refuseSaleText": "这个破碎核心是我给你的，别卖回给我。先放回你的柜子，我们再谈。",
     "refuseSaleIf": "flag:nk_ow_picked_a",
     "dismissable": true
   }

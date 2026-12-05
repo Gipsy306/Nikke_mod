@@ -103,15 +103,24 @@ New-Item -ItemType Directory -Force $targetTextures | Out-Null
 $texRoot = Join-Path $projectRoot 'Textures'
 
 if (Test-Path $texRoot) {
-    # Copy only art. Authoring notes (README.md) must not end up in the deployed mod.
-    Get-ChildItem $texRoot -Recurse -File -Include *.png, *.jpg |
-        Where-Object { $_.FullName -notmatch '\\(bin|obj)\\' } |
-        ForEach-Object {
-            $relative = $_.FullName.Substring($texRoot.Length).TrimStart('\')
-            $destination = Join-Path $targetTextures $relative
-            New-Item -ItemType Directory -Force (Split-Path $destination) | Out-Null
-            Copy-Item $_.FullName $destination -Force
+    # Source art is organised into category folders (Textures/Items/nk_material/...),
+    # but the game only scans the TOP LEVEL of Textures/Items and Textures/Paper.
+    # Flatten each top-level group on deploy: category folders stay in the repo,
+    # the deployed mod stays engine-compatible.
+    $seen = @{}
+    foreach ($group in Get-ChildItem $texRoot -Directory) {
+        $destDir = Join-Path $targetTextures $group.Name
+        foreach ($file in Get-ChildItem $group.FullName -Recurse -File -Include *.png, *.jpg) {
+            $key = $group.Name + '/' + $file.Name
+            if ($seen.ContainsKey($key)) {
+                throw "duplicate texture key '$key' (same file name in two category folders)"
+            }
+            $seen[$key] = $true
+
+            New-Item -ItemType Directory -Force $destDir | Out-Null
+            Copy-Item $file.FullName (Join-Path $destDir $file.Name) -Force
         }
+    }
 }
 
 # --- localization: concatenate per locale ---------------------------------

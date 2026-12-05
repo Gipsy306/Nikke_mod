@@ -1,0 +1,16 @@
+[
+  {
+    "id": "nk_dust_box",
+    "name": "初级芯尘盒",
+    "desc": "特定的收纳箱，专门用来存放芯尘。",
+    "flavor": "若有种被猩红的眼睛盯着的感觉，请马上将他合上。",
+    "type": "STORAGE",
+    "value": 600,
+    "stack": 1,
+    "storage": {
+      "width": 20,
+      "height": 10,
+      "items": ["nk_core_dust"]
+    }
+  }
+]

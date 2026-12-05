@@ -1,0 +1,50 @@
+[
+  {
+    "id": "nk_supply_nikke",
+    "name": "补给妮姬",
+    "basedOn": "nk_nikke",
+    "intent": "trade",
+    "sprite": "nk_supply_nikke",
+    "portrait": "nk_supply_nikke_portrait",
+    "pivot": "center",
+    "scale": 0.48,
+    "pivotY": 0.88,
+    "firstOfDay": false,
+    "minDay": 1,
+    "cooldownDays": 0,
+    "chance": 100,
+    "budgetMin": 800,
+    "budgetMax": 1800,
+    "repFaction": "nk_nikke",
+    "repPerValue": 200,
+    "speech": [
+      "今天的补给到了，看看有什么需要的。",
+      "有蓝晶的话，记得先给我看一眼。"
+    ],
+    "stock": [
+      {
+        "item": "nk_blue_crystal",
+        "count": 1,
+        "chance": 5,
+        "chancePerVisit": 5,
+        "once": true
+      },
+      {
+        "item": "nk_implant_material",
+        "countMin": 1,
+        "countMax": 3,
+        "chance": 45,
+        "chancePerEarned": 1
+      },
+      {
+        "item": "metal_ingot",
+        "countMin": 1,
+        "countMax": 2,
+        "chance": 60,
+        "chanceIf": "rep:nk_nikke>=10",
+        "chanceBonus": 20
+      }
+    ],
+    "dismissable": true
+  }
+]

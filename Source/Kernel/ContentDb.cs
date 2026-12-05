@@ -362,6 +362,13 @@ namespace Nikke
                 if (item.Value < 0) Warn("item " + item.Id + ": negative Value");
                 if (item.Healing && item.OnUse.Count > 0)
                     Warn("item " + item.Id + ": Healing and OnUse both set; Healing wins");
+                if (item.Catalyst != null)
+                {
+                    if (string.IsNullOrEmpty(item.Catalyst.Kind))
+                        Error("item " + item.Id + ": catalyst without 'kind'");
+                    if (item.Catalyst.Uses < 0)
+                        Warn("item " + item.Id + ": catalyst uses < 0; treating as unlimited");
+                }
             }
         }
 
@@ -369,6 +376,18 @@ namespace Nikke
         {
             foreach (MachineDef machine in ContentDb.Machines)
             {
+                if (machine.Smelter != null)
+                {
+                    ValidateSmelterMachine(machine);
+                    continue;
+                }
+
+                if (machine.Essence != null)
+                {
+                    ValidateEssenceMachine(machine);
+                    continue;
+                }
+
                 if (machine.Modes != null && machine.Modes.Count > 0)
                 {
                     ValidateModeMachine(machine);
@@ -423,6 +442,147 @@ namespace Nikke
                 foreach (ItemStackDef stack in mode.Outputs)
                     if (ContentDb.Item(stack.Item) == null)
                         Warn("machine " + machine.Id + " mode " + mode.Id + ": output '" + stack.Item + "' is not a mod item; assuming a vanilla id");
+            }
+        }
+
+        /// <summary>Checks the internal-tank machine configuration.</summary>
+        private static void ValidateEssenceMachine(MachineDef machine)
+        {
+            EssenceDef cfg = machine.Essence;
+            if (cfg == null) return;
+
+            if (machine.Progress <= 0) Warn("machine " + machine.Id + ": Progress <= 0");
+            if (cfg.Capacity <= 0) Error("machine " + machine.Id + ": essence capacity <= 0");
+            if (cfg.MaxCapacity < cfg.Capacity)
+                Warn("machine " + machine.Id + ": maxCapacity < capacity");
+            if (cfg.UpgradePerItem <= 0) Warn("machine " + machine.Id + ": upgradePerItem <= 0");
+            if (string.IsNullOrEmpty(cfg.UpgradeItem))
+                Warn("machine " + machine.Id + ": no upgradeItem");
+            else if (ContentDb.Item(cfg.UpgradeItem) == null)
+                Warn("machine " + machine.Id + ": upgradeItem '" + cfg.UpgradeItem + "' is not a mod item; assuming a vanilla id");
+
+            if (cfg.Extract.Count == 0) Warn("machine " + machine.Id + ": no extract entries");
+            foreach (EssenceExtractDef entry in cfg.Extract)
+            {
+                if (entry == null || string.IsNullOrEmpty(entry.Item))
+                {
+                    Error("machine " + machine.Id + ": extract entry without item");
+                    continue;
+                }
+                if (entry.Amount <= 0) Warn("machine " + machine.Id + ": extract amount <= 0");
+                if (ContentDb.Item(entry.Item) == null)
+                    Warn("machine " + machine.Id + ": extract '" + entry.Item + "' is not a mod item; assuming a vanilla id");
+            }
+
+            if (cfg.SynthesizeCost <= 0) Warn("machine " + machine.Id + ": synthesizeCost <= 0");
+            if (string.IsNullOrEmpty(cfg.SynthesizeMaterial))
+                Warn("machine " + machine.Id + ": no synthesizeMaterial");
+            else if (ContentDb.Item(cfg.SynthesizeMaterial) == null)
+                Warn("machine " + machine.Id + ": synthesizeMaterial is not a mod item");
+
+            if (string.IsNullOrEmpty(cfg.SynthesizeOutput))
+                Error("machine " + machine.Id + ": no synthesizeOutput");
+            else if (ContentDb.Item(cfg.SynthesizeOutput) == null)
+                Warn("machine " + machine.Id + ": synthesizeOutput is not a mod item");
+
+            if (cfg.SynthesizeCount <= 0) Warn("machine " + machine.Id + ": synthesizeCount <= 0");
+            if (cfg.QualityScale <= 0) Warn("machine " + machine.Id + ": qualityScale <= 0");
+        }
+
+        /// <summary>Checks the modular smelter configuration.</summary>
+        private static void ValidateSmelterMachine(MachineDef machine)
+        {
+            SmelterDef cfg = machine.Smelter;
+            if (cfg == null) return;
+
+            if (machine.Progress <= 0) Warn("machine " + machine.Id + ": Progress <= 0");
+            if (cfg.MinMassG <= 0 || cfg.MaxMassG <= cfg.MinMassG)
+                Error("machine " + machine.Id + ": smelter mass range is invalid");
+            if (cfg.ProgressTarget <= 0) Error("machine " + machine.Id + ": smelter progressTarget <= 0");
+
+            if (cfg.Temps.Count == 0)
+                Error("machine " + machine.Id + ": smelter has no temperatures");
+            foreach (SmelterTempDef temp in cfg.Temps)
+            {
+                if (temp == null || string.IsNullOrEmpty(temp.Label))
+                    Warn("machine " + machine.Id + ": smelter temperature without label");
+                if (temp != null && temp.Progress <= 0)
+                    Warn("machine " + machine.Id + ": smelter temperature '" + temp.Id + "' progress <= 0");
+            }
+
+            if (cfg.Ore == null)
+            {
+                Error("machine " + machine.Id + ": smelter has no ore block");
+                return;
+            }
+
+            if (string.IsNullOrEmpty(cfg.Ore.Item))
+                Error("machine " + machine.Id + ": smelter ore.item is empty");
+            else if (ContentDb.Item(cfg.Ore.Item) == null)
+                Warn("machine " + machine.Id + ": smelter ore '" + cfg.Ore.Item + "' is not a mod item");
+
+            if (cfg.Ore.ContentMin < 0 || cfg.Ore.ContentMax > 100 || cfg.Ore.ContentMax <= cfg.Ore.ContentMin)
+                Error("machine " + machine.Id + ": smelter ore content range is invalid");
+            if (cfg.Ore.Sizes.Count == 0) Error("machine " + machine.Id + ": smelter ore has no sizes");
+            if (cfg.Ore.Grades.Count == 0) Warn("machine " + machine.Id + ": smelter ore has no quality grades");
+
+            int impurity = cfg.Ore.Gangue + cfg.Ore.Sulfide + cfg.Ore.Radio + cfg.Ore.Precious;
+            if (impurity <= 0 || impurity > 100)
+                Warn("machine " + machine.Id + ": smelter impurity split should add up to 100 (" + impurity + ")");
+
+            foreach (string id in cfg.Smeltable)
+                if (ContentDb.Item(id) == null)
+                    Warn("machine " + machine.Id + ": smeltable '" + id + "' is not a mod item");
+
+            if (cfg.Smeltable.Count == 0) Warn("machine " + machine.Id + ": smelter has no smeltable items");
+
+            foreach (SmelterBallastDef ballast in cfg.Ballast)
+            {
+                if (ballast == null || string.IsNullOrEmpty(ballast.Item))
+                {
+                    Error("machine " + machine.Id + ": smelter ballast without item");
+                    continue;
+                }
+                if (ballast.MassG <= 0) Warn("machine " + machine.Id + ": ballast mass <= 0");
+                if (ContentDb.Item(ballast.Item) == null)
+                    Warn("machine " + machine.Id + ": ballast '" + ballast.Item + "' is not a mod item; assuming a vanilla id");
+            }
+
+            SmelterResultDef result = cfg.Result;
+            if (result == null)
+            {
+                Error("machine " + machine.Id + ": smelter has no result block");
+                return;
+            }
+
+            if (string.IsNullOrEmpty(result.Ingot)) Error("machine " + machine.Id + ": smelter result.ingot is empty");
+            else if (ContentDb.Item(result.Ingot) == null) Warn("machine " + machine.Id + ": result ingot is not a mod item");
+            if (string.IsNullOrEmpty(result.Slag)) Error("machine " + machine.Id + ": smelter result.slag is empty");
+            else if (ContentDb.Item(result.Slag) == null) Warn("machine " + machine.Id + ": result slag is not a mod item");
+            if (string.IsNullOrEmpty(result.Waste)) Error("machine " + machine.Id + ": smelter result.waste is empty");
+            else if (ContentDb.Item(result.Waste) == null) Warn("machine " + machine.Id + ": result waste is not a mod item");
+
+            if (result.IngotMin > 100 || result.SlagMin < 0 || result.SlagMin >= result.IngotMin)
+                Error("machine " + machine.Id + ": smelter result thresholds are invalid");
+            if (result.Sizes.Count == 0) Warn("machine " + machine.Id + ": smelter result has no sizes");
+            if (result.Grades.Count == 0) Warn("machine " + machine.Id + ": smelter result has no grades");
+
+            if (cfg.Catalysts.Count == 0) Warn("machine " + machine.Id + ": smelter has no catalysts");
+            foreach (SmelterCatalystDef catalyst in cfg.Catalysts)
+            {
+                if (catalyst == null || string.IsNullOrEmpty(catalyst.Tag))
+                {
+                    Error("machine " + machine.Id + ": smelter catalyst without tag");
+                    continue;
+                }
+
+                string mode = (catalyst.Mode ?? "").ToLowerInvariant();
+                if (mode != "gangue" && mode != "sulfide" && mode != "metal"
+                    && mode != "purity" && mode != "power")
+                    Warn("machine " + machine.Id + ": catalyst '" + catalyst.Tag + "' has unknown mode '" + catalyst.Mode + "'");
+
+                if (catalyst.Values.Count == 0)
+                    Warn("machine " + machine.Id + ": catalyst '" + catalyst.Tag + "' has no per-temperature values");
             }
         }
 
@@ -498,6 +658,36 @@ namespace Nikke
 
                 if (visitor.BudgetMax < visitor.BudgetMin)
                     Warn("visitor " + visitor.Id + ": BudgetMax < BudgetMin, swapping");
+
+                if (!string.IsNullOrEmpty(visitor.RepFaction))
+                {
+                    if (ContentDb.Faction(visitor.RepFaction) == null)
+                        Warn("visitor " + visitor.Id + ": repFaction '" + visitor.RepFaction
+                             + "' is not a mod faction");
+                    if (visitor.RepPerValue <= 0)
+                        Warn("visitor " + visitor.Id + ": repPerValue <= 0, reputation gain disabled");
+                }
+
+                foreach (VisitorStockDef stock in visitor.Stock)
+                {
+                    if (stock == null || string.IsNullOrEmpty(stock.Item))
+                    {
+                        Error("visitor " + visitor.Id + ": stock entry without item");
+                        continue;
+                    }
+
+                    if (ContentDb.Item(stock.Item) == null && ContentDb.Machine(stock.Item) == null)
+                        Warn("visitor " + visitor.Id + ": stock '" + stock.Item
+                             + "' is not a mod item; assuming a vanilla id");
+                    if (stock.Chance < 0 || stock.Chance > 100)
+                        Warn("visitor " + visitor.Id + " stock " + stock.Item + ": Chance is 0-100");
+                    if (stock.MaxChance < 0 || stock.MaxChance > 100)
+                        Warn("visitor " + visitor.Id + " stock " + stock.Item + ": MaxChance is 0-100");
+                    if (stock.CountMax > 0 && stock.CountMax < stock.CountMin)
+                        Warn("visitor " + visitor.Id + " stock " + stock.Item + ": CountMax < CountMin");
+                    if (stock.CountMin < 0 || stock.CountMax < 0 || stock.Count < 0)
+                        Warn("visitor " + visitor.Id + " stock " + stock.Item + ": negative count");
+                }
 
                 if (!string.IsNullOrEmpty(visitor.Dialogue))
                 {
@@ -623,6 +813,8 @@ namespace Nikke
                         Error("tech " + tree.Id + ": duplicate node id '" + node.Id + "'");
                     if (node.Cost < 0) Warn("tech " + node.Id + ": negative Cost");
                     if (string.IsNullOrEmpty(node.Title)) Warn("tech " + node.Id + ": no Title");
+                    if (!string.IsNullOrEmpty(node.RequireIf) && string.IsNullOrEmpty(node.RequireText))
+                        Warn("tech " + node.Id + ": RequireIf without RequireText");
 
                     all.Add(node);
                 }

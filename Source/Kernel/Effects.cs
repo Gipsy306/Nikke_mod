@@ -16,6 +16,7 @@ namespace Nikke
     ///   give:nk_item,3              spawn items into the inventory
     ///   take:nk_item,3              remove items (silently does nothing if short)
     ///   place:nk_item,1             spawn items the player OWNS onto the counter
+    ///   back:nk_item,1              spawn owned items into the BACK counter (inside)
     ///   text:ow_last,A              store a string, readable as {text:ow_last}
     ///   loot:nk_loot           spawn one weighted roll of a loot table
     ///   quest:the_sink,+1           advance a quest         (quest:x=2 sets stage)
@@ -169,6 +170,18 @@ namespace Nikke
                         break;
                     }
 
+                    case "back":
+                    {
+                        // Same as place:, but straight into the back counter (inside
+                        // the shop) - used by profession unlocks that hand over a
+                        // machine kit instead of a counter display.
+                        string[] parts = Args(rest);
+                        if (parts.Length == 0) break;
+                        int count = Math.Max(1, parts.Length > 1 ? ParseInt(parts[1], 1) : 1);
+                        for (int i = 0; i < count; i++) PlaceOwnedOnBackCounter(parts[0].Trim());
+                        break;
+                    }
+
                     case "text":
                     {
                         // String state, readable from content with {text:<name>}.
@@ -313,6 +326,44 @@ namespace Nikke
             if (item.parentInventory == null)
             {
                 Log.Warn("effect place: no room on either counter for '" + itemId + "'");
+                item.Destroy();
+            }
+        }
+
+        /// <summary>
+        /// Spawns a player-owned item straight into the back counter (the shop's
+        /// inside storage), so a profession unlock can hand over a machine kit
+        /// without it landing in the backpack. Falls back to the inventory when the
+        /// back counter is full; never silently loses the item.
+        /// </summary>
+        private static void PlaceOwnedOnBackCounter(string itemId)
+        {
+            if (string.IsNullOrEmpty(itemId)) return;
+
+            GameItem item = ModHelper.SpawnItem(itemId);
+            if (item == null)
+            {
+                Log.Warn("effect back: unknown item '" + itemId + "'");
+                return;
+            }
+
+            item.SetUnitCount(1);
+            ModHelper.SetItemOwnerShip(item, true);
+            ModHelper.MoveItemToBackCounter(item);
+
+            if (item.parentInventory == null)
+            {
+                ModHelper.MoveItemToInventory(item);
+                if (item.parentInventory != null)
+                {
+                    Log.Info("effect back: '" + itemId + "' went to the inventory (back counter full)");
+                    return;
+                }
+            }
+
+            if (item.parentInventory == null)
+            {
+                Log.Warn("effect back: no room for '" + itemId + "'");
                 item.Destroy();
             }
         }

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "nk_black_queen",
+    "name": "黑道女王",
+    "basedOn": "blackmarket",
+    "faction": "FACTION_BLACK_QUEEN",
+    "tags": ["BLACK_QUEEN", "SPEAKS_FORMAL"],
+    "buyTags": ["nk_module"],
+    "buyIds": ["nk_module_thruster", "nk_module_enhancer"],
+    "buyPriceModifier": 0
+  }
+]

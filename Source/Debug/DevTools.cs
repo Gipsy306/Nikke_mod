@@ -82,11 +82,104 @@ namespace Nikke
                 ModHelper.MoveItemToInventory(machine);
                 Toast.Show("module factory added");
             });
+            Debug("give essence refinery", () =>
+            {
+                GameItem machine = ModHelper.SpawnItem("nk_essence_refinery");
+                if (machine == null)
+                {
+                    Toast.Show("refinery spawn failed");
+                    return;
+                }
+                ModHelper.SetItemOwnerShip(machine, true);
+                ModHelper.MoveItemToInventory(machine);
+                Toast.Show("essence refinery added");
+            });
+            Debug("give refinery inputs", () =>
+            {
+                Inventory.Give("nk_broken_core", 4);
+                Inventory.Give("nk_rapture_leg", 2);
+                Inventory.Give("nk_implant_material", 6);
+                Inventory.Give("metal_ingot", 4);
+                Toast.Show("broken core x4 + leg x2 + implant x6 + ingot x4");
+            });
+            Debug("give storage boxes", () =>
+            {
+                Inventory.Give("nk_dust_box", 1);
+                Inventory.Give("nk_data_box", 1);
+                Inventory.Give("nk_module_box", 1);
+                Inventory.Give("nk_core_dust", 2);
+                Inventory.Give("nk_combat_chip", 2);
+                Inventory.Give("nk_custom_key", 2);
+                Inventory.Give("nk_manual_burst_3", 1);
+                Inventory.Give("nk_module_thruster", 1);
+                Toast.Show("dust/data/module box + samples");
+            });
+            Debug("give chips & jewels", () =>
+            {
+                Inventory.Give("nk_mainframe_firepower", 1);
+                Inventory.Give("nk_mainframe_defense", 1);
+                Inventory.Give("nk_mainframe_support", 1);
+                Inventory.Give("nk_jewel_heart", 1);
+                Inventory.Give("nk_jewel_purple", 1);
+                Inventory.Give("nk_jewel_blue", 1);
+                Toast.Show("3 mainframes + 3 jewels");
+            });
+            Debug("give translator module", () =>
+            {
+                Inventory.Give("nk_module_translator", 1);
+                Inventory.Give("nk_manual_cooling", 1);
+                Inventory.Give("nk_manual_electric", 1);
+                Inventory.Give("nk_manual_burn", 1);
+                Inventory.Give("nk_manual_armor", 1);
+                Inventory.Give("nk_manual_wind", 1);
+                Toast.Show("translator + 5 code manuals");
+            });
             Debug("give factory inputs", () =>
             {
                 Inventory.Give("nk_implant_material", 6);
                 Inventory.Give("metal_ingot", 6);
                 Toast.Show("implant x6 + metal ingot x6");
+            });
+            Debug("give modular smelter", () =>
+            {
+                GameItem machine = ModHelper.SpawnItem("nk_modular_smelter");
+                if (machine == null)
+                {
+                    Toast.Show("smelter spawn failed");
+                    return;
+                }
+                ModHelper.SetItemOwnerShip(machine, true);
+                ModHelper.MoveItemToInventory(machine);
+                Toast.Show("modular smelter added");
+            });
+            Debug("give cadmium ore x4", () =>
+            {
+                int count = GiveCadmiumOre(false);
+                Toast.Show(count == 0 ? "ore spawn failed" : count + " cadmium ore (random)");
+            });
+            Debug("give rich cadmium ore x2", () =>
+            {
+                int count = GiveCadmiumOre(true);
+                Toast.Show(count == 0 ? "ore spawn failed" : count + " rich cadmium ore");
+            });
+            Debug("give smelter catalysts", () =>
+            {
+                Inventory.Give("nk_cat_crystal", 1);
+                Inventory.Give("nk_cat_dung", 1);
+                Inventory.Give("nk_cat_worm", 1);
+                Inventory.Give("nk_cat_electrode", 1);
+                Inventory.Give("nk_cat_cryolite", 1);
+                Toast.Show("5 furnace catalysts added");
+            });
+            Debug("give ore analyzer", () =>
+            {
+                if (Inventory.Give("nk_ore_analyzer", 1)) Toast.Show("ore analyzer added");
+                else Toast.Show("analyzer spawn failed");
+            });
+            Debug("give smelter ballast", () =>
+            {
+                Inventory.Give("metal_ingot", 8);
+                Toast.Show("metal ingot x8");
             });
             Debug("give battery (100)", () =>
             {
@@ -173,6 +266,51 @@ namespace Nikke
             }
 
             Toast.Show("no known medical id found");
+        }
+
+        /// <summary>
+        /// Drops cadmium ore for testing: one of every size class, or two rich
+        /// 3x2 lumps when <paramref name="rich"/> is set. The ore carries its own
+        /// mass / quality tags, so it can go straight into the smelter.
+        /// </summary>
+        private static int GiveCadmiumOre(bool rich)
+        {
+            try
+            {
+                MachineDef def = ContentDb.Machine("nk_modular_smelter");
+                if (def == null || def.Smelter == null) return 0;
+
+                SmelterDef cfg = def.Smelter;
+                int count = 0;
+
+                if (rich)
+                {
+                    int content = Math.Max(cfg.Ore.ContentMin, cfg.Ore.ContentMax - 2);
+                    for (int i = 0; i < 2; i++)
+                    {
+                        GameItem ore = CadmiumItems.SpawnOre(cfg, cfg.Ore.Sizes.Count - 1, content);
+                        if (ore == null) continue;
+                        ModHelper.MoveItemToInventory(ore);
+                        count++;
+                    }
+                    return count;
+                }
+
+                for (int size = 0; size < cfg.Ore.Sizes.Count; size++)
+                {
+                    int content = UnityEngine.Random.Range(cfg.Ore.ContentMin, cfg.Ore.ContentMax + 1);
+                    GameItem ore = CadmiumItems.SpawnOre(cfg, size, content);
+                    if (ore == null) continue;
+                    ModHelper.MoveItemToInventory(ore);
+                    count++;
+                }
+                return count;
+            }
+            catch (Exception ex)
+            {
+                Log.Warn("give cadmium ore: " + ex.Message);
+                return 0;
+            }
         }
 
         /// <summary>

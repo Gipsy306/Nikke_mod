@@ -28,6 +28,7 @@ namespace Nikke
         private const string RunModeTag = "NK_FACTORY_RUN_MODE_INT";
         private const string RunQualityTag = "NK_FACTORY_RUN_QUALITY_INT";
         private const string BlackoutTag = "NK_FACTORY_BLACKOUT_INT";
+        private const string CycleDayTag = "NK_FACTORY_CYCLE_DAY_INT";
         private const string SpriteTag = "NK_FACTORY_SPRITE_INT";
 
         private const int SpriteIdle = 0;
@@ -68,8 +69,10 @@ namespace Nikke
 
             machine.ModifyTag(MachineHelper.MACHINE_PERFORMANCE_RATIO_INT, s => s.Enable().SetInt(1));
             machine.ModifyTag(MachineHelper.MACHIME_QUALITY_RATIO_INT, s => s.Enable().SetInt(1));
-            machine.ModifyTag(ModeTag, s => s.Enable().SetInt(0));
-            machine.ModifyTag(BlackoutTag, s => s.Enable().SetInt(0));
+            if (IntTag(machine, ModeTag, -1) < 0)
+                machine.ModifyTag(ModeTag, s => s.Enable().SetInt(0));
+            if (IntTag(machine, BlackoutTag, -1) < 0)
+                machine.ModifyTag(BlackoutTag, s => s.Enable().SetInt(0));
 
             // ---- window ---------------------------------------------------
             var progressBar = new MachineryProgressBar(0f, 120);
@@ -113,6 +116,13 @@ namespace Nikke
                 MachineHelper.SetupModuleBay(moduleGrid, machine,
                     () => UpdateStatus(machine, def, batterySlot, inputGrid, status, progressBar),
                     new[] { ModuleHelper.MODULE_TYPE_UNIVERSAL });
+
+                // The translator's bonuses depend on its neighbours, so refresh
+                // them before SetupModuleBay's handlers recompute module totals.
+                moduleGrid.onSlotAddItemEndFunc =
+                    TranslatorModule.Wrap(moduleGrid, moduleGrid.onSlotAddItemEndFunc);
+                moduleGrid.onSlotRemoveItemEndFunc =
+                    TranslatorModule.WrapRemove(moduleGrid, moduleGrid.onSlotRemoveItemEndFunc);
             }
 
             machine.onCycleEndSlotItemFunc = (item, _, _) =>
@@ -139,6 +149,7 @@ namespace Nikke
         {
             Log.Guard("machine cycle " + def.Id, () =>
             {
+                TranslatorModule.RecomputeAll(moduleGrid);
                 string state = MachineProgressHelper.GetMachineState(item);
                 int energyUsage = MachineryHelper.GetMachinePowerUsage(item);
 
@@ -162,12 +173,18 @@ namespace Nikke
                         SetStatus(status, "待机：输出区已满");
                         return;
                     }
+                    if (CycledToday(machine))
+                    {
+                        SetStatus(status, "今天已经运转过");
+                        return;
+                    }
                     if (!PowerHelper.DrawPowerSource(batterySlot.childItem, energyUsage))
                     {
                         SetStatus(status, "待机：没有电力");
                         return;
                     }
 
+                    MarkCycleDay(machine);
                     ConsumeInputs(mode, inputGrid);
 
                     machine.ModifyTag(RunModeTag, s => s.Enable().SetInt(index));
@@ -180,7 +197,7 @@ namespace Nikke
                     item.ModifyTag(MachineProgressHelper.MACHINE_PROGRESS_CURRENT_TAG,
                         s => s.Enable().SetInt(0));
                     item.ModifyTag(MachineProgressHelper.MACHINE_PROGRESS_TARGET_TAG,
-                        s => s.Enable().SetInt(Math.Max(1, def.Progress)));
+                        s => s.Enable().SetInt(ModeProgress(def, mode)));
 
                     MachineHelper.LockModuleInv(machine);
                     SetStateSprite(machine, def, SpriteWorking);
@@ -195,6 +212,8 @@ namespace Nikke
                 }
                 else if (state == MachineProgressHelper.STATE_WORKING)
                 {
+                    if (CycledToday(machine)) return;
+
                     if (!MachineHelper.CanPower(item, batterySlot)
                         || !PowerHelper.DrawPowerSource(batterySlot.childItem, energyUsage))
                     {
@@ -204,6 +223,7 @@ namespace Nikke
                         return;
                     }
 
+                    MarkCycleDay(machine);
                     MachineHelper.LockModuleInv(machine);
                     SetStateSprite(machine, def, SpriteWorking);
                     MachineProgressHelper.ContinueProgressTypeMachine(item);
@@ -450,9 +470,30 @@ namespace Nikke
             }
         }
 
+        private static int Today()
+        {
+            try { return StoreStation.GetDayCounter(); }
+            catch { return 0; }
+        }
+
+        private static bool CycledToday(GameItem machine)
+        {
+            return IntTag(machine, CycleDayTag, -1) == Today();
+        }
+
+        private static void MarkCycleDay(GameItem machine)
+        {
+            machine.ModifyTag(CycleDayTag, s => s.Enable().SetInt(Today()));
+        }
+
         // ------------------------------------------------------------------
         // failure / recipes
         // ------------------------------------------------------------------
+
+        private static int ModeProgress(MachineDef def, MachineModeDef mode)
+        {
+            return Math.Max(1, mode != null && mode.Progress > 0 ? mode.Progress : def.Progress);
+        }
 
         private static int FailureChance(MachineDef def, MachineModeDef mode, int quality, int blackouts)
         {

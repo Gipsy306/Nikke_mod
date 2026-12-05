@@ -20,6 +20,14 @@ namespace Nikke
         {
             if (def == null) return null;
 
+            // Machines with an internal essence tank get the custom builder.
+            if (def.Essence != null)
+                return EssenceMachineFactory.Build(def);
+
+            // Modular smelters (ore composition, temperature, catalysts).
+            if (def.Smelter != null)
+                return SmelterMachineFactory.Build(def);
+
             // Multi-recipe definitions are handled by the mode machine factory.
             if (def.Modes != null && def.Modes.Count > 0)
                 return ModeMachineFactory.Build(def);
@@ -86,6 +94,7 @@ namespace Nikke
 
                 moduleGrid.onSlotAddItemEndFunc = (addedItem, unusedInventory, unusedSlot) =>
                 {
+                    TranslatorModule.RecomputeAll(moduleGrid);
                     ModuleEffectHelper.OnAddedModuleToGrid(addedItem, machine, moduleGrid.childItems);
                     if (addedItem.IsTag(ModuleHelper.MODULE_TAG))
                     {
@@ -97,6 +106,8 @@ namespace Nikke
 
                 moduleGrid.onSlotRemoveItemEndFunc = (removedItem, unusedInventory, unusedSlot) =>
                 {
+                    TranslatorModule.RecomputeAll(moduleGrid);
+                    TranslatorModule.ClearIfTranslator(removedItem);
                     ModuleEffectHelper.OnRemovedModuleFromGrid(removedItem, machine, moduleGrid.childItems);
                     if (removedItem.IsTag(ModuleHelper.MODULE_TAG))
                     {
@@ -112,6 +123,7 @@ namespace Nikke
             {
                 Log.Guard("machine cycle " + def.Id, () =>
                 {
+                    TranslatorModule.RecomputeAll(moduleGrid);
                     int energyUsage = MachineryHelper.GetMachinePowerUsage(item);
                     if (!MachineHelper.CanPower(item, batterySlot)) return;
                     if (!CanAcceptOutputs(def, outputGrid)) return;

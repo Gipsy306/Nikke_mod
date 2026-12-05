@@ -2,7 +2,7 @@
   {
     "id": "nk_jin",
     "name": "金",
-    "basedOn": "lower",
+    "basedOn": "nk_black_queen",
     "intent": "dialogue",
     "kind": "special",
     "ui": "bubbles",

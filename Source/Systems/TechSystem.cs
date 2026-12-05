@@ -101,6 +101,14 @@ namespace Nikke
                 return false;
             }
 
+            if (!string.IsNullOrEmpty(node.RequireIf) && !Conditions.Ok(node.RequireIf))
+            {
+                reason = string.IsNullOrEmpty(node.RequireText)
+                    ? Loc.Ui("tech.blocked", "条件未满足。")
+                    : node.RequireText;
+                return false;
+            }
+
             if (Favor() + Game.Cash() < Math.Max(0, node.Cost))
             {
                 reason = Loc.Ui("tech.poor", "信用点和恩惠都不够。");

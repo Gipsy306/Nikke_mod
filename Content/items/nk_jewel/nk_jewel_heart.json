@@ -1,0 +1,12 @@
+[
+  {
+    "id": "nk_jewel_heart",
+    "name": "心型珠宝",
+    "desc": "一块切割成心形的粉色珠宝，深受妮姬欢迎。",
+    "flavor": "它过去，现在，未来都会是人与人之间打招呼的方式，只需要点一下。",
+    "type": "LUXURY_ITEM",
+    "value": 1200,
+    "stack": 1,
+    "tags": ["nk_jewel"]
+  }
+]

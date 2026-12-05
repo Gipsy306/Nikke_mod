@@ -1,0 +1,12 @@
+[
+  {
+    "id": "nk_rapture_leg",
+    "name": "莱彻肢体（腿部）",
+    "desc": "一截还在渗液的莱彻腿部机械。体积比破碎核心大，拆起来更慢，能榨出的源质反而更少。",
+    "flavor": "它曾经用来走路。",
+    "type": "MATERIAL",
+    "value": 180,
+    "stack": 1,
+    "tags": ["nk_rapture_part"]
+  }
+]

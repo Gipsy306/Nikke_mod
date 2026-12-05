@@ -1,0 +1,12 @@
+[
+  {
+    "id": "nk_jewel_blue",
+    "name": "蓝色珠宝",
+    "desc": "来自方舟的珍贵珠宝，深受妮姬们喜爱。",
+    "flavor": "别看了，再看也不会给你拿去抽卡的。",
+    "type": "LUXURY_ITEM",
+    "value": 900,
+    "stack": 1,
+    "tags": ["nk_jewel"]
+  }
+]

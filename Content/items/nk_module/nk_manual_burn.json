@@ -1,0 +1,27 @@
+[
+  {
+    "id": "nk_manual_burn",
+    "name": "H.S.T.A代码手册(燃烧)",
+    "desc": "内置H.S.T.A代码的妮姬专用手册，用于技能升级。",
+    "flavor": "注意:内置其他代码的妮姬无法使用。",
+    "type": "MODULE",
+    "value": 500,
+    "stack": 1,
+    "tags": [
+      "nk_module",
+      "nk_manual"
+    ],
+    "module": {
+      "type": "UNIVERSAL",
+      "performance": 0,
+      "efficiency": 0,
+      "quality": 0,
+      "tier": 1
+    },
+    "translatorSource": {
+      "performance": -50,
+      "efficiency": 150,
+      "quality": 0
+    }
+  }
+]

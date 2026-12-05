@@ -2,9 +2,22 @@
 
 ```
 Textures/
-  Items/<id>.png    物品、机器、白天顾客立绘（加载器把这里每张 PNG 变成 Sprite）
-  Paper/<id>.jpg    夜间地点背景（1920×1080，或放 .png）与前往卡片缩略图（480×270）
+  Items/
+    nk_material/   材料图标（含神镉矿石 / 矿渣 / 锭 / 废料）
+    nk_tool/       工具 / 熔炉催化剂图标（2×2）
+    nk_doc/        文件 / 名片图标
+    nk_module/     模组部件图标
+    nk_machine/    机器三态图
+    nk_portrait/   白天顾客立绘（含别名）
+    nk_container/  储物箱图标（3×3）
+    nk_chip/       数据芯片 / 通用主机图标
+    nk_jewel/      珠宝图标（2×2）
+  Paper/<id>.jpg   夜间地点背景（1920×1080，或放 .png）与前往卡片缩略图（480×270）
 ```
+
+> **游戏只扫描 `Textures/Items/` 顶层，不递归。** 仓库里按类别分子目录，`Tools/build.ps1`
+> 部署时会把这些文件**扁平化**复制到 `Mods/Nikke/Textures/Items/`；所以子目录只影响整理，
+> 不影响文件名键。跨分类不能出现同名文件（构建会报错）。
 
 - 物品图以 id 命名即可自动对上。**占格 = 每格中心像素 alpha > 0**（不是「不透明面积」）。
   为了让图标看起来不顶边，工厂类贴图统一在四周留白：机器 48×48 留 4px、材料/增强器 32×32 留 3px、
@@ -14,21 +27,33 @@ Textures/
 - 地点背景在 JSON 里写 `"background": "<key>"`，文件为 `<key>.jpg`；
   缩略图写 `"image": "nk_thumb_<key>"`。
 
-金相关素材：`Items/nk_jin_portrait.png` / `Items/nk_jin.png`（1024 立绘，兼行走图）、
-`Items/nk_jin_card.png`（**32×16，2×1** 名片图标）、`Paper/nk_jin_card_big.jpg`（1920×1152 大图）。
+金相关素材：`Items/nk_portrait/nk_jin_portrait.png` / `Items/nk_portrait/nk_jin.png`（1024 立绘，兼行走图）、
+`Items/nk_doc/nk_jin_card.png`（**32×16，2×1** 名片图标）、`Paper/nk_jin_card_big.jpg`（1920×1152 大图）。
 
-当前 `Items/` 有 16 张图：10 张物品 / 机器图（芯尘 32×32、破碎核心 48×48、笔记本 32×32、名片 32×16、
-可塑性植入材料 32×32、模组推进器 **32×16（2×1）**、模组高级增强器 32×32、
-模组工厂三态 `nk_module_factory` / `nk_module_factory_on` / `nk_module_factory_broken` 各 48×48）
-+ 4 位顾客立绘的 6 张文件（iDoll海、士兵OW、引导者、金；后两位各有一张 `_portrait` 别名）。
-`Paper/` 现有 13 张：5 张 1920×1080 舞台（电梯 / 荒漠 / 工业区 / 海边 / 岩浆）、5 张 480×270 卡片、
-名片大图 `nk_jin_card_big.jpg`，以及科技图标 `nk_icon_elevator(_sel).png`。
+当前 `Items/` 有 69 张图：59 张物品 / 机器图（芯尘 32×32、破碎核心 48×48、莱彻肢体 **32×64（2×4）**、
+笔记本 32×32、名片 32×16、可塑性植入材料 32×32、模组推进器 **32×16（2×1）**、模组高级增强器 32×32、
+模组工厂三态 `nk_module_factory` / `nk_module_factory_on` / `nk_module_factory_broken` 各 48×48、
+芯尘精炼机两态 `nk_essence_refinery` / `nk_essence_refinery_on` 各 **32×64（2×4）**、
+初级芯尘盒/数据盒/模组箱子各 **48×48（3×3）**、战斗数据辑 **32×16（2×1）**、自定密钥 **32×32（2×2）**、
+三款通用主机各 **48×48（3×3）**、三款珠宝各 **32×32（2×2）**、蓝色水晶 **32×32（2×2）**、
+模组化熔炉三态 `nk_modular_smelter` / `_on` / `_broken` 各 **48×64（3×4）**、
+三款神镉物品各 4 张尺寸图 16×16 / 32×16 / 32×32 / 48×32、熔渣废料 32×32、
+4 种 2×2 催化剂各 32×32、冰晶石 **32×48（2×3）**、矿石成分分析仪 **32×48（2×3）**、
+代码手册转译器 **16×32（1×2）**、11 张妮姬模组手册 / 代码手册各 **32×32（2×2）**）
++ 6 位顾客立绘的 10 张文件（iDoll海、士兵OW、引导者、金、首领的话事人、补给妮姬；后四位各有一张 `_portrait` 别名）。
+`Paper/` 现有 16 张：5 张 1920×1080 舞台（电梯 / 荒漠 / 工业区 / 海边 / 岩浆）、5 张 480×270 卡片、
+名片大图 `nk_jin_card_big.jpg`，科技图标 `nk_icon_elevator(_sel).png`、`nk_icon_manual_compiler(_sel).png`，
+以及科技面板分隔线用的纯白精灵 `nk_ui_white.png`。
 
 > 机器三态图必须**同一尺寸/同一占格**（这里都是 48×48 → 3×3）；JSON 里用 `sprite` / `spriteWorking` /
 > `spriteBroken` 指向它们，运行时只换贴图、不改占格。物品图缩放时仍要垫 alpha=1 底，保证每格中心不透明。
+> 莱彻肢体（腿部）暂无正式美术，当前是 32×64（2×4）占位图。
+> 熔炉三态、神镉矿石 / 矿渣 / 锭、矿石成分分析仪已经是**正式素材**（源图 1080×1080，脚本 `_dev/art/import_smelter_art.py`）；
+> 熔渣废料与 5 种催化剂仍是代码画的占位图，源脚本 `_dev/art/make_smelter_art.py`
+> （它已不再生成熔炉 / 矿石 / 锭 / 矿渣 / 分析仪，重跑不会覆盖正式图）。换正式图时保持尺寸与 alpha=1 底即可。
 
 ## 笔记本图标
 
-`Items/nk_notebook.png` 是 **32×32（2×2 占格）**：新素材（1024 线圈本）裁掉透明边后等比缩放，
+`Items/nk_doc/nk_notebook.png` 是 **32×32（2×2 占格）**：新素材（1024 线圈本）裁掉透明边后等比缩放，
 居中放进 32×32，并垫一层 **alpha=1** 的底——旋转的本子四角是透明的，不垫底会少算格子。
 原图留在 `_dev/art/nk_notebook_source.png`，需要重新裁切时可以跑 `_dev/art/make_notebook_icon.py`。

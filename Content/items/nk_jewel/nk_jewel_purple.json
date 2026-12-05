@@ -1,0 +1,12 @@
+[
+  {
+    "id": "nk_jewel_purple",
+    "name": "紫色珠宝",
+    "desc": "外观是珍贵的珠宝，但是其中又蕴藏着什么呢？",
+    "flavor": "小小珠宝，收买妮姬，只要你有渠道。",
+    "type": "LUXURY_ITEM",
+    "value": 900,
+    "stack": 1,
+    "tags": ["nk_jewel"]
+  }
+]

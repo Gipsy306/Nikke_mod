@@ -1,0 +1,13 @@
+[
+  {
+    "id": "nk_cat_electrode",
+    "name": "熔融电极",
+    "desc": "一种在高温下能够放电的电极，可以对炉料进行有效提纯。可用 50 次。",
+    "flavor": "或许在某个地方，我们也把它叫做：电解精炼？",
+    "type": "TOOL",
+    "value": 980,
+    "stack": 1,
+    "tags": ["nk_catalyst"],
+    "catalyst": { "kind": "nk_cat_electrode", "uses": 50 }
+  }
+]

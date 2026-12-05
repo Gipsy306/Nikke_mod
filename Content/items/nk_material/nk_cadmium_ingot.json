@@ -1,0 +1,12 @@
+[
+  {
+    "id": "nk_cadmium_ingot",
+    "name": "神镉锭",
+    "desc": "精炼产出的神镉锭，具有诸多优良的属性，用于制造各种高等级的装备。",
+    "flavor": "在方舟，神镉锭是最常见的高等级材料之一，几乎所有的高端装备都离不开它。",
+    "type": "MATERIAL",
+    "value": 800,
+    "stack": 1,
+    "tags": ["nk_cadmium_ingot"]
+  }
+]

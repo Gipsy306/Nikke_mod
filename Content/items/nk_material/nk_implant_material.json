@@ -1,0 +1,12 @@
+[
+  {
+    "id": "nk_implant_material",
+    "name": "可塑性植入材料",
+    "desc": "一堆还没定型的可植入基材，受热后能编码塑成各种模组骨架。",
+    "flavor": "作为外缘区的纳米材料，这玩意的工艺一样不为人所知。",
+    "type": "MATERIAL",
+    "value": 120,
+    "stack": 1,
+    "tags": ["nk_implant_material"]
+  }
+]

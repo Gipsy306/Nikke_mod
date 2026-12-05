@@ -1,0 +1,13 @@
+[
+  {
+    "id": "nk_cat_crystal",
+    "name": "粉碎生长晶石",
+    "desc": "一种会在炉温下碎裂生长的晶石，碎片能裹住脉石一起排出。可用 20 次。",
+    "flavor": "放进炉子之前，它还在长。",
+    "type": "TOOL",
+    "value": 420,
+    "stack": 1,
+    "tags": ["nk_catalyst"],
+    "catalyst": { "kind": "nk_cat_crystal", "uses": 20 }
+  }
+]

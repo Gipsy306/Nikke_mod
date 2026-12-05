@@ -50,6 +50,20 @@ foreach ($root in $contentRoots) {
 }
 
 # --- duplicate ids (across files) ------------------------------------------
+# Some ids are intentionally shared across two content kinds: an item and its
+# readable doc, a visitor and its dialogue NPC, an archetype and its faction.
+# Those pairs may repeat; anything else is a real clash.
+function Get-ContentKind([string]$path) {
+    if ($path -match '^items\\') { return 'item' }
+    if ($path -match '^docs\\') { return 'doc' }
+    if ($path -match '^visitors\\') { return 'visitor' }
+    if ($path -match '^npcs\\') { return 'npc' }
+    if ($path -match '^archetypes\\') { return 'archetype' }
+    if ($path -match '^factions\\') { return 'faction' }
+    return 'other'
+}
+$allowedDuplicatePairs = @('doc|item', 'npc|visitor', 'archetype|faction')
+
 $ids = @{}
 foreach ($pair in $documents.GetEnumerator()) {
     foreach ($item in @($pair.Value)) {
@@ -59,7 +73,11 @@ foreach ($pair in $documents.GetEnumerator()) {
         if (-not $id) { continue }
 
         if ($ids.ContainsKey($id)) {
-            Add-Error "duplicate id '$id' in $($pair.Key) and $($ids[$id])"
+            $kinds = @((Get-ContentKind $pair.Key), (Get-ContentKind $ids[$id])) | Sort-Object
+            $pairKey = $kinds -join '|'
+            if ($allowedDuplicatePairs -notcontains $pairKey) {
+                Add-Error "duplicate id '$id' in $($pair.Key) and $($ids[$id])"
+            }
         }
         else {
             $ids[$id] = $pair.Key
@@ -146,15 +164,28 @@ if ($locales.ContainsKey('en')) {
 }
 
 # --- sprites ---------------------------------------------------------------
+# Textures live in category folders (Textures/Items/nk_material/...); the build
+# flattens them for the game, so validation maps by file base name, not path.
+$spriteFiles = @()
+foreach ($root in $textureRoots) {
+    if (Test-Path $root) {
+        $spriteFiles += Get-ChildItem $root -Recurse -File -Filter '*.png'
+    }
+}
+$spritesByKey = @{}
+foreach ($file in $spriteFiles) {
+    if (-not $spritesByKey.ContainsKey($file.BaseName)) { $spritesByKey[$file.BaseName] = $file }
+}
+
 foreach ($pair in $documents.GetEnumerator()) {
     if ($pair.Key -notmatch 'items\\|machines\\') { continue }
     foreach ($item in @($pair.Value)) {
         if ($null -eq $item -or -not $item.id) { continue }
-        $found = $false
-        foreach ($root in $textureRoots) {
-            if (Test-Path (Join-Path $root ($item.id + '.png'))) { $found = $true; break }
+        $key = $item.id
+        if ($item.PSObject.Properties.Name -contains 'sprite' -and $item.sprite) { $key = $item.sprite }
+        if (-not $spritesByKey.ContainsKey($key)) {
+            Add-Warning "no sprite: Textures\Items\**\$key.png"
         }
-        if (-not $found) { Add-Warning "no sprite: Textures\Items\$($item.id).png" }
     }
 }
 

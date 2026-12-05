@@ -1,0 +1,16 @@
+[
+  {
+    "id": "nk_data_box",
+    "name": "初级数据盒",
+    "desc": "特制的数据箱，方便收纳各种数据芯片。",
+    "flavor": "很多时候，芯片怕摔，更怕被人看见。",
+    "type": "STORAGE",
+    "value": 750,
+    "stack": 1,
+    "storage": {
+      "width": 20,
+      "height": 10,
+      "tags": ["nk_chips"]
+    }
+  }
+]

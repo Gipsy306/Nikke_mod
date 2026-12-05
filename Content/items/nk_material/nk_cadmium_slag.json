@@ -1,0 +1,12 @@
+[
+  {
+    "id": "nk_cadmium_slag",
+    "name": "神镉矿渣",
+    "desc": "熔炼过一次的神镉残渣，看样子还能再进熔炉提纯。",
+    "flavor": "俗话说得好，真金不怕火炼...",
+    "type": "MATERIAL",
+    "value": 20,
+    "stack": 1,
+    "tags": ["nk_cadmium_slag"]
+  }
+]

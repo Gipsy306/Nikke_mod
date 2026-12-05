@@ -1,0 +1,12 @@
+[
+  {
+    "id": "nk_cadmium_ore",
+    "name": "神镉矿石",
+    "desc": "含有一定量神镉的矿石，可以通过熔炼的方式提取出神镉锭。",
+    "flavor": "方舟军工的基石，也是外缘区的生计，别多想...",
+    "type": "MATERIAL",
+    "value": 200,
+    "stack": 1,
+    "tags": ["nk_cadmium_ore"]
+  }
+]

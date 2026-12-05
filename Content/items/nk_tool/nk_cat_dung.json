@@ -1,0 +1,13 @@
+[
+  {
+    "id": "nk_cat_dung",
+    "name": "活性中和剂",
+    "desc": "一种能够中和炉料中硫化物的化学试剂，可在中温时高效使用。可用 10 次。",
+    "flavor": "在炉子里，它会和硫化物发生反应，生成无害的硫酸盐。可惜它自己也会被消耗掉。",
+    "type": "TOOL",
+    "value": 260,
+    "stack": 1,
+    "tags": ["nk_catalyst"],
+    "catalyst": { "kind": "nk_cat_dung", "uses": 10 }
+  }
+]

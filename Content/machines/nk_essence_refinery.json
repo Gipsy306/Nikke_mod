@@ -1,0 +1,41 @@
+[
+  {
+    "id": "nk_essence_refinery",
+    "name": "芯尘精炼机",
+    "desc": "从莱彻零件中抽取芯尘源质，再把源质和可塑性材料压回芯尘。耗电很高，储罐容量可以用金属锭扩充。",
+    "flavor": "把尸体拆成粉末，再把粉末压回成尸体的一部分。",
+    "value": 1800,
+    "power": 30,
+    "speed": 100,
+    "progress": 200,
+    "inputWidth": 6,
+    "inputHeight": 12,
+    "outputWidth": 6,
+    "outputHeight": 4,
+    "modules": true,
+    "sprite": "nk_essence_refinery",
+    "spriteWorking": "nk_essence_refinery_on",
+    "spriteBroken": "nk_essence_refinery_on",
+    "essence": {
+      "capacity": 200,
+      "maxCapacity": 500,
+      "upgradeItem": "metal_ingot",
+      "upgradePerItem": 100,
+      "extract": [
+        { "item": "nk_broken_core", "amount": 50, "progress": 200 },
+        { "item": "nk_core_dust", "amount": 25, "progress": 200 },
+        { "item": "nk_rapture_leg", "amount": 30, "progress": 600 }
+      ],
+      "qualityScale": 400,
+      "synthesizeCost": 40,
+      "synthesizeMaterial": "nk_implant_material",
+      "synthesizeOutput": "nk_core_dust",
+      "synthesizeCount": 1,
+      "synthesizeProgress": 200,
+      "labelExtract": "提取芯尘源质",
+      "labelSynthesize": "合成芯尘"
+    },
+    "manualText": "电源：把电池放进电源格（耗电较高）。\n提取：莱彻零件 → 芯尘源质，存进储罐；超过容量会直接溢出损失。\n  破碎核心 → 50 源质（2 晚）；芯尘 → 25 源质（2 晚）；莱彻肢体（腿部）→ 30 源质（6 晚）。\n合成：40 源质 + 1 可塑性植入材料 → 1 芯尘（2 晚）。\n容量：初始 200；每放入 1 个金属锭自动 +100，上限 500。\n模组质量提升提取量（100 质量 ≈ +25%）。",
+    "manualName": "芯尘精炼机 · 说明书"
+  }
+]

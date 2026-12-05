@@ -1,0 +1,22 @@
+[
+  {
+    "id": "nk_module_translator",
+    "name": "代码手册转译器",
+    "desc": "把相邻的代码手册编译成模组属性，模组属性可叠加。",
+    "flavor": "据说出自方舟一位妮姬之手，起初是为了将高性能的妮姬代码用于电力维护。",
+    "type": "MODULE",
+    "value": 1800,
+    "stack": 1,
+    "tags": [
+      "nk_module"
+    ],
+    "module": {
+      "type": "UNIVERSAL",
+      "performance": 0,
+      "efficiency": 0,
+      "quality": 0,
+      "tier": 1
+    },
+    "translator": true
+  }
+]

@@ -35,7 +35,7 @@ namespace Nikke
         private static readonly HashSet<string> Intents =
             new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             {
-                "buy", "sell", "sellNoBuy", "dialogue", "barter", "wholesale",
+                "buy", "sell", "sellNoBuy", "trade", "dialogue", "barter", "wholesale",
             };
 
         /// <summary>True for the ten archetypes the game itself ships.</summary>
@@ -289,6 +289,76 @@ namespace Nikke
                     if (!string.IsNullOrEmpty(id)) client.clientBuyingIdList.Add(id);
             }
 
+            // "sellNoBuy" must really not buy: the game's SELLNBUY intent will
+            // switch to a buying screen when the client's buy lists match a counter
+            // item, so clear them unless the author asked for the two-way "trade"
+            // intent (which keeps the lists and is documented as buy + sell).
+            if (string.Equals((def.Intent ?? "").Trim(), "sellNoBuy", StringComparison.OrdinalIgnoreCase))
+            {
+                client.clientBuyingTagList.Clear();
+                client.clientBuyingIdList.Clear();
+            }
+
+            // Reputation on trade: the client's onItemBought fires with the sale
+            // value every time the player sells it something. Sum the values and
+            // convert them to standing when the deal is accepted. Chained, so a
+            // vanilla/archetype callback is not replaced.
+            if (!string.IsNullOrEmpty(def.RepFaction) && def.RepPerValue > 0)
+            {
+                int earned = 0;
+                System.Action<GameItem, int> previousBought = client.onItemBought;
+                client.onItemBought = (item, value) =>
+                {
+                    try { previousBought?.Invoke(item, value); }
+                    catch (Exception ex) { Log.Debug("visitor onItemBought: " + ex.Message); }
+                    if (value > 0) earned += value;
+                };
+
+                System.Action previousAccepted = client.onDealAccepted;
+                client.onDealAccepted = () =>
+                {
+                    try { previousAccepted?.Invoke(); }
+                    catch (Exception ex) { Log.Debug("visitor onDealAccepted: " + ex.Message); }
+                    if (earned <= 0) return;
+
+                    int gain = Math.Max(1, earned / Math.Max(1, def.RepPerValue));
+                    PlayerState.AddRep(def.RepFaction, gain);
+                    int now = PlayerState.Rep(def.RepFaction);
+                    FactionDef faction = ContentDb.Faction(def.RepFaction);
+                    string factionName = faction == null || string.IsNullOrEmpty(faction.Name)
+                        ? def.RepFaction
+                        : faction.Name;
+                    Log.Info("visitor " + def.Id + ": " + def.RepFaction + " +" + gain
+                             + " (value " + earned + ", now " + now + ")");
+                    Toast.Show(factionName + "信任 +" + gain + "（当前 " + now + "）");
+                    earned = 0;
+                };
+            }
+
+            // Track what the visitor earned from selling (stock chancePerEarned) and
+// remember one-shot ("once") stock entries after the player buys them.
+            if (def.Stock != null && def.Stock.Count > 0)
+            {
+                System.Action<GameItem, int> previousStockSold = client.onItemSold;
+                client.onItemSold = (item, value) =>
+                {
+                    try { previousStockSold?.Invoke(item, value); }
+                    catch (Exception ex) { Log.Debug("visitor onItemSold: " + ex.Message); }
+
+                    if (value > 0)
+                        PlayerState.AddCounter(VisitorSystem.EarnedKey(def.Id), value);
+
+                    if (item == null) return;
+                    foreach (VisitorStockDef stock in def.Stock)
+                    {
+                        if (stock == null || !stock.Once) continue;
+                        if (!item.IsID(stock.Item)) continue;
+                        PlayerState.SetFlag(VisitorSystem.SoldKey(def.Id, stock.Item), true);
+                        Log.Info("visitor stock " + def.Id + ": one-shot '" + stock.Item + "' sold");
+                    }
+                };
+            }
+
             client.dismissable = def.Dismissable;
 
             // Two kinds of daytime customer:
@@ -464,6 +534,7 @@ namespace Nikke
             {
                 case "sell": return StoreClient.ClientIntent.SELL;
                 case "sellnobuy": return StoreClient.ClientIntent.SELLNBUY;
+                case "trade": return StoreClient.ClientIntent.SELLNBUY;
                 case "dialogue": return StoreClient.ClientIntent.DIALOGUE;
                 case "barter": return StoreClient.ClientIntent.BARTER;
                 case "wholesale": return StoreClient.ClientIntent.WHOLESALE;

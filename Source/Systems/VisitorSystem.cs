@@ -216,13 +216,9 @@ namespace Nikke
         }
 
         /// <summary>
-        /// Puts a selling visitor's stock on the FRONT counter as non-owned items.
-        ///
-        /// This is the vanilla flow: ResolveMode maps a SELL client to the "Selling"
-        /// screen, which lists non-owned items on the counter. The counter is a grid,
-        /// so oversized or excessive stock simply does not fit - that is the quantity
-        /// limit the design asks for. PriceFactor scales unitValue per stack, so 0.1
-        /// sells at one tenth without touching the item's global value.
+        /// Puts a selling visitor's stock on the OUTSIDE (front) counter as
+        /// non-owned items. Falls back to the back counter when the outside grid is
+        /// full, so a large shipment is not silently lost.
         /// </summary>
         private static void PlaceStock(VisitorDef def)
         {
@@ -237,10 +233,25 @@ namespace Nikke
                 {
                     if (stack == null || string.IsNullOrEmpty(stack.Item)) continue;
 
-                    // count is the literal number of items to put on the counter.
-                    // Each one is spawned separately, so no stack-size surprises:
-                    // "count 3" places 3 items, whatever the item's stack limit is.
-                    int count = Math.Max(1, stack.Count);
+                    // One-shot entries disappear forever after the player buys one.
+                    if (stack.Once && PlayerState.Flag(SoldKey(def.Id, stack.Item)))
+                    {
+                        Log.Info("visitor stock " + def.Id + ": '" + stack.Item + "' already sold (once)");
+                        continue;
+                    }
+
+                    int chance = StockChance(def, stack);
+                    if (chance < 100 && UnityEngine.Random.Range(0, 100) >= chance)
+                    {
+                        Log.Info("visitor stock " + def.Id + ": '" + stack.Item + "' not carried this visit ("
+                                 + chance + "%)");
+                        continue;
+                    }
+
+                    // Count can be a fixed number or an inclusive random range.
+                    int count = StockCount(stack);
+                    if (count <= 0) continue;
+
                     int placedHere = 0;
                     for (int i = 0; i < count; i++)
                     {
@@ -260,10 +271,11 @@ namespace Nikke
                         }
 
                         ModHelper.SetItemOwnerShip(item, false);
+
+                        // Stock belongs on the outside counter, where the customer's
+                        // goods are shown. Only overflow goes to the back counter.
                         ModHelper.MoveItemToFrontCounter(item);
 
-                        // The selling list reads non-owned items from BOTH counters,
-                        // so if the front grid is full the back counter still works.
                         if (item.parentInventory == null)
                         {
                             ModHelper.MoveItemToBackCounter(item);
@@ -290,6 +302,53 @@ namespace Nikke
                 Log.Info("visitor stock " + def.Id + ": placed " + placed
                          + (rejected > 0 ? ", rejected " + rejected : ""));
             });
+        }
+
+        // ------------------------------------------------------------------
+        // stock chances / counts
+        // ------------------------------------------------------------------
+
+        /// <summary>Save key: total credits this visitor has earned from selling.</summary>
+        public static string EarnedKey(string visitorId) => "visitor." + visitorId + ".earned";
+
+        /// <summary>Save key: this visitor's one-shot stock entry has been bought.</summary>
+        public static string SoldKey(string visitorId, string itemId) =>
+            "visitor." + visitorId + ".stock." + itemId + ".sold";
+
+        private static int StockCount(VisitorStockDef stack)
+        {
+            if (stack.CountMax > 0)
+            {
+                int min = Mathf.Max(0, Mathf.Min(stack.CountMin, stack.CountMax));
+                int max = Mathf.Max(min, stack.CountMax);
+                return UnityEngine.Random.Range(min, max + 1);
+            }
+
+            return Mathf.Max(1, stack.Count);
+        }
+
+        /// <summary>
+        /// Rolls the carry chance from the entry's base plus its modifiers:
+        /// previous visits, the visitor's faction standing, credits it has earned
+        /// from selling, and an optional condition bonus. Clamped to MaxChance.
+        /// </summary>
+        private static int StockChance(VisitorDef def, VisitorStockDef stack)
+        {
+            int chance = Mathf.Max(0, stack.Chance);
+
+            int visits = Mathf.Max(0, PlayerState.Counter("visitor." + def.Id + ".visits") - 1);
+            chance += stack.ChancePerVisit * visits;
+
+            if (!string.IsNullOrEmpty(def.RepFaction))
+                chance += stack.ChancePerRep * PlayerState.Rep(def.RepFaction);
+
+            chance += stack.ChancePerEarned * (PlayerState.Counter(EarnedKey(def.Id)) / 100);
+
+            if (!string.IsNullOrEmpty(stack.ChanceIf) && Conditions.Ok(stack.ChanceIf))
+                chance += stack.ChanceBonus;
+
+            int max = stack.MaxChance <= 0 ? 100 : Mathf.Clamp(stack.MaxChance, 0, 100);
+            return Mathf.Clamp(chance, 0, max);
         }
 
         // ------------------------------------------------------------------

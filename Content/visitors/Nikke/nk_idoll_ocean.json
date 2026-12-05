@@ -17,8 +17,8 @@
     "budgetMax": 0,
     "dismissable": true,
     "speech": [
-      "visitor.nk_idoll_ocean.speech.1",
-      "visitor.nk_idoll_ocean.speech.2"
+      "这里是iDoll海。",
+      "我是用于测试的量产型妮姬，这是你的测试道具，批量收购折扣为1折测试用。"
     ],
     "stock": [
       { "item": "nk_core_dust", "count": 3 },

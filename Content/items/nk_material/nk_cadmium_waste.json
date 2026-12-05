@@ -1,0 +1,12 @@
+[
+  {
+    "id": "nk_cadmium_waste",
+    "name": "熔渣废料",
+    "desc": "神镉含量太低，不能再熔炼的废渣。",
+    "flavor": "可惜了，没出金，甚至连蓝都没出。",
+    "type": "JUNK",
+    "value": 2,
+    "stack": 1,
+    "tags": ["nk_cadmium_waste"]
+  }
+]
